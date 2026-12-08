@@ -2,8 +2,12 @@ import { NextResponse } from 'next/server';
 import { getWorklogsToday } from '@/services/api/jiraService';
 import { NOVA_TEAM_ACCOUNT_IDS } from '@/constants';
 import { JIRA_ROUTE_ERROR_MESSAGE, logJiraRouteError } from '@/lib/jiraRouteError';
+import { requireTvSession } from '@/lib/tvAccessServer';
 
 export async function GET(request: Request) {
+  const denied = await requireTvSession(request);
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const ids = searchParams.get('accountIds')?.split(',').filter(Boolean) ?? [];
 
