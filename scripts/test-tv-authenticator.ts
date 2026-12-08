@@ -473,7 +473,7 @@ async function main(): Promise<void> {
     assert.equal(keyOf({ ...nf, 'x-forwarded-for': '198.51.100.1' }), keyOf({ ...nf, 'x-forwarded-for': '198.51.100.2' }));
     assert.equal(keyOf({ ...nf, 'x-forwarded-for': '198.51.100.1' }), keyOf(nf));
     assert.notEqual(keyOf({ 'x-nf-client-connection-ip': '203.0.113.41', 'x-forwarded-for': '198.51.100.1' }), keyOf({ ...nf, 'x-forwarded-for': '198.51.100.1' }));
-    assert.equal(keyOf({ 'x-forwarded-for': '198.51.100.7, 10.0.0.1' }), keyOf({ 'x-forwarded-for': '198.51.100.7' }), 'fallback: first hop');
+    assert.equal(keyOf({ 'x-forwarded-for': '198.51.100.7, 192.0.2.1' }), keyOf({ 'x-forwarded-for': '198.51.100.7' }), 'fallback: first hop');
   });
 
   await test('approve: a code approves once; a second approve is 404 and enrols no second screen', async () => {
