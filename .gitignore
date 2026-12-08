@@ -31,7 +31,6 @@ yarn-error.log*
 *.key
 *.pfx
 *.p12
-.sf_tokens.json
 
 # DATA NEVER GOES IN THIS PUBLIC REPO. Keep it in local_dev_private, outside the repo.
 local_dev_private/
@@ -50,9 +49,6 @@ internal-analysis/
 *.sqlite
 *.bak
 *.har
-# generated at build time from the (empty in git) csv folder
-data/cursor-analytics/cursor-analytics-summary.json
-
 # editor / agent local state
 .cursor/
 .claude/

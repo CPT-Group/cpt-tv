@@ -11,15 +11,9 @@
  */
 
 import {
-  JIRA_DEV1_JQL,
-  JIRA_DEV1_JQL_OPEN,
   JIRA_IMPEDIMENT_LINK_CARRIERS_JQL,
   JIRA_IMPEDIMENT_SEARCH_FIELDS,
   JIRA_NAMED_QUERY_NAMES,
-  JIRA_NOVA_JQL_DONE,
-  JIRA_NOVA_JQL_OPEN,
-  JIRA_NOVA_JQL_OVERDUE,
-  JIRA_NOVA_JQL_TODAY,
   JIRA_OFFICE_ASSIGNEE_ACCOUNT_IDS,
   JIRA_OPERATIONAL_JQL_CLOSED_TODAY,
   JIRA_OPERATIONAL_JQL_LANDED_LAST_14,
@@ -29,15 +23,8 @@ import {
   JIRA_OPERATIONAL_JQL_OPEN,
   JIRA_OPERATIONAL_JQL_RESOLVED_LAST_14,
   JIRA_OPERATIONAL_JQL_RESOLVED_PREV_14,
-  JIRA_TREVOR_JQL,
-  JIRA_TREVOR_JQL_OPEN,
 } from '@/constants';
 import type { JiraNamedQueryName, JiraNamedQueryParamName } from '@/constants';
-import {
-  jqlTicketsCreatedToday,
-  jqlTicketsTransitionedToday,
-  jqlTicketsUpdatedAfter,
-} from '@/services/api/endpoints/jira/jql';
 import { DEFAULT_JIRA_FIELDS } from '@/services/api/jiraService';
 
 type NamedQueryParamValues = ReadonlyMap<JiraNamedQueryParamName, string>;
@@ -66,14 +53,6 @@ function jqlOfficeAssignedActive(accountId: string): string {
 }
 
 const JIRA_NAMED_QUERIES: Readonly<Record<JiraNamedQueryName, JiraNamedQueryDefinition>> = {
-  'dev1-list': staticQuery(JIRA_DEV1_JQL),
-  'dev1-open': staticQuery(JIRA_DEV1_JQL_OPEN),
-  'nova-today': staticQuery(JIRA_NOVA_JQL_TODAY),
-  'nova-open': staticQuery(JIRA_NOVA_JQL_OPEN),
-  'nova-overdue': staticQuery(JIRA_NOVA_JQL_OVERDUE),
-  'nova-done': staticQuery(JIRA_NOVA_JQL_DONE),
-  'trevor-list': staticQuery(JIRA_TREVOR_JQL),
-  'trevor-open': staticQuery(JIRA_TREVOR_JQL_OPEN),
   'operational-open': staticQuery(JIRA_OPERATIONAL_JQL_OPEN),
   'operational-limbo': staticQuery(JIRA_OPERATIONAL_JQL_LIMBO),
   'operational-landed-today': staticQuery(JIRA_OPERATIONAL_JQL_LANDED_TODAY),
@@ -87,21 +66,10 @@ const JIRA_NAMED_QUERIES: Readonly<Record<JiraNamedQueryName, JiraNamedQueryDefi
     params: ['accountId'],
     buildJql: (params) => jqlOfficeAssignedActive(paramValue(params, 'accountId')),
   },
-  'nova-transitioned-today': staticQuery(jqlTicketsTransitionedToday()),
-  'nova-created-today': staticQuery(jqlTicketsCreatedToday()),
-  'nova-updated-since': {
-    params: ['since'],
-    buildJql: (params) => jqlTicketsUpdatedAfter(paramValue(params, 'since')),
-  },
 };
-
-/** yyyy-MM-dd HH:mm with in-range month/day/hour/minute - the only shape `since` may take. */
-const JQL_DATE_TIME_PATTERN =
-  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]) ([01]\d|2[0-3]):[0-5]\d$/;
 
 const PARAM_VALIDATORS: Readonly<Record<JiraNamedQueryParamName, (value: string) => boolean>> = {
   accountId: (value) => JIRA_OFFICE_ASSIGNEE_ACCOUNT_IDS.has(value),
-  since: (value) => JQL_DATE_TIME_PATTERN.test(value),
 };
 
 /** Fields a caller may request. Anything outside this set is refused. */
