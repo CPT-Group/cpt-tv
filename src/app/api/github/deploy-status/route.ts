@@ -27,6 +27,8 @@ type DeployStatusSource = 'live' | 'cache' | 'stale-cache';
 
 const GITHUB_APP_NOT_CONFIGURED_MESSAGE = 'Deploy status is not configured.';
 
+const DEPLOY_STATUS_FAILED_MESSAGE = 'Failed to fetch deploy status.';
+
 const RATE_LIMITED_MESSAGE =
   'GitHub deploy-status API budget is exhausted or the request was refused. Retry after the hourly reset.';
 
@@ -55,6 +57,15 @@ let rateLimitCooldownUntilMs = 0;
 
 function hasAnyRepoError(repos: GitHubDeployWorkflowStatus[]): boolean {
   return liveDeployRows(repos).some((row) => Boolean(row.error));
+}
+
+/** The token itself failed (rate limit, 401, bad credentials). A 403/404 on one repo is that card's error, not the board's. */
+function hasTokenFailure(repos: GitHubDeployWorkflowStatus[]): boolean {
+  return liveDeployRows(repos).some((row) => {
+    if (!row.error) return false;
+    const message = row.error.toLowerCase();
+    return message.includes('rate limit') || message.includes('github 401') || message.includes('bad credentials');
+  });
 }
 
 function hasRateLimitOrAuthError(repos: GitHubDeployWorkflowStatus[]): boolean {
@@ -95,7 +106,7 @@ async function fetchDeployStatusWithGitHubApp(): Promise<DeployStatusCacheEntry>
   const repos = mergeDeployStatusesInMonitorOrder(liveRepos);
 
   // Throw so GET can serve the stale cache, instead of publishing "API rate limit exceeded" on every card.
-  if (hasRateLimitOrAuthError(repos)) {
+  if (hasTokenFailure(repos)) {
     throw new Error(RATE_LIMITED_MESSAGE);
   }
 
@@ -165,10 +176,15 @@ export async function GET(): Promise<Response> {
         : 'live';
     return Response.json(toSuccessResponse(fresh, source, Date.now()));
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch deploy status';
-    if (message === RATE_LIMITED_MESSAGE || /rate.?limit/i.test(message)) {
+    const detail = error instanceof Error ? error.message : String(error);
+    if (detail === RATE_LIMITED_MESSAGE || /rate.?limit/i.test(detail)) {
       rateLimitCooldownUntilMs = nowMs + DEPLOY_STATUS_RATE_LIMIT_COOLDOWN_MS;
     }
+    // GitHub's own text (App-token errors include part of its response body) stays in the server log.
+    if (detail !== RATE_LIMITED_MESSAGE) {
+      console.error('[deploy-status] fetch failed:', detail.slice(0, 300));
+    }
+    const message = detail === RATE_LIMITED_MESSAGE ? RATE_LIMITED_MESSAGE : DEPLOY_STATUS_FAILED_MESSAGE;
     if (deployStatusCache && nowMs - deployStatusCache.fetchedAtMs <= DEPLOY_STATUS_STALE_MAX_MS) {
       return Response.json(toSuccessResponse(deployStatusCache, 'stale-cache', nowMs));
     }
