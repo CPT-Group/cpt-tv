@@ -1,0 +1,1461 @@
+// Base: resets, document, fonts, layout. No hardcoded colors – use var(--...) only.
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  padding: 0;
+}
+
+html {
+  background-color: var(--page-background, #0c0020);
+  overflow-x: hidden;
+  font-size: 100%;
+}
+
+body {
+  background-color: var(--page-background, #0c0020);
+  color: var(--text-primary, #dbd4fa);
+  font-family: var(--font-family);
+  overflow-x: hidden;
+}
+
+// Lato – served from public theme folder (shared by dark/light)
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 300;
+  src: local('Lato Light'), local('Lato-Light'),
+    url('/themes/cpt-legacy-dark/fonts/lato-v17-latin-ext_latin-300.woff2') format('woff2'),
+    url('/themes/cpt-legacy-dark/fonts/lato-v17-latin-ext_latin-300.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Lato Regular'), local('Lato-Regular'),
+    url('/themes/cpt-legacy-dark/fonts/lato-v17-latin-ext_latin-regular.woff2') format('woff2'),
+    url('/themes/cpt-legacy-dark/fonts/lato-v17-latin-ext_latin-regular.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  src: local('Lato Bold'), local('Lato-Bold'),
+    url('/themes/cpt-legacy-dark/fonts/lato-v17-latin-ext_latin-700.woff2') format('woff2'),
+    url('/themes/cpt-legacy-dark/fonts/lato-v17-latin-ext_latin-700.woff') format('woff');
+}
+
+// Scrollbars (variable-based, themed)
+:root {
+  --scrollbar-size: 8px;
+  --scrollbar-border-radius: 4px;
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track-bg);
+  border-radius: var(--scrollbar-border-radius);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb-bg);
+  border-radius: var(--scrollbar-border-radius);
+
+  &:hover {
+    background: var(--scrollbar-thumb-hover-bg);
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb-bg) var(--scrollbar-track-bg);
+}
+
+// Progress spinner sizes (theme-driven; no inline styles)
+.progress-spinner-sm {
+  width: var(--progress-spinner-size-sm) !important;
+  height: var(--progress-spinner-size-sm) !important;
+}
+.progress-spinner-md {
+  width: var(--progress-spinner-size-md) !important;
+  height: var(--progress-spinner-size-md) !important;
+}
+
+// Chart heights/sizes live in each chart or dashboard module (not global). Colors from theme vars.
+
+// --- Layout / page styles (migrated from globals.css) ---
+
+.home-page-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  max-height: 100vh;
+  padding: 2rem;
+  overflow: hidden;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.theme-switcher-sticky {
+  position: sticky;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--glass-border, var(--surface-border));
+  background-color: var(--glass-card-bg, var(--surface-card));
+  background-image: var(--glass-sheen, none);
+  color: var(--text-color);
+  cursor: pointer;
+  box-shadow: var(--glass-shadow, var(--card-shadow));
+}
+.theme-switcher-sticky:hover {
+  background: var(--surface-hover);
+}
+.theme-switcher-sticky:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.dashboard-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+  min-height: 20rem;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+// Julie's Office – subtle unicorn flair (pastel purple/pink accent)
+.dashboard-card-unicorn {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--surface-card), var(--surface-card)) padding-box,
+    linear-gradient(135deg, rgba(192, 132, 252, 0.4), rgba(244, 114, 182, 0.35), rgba(192, 132, 252, 0.3)) border-box;
+  box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.15);
+}
+.dashboard-card-unicorn:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), 0 0 12px rgba(192, 132, 252, 0.2);
+}
+
+.nova-dashboard-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  padding: 0.5rem;
+  animation: nova-dashboard-fade-in 0.5s ease-out;
+  box-sizing: border-box;
+  gap: 0.5rem;
+}
+
+.nova-dashboard-content .p-card {
+  border-radius: 0.5rem;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
+}
+
+.nova-dashboard-content .p-card .p-card-body,
+.nova-dashboard-content .p-card .p-card-content {
+  padding: 0.5rem;
+}
+
+.nova-dashboard-content .nova-dashboard-stats .p-card .p-card-body,
+.nova-dashboard-content .nova-dashboard-stats .p-card .p-card-content {
+  padding: 0.35rem 0.5rem;
+}
+
+.nova-dashboard-content .nova-dashboard-stats {
+  flex-shrink: 0;
+}
+
+.nova-dashboard-content .nova-stat-value {
+  color: var(--p-primary-color);
+}
+
+.nova-dashboard-content .nova-dashboard-charts {
+  flex-shrink: 0;
+}
+
+.nova-dashboard-content .nova-dashboard-doughnut-card .p-card-content {
+  width: 100%;
+}
+
+.nova-dashboard-doughnut-wrap {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.nova-dashboard-doughnut-wrap .nova-doughnut-root {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
+}
+
+.nova-dashboard-content .nova-dashboard-charts .p-card .p-card-content > div {
+  border-radius: 0.35rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.nova-dashboard-content .nova-dashboard-table-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-dashboard-content .nova-dashboard-table-wrap .p-card-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-dashboard-content .nova-dashboard-table-wrap .p-datatable-wrapper {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-dashboard-content .nova-tag-today {
+  background: var(--tag-today-bg);
+  color: var(--tag-today-text);
+  border: 1px solid var(--tag-today-border);
+}
+
+.conference-dashboard-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  padding: 0.5rem;
+  animation: nova-dashboard-fade-in 0.5s ease-out;
+  box-sizing: border-box;
+}
+
+.conference-dashboard-bg-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.conference-dashboard-bg-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+}
+
+.conference-dashboard-bg-slide.active {
+  opacity: 1;
+}
+
+.conference-dashboard-content .p-card {
+  border-radius: 0.5rem;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
+}
+
+.conference-dashboard-scroller-wrap {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1;
+  padding: 0.5rem 0;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.nova-dashboard-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  padding: 0.5rem;
+  animation: nova-dashboard-fade-in 0.3s ease-out;
+  box-sizing: border-box;
+}
+
+@keyframes nova-dashboard-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Operational Jira dashboard: TV-friendly layout, no scrolling */
+.operational-dashboard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+.operational-dashboard .operational-kpi-strip {
+  flex-shrink: 0;
+  gap: 0.2rem;
+  margin-bottom: 0.35rem;
+}
+.operational-dashboard .operational-kpi-strip .p-card .p-card-body,
+.operational-dashboard .operational-kpi-strip .p-card .p-card-content {
+  padding: 0.25rem 0.35rem;
+}
+.operational-dashboard .operational-kpi-strip .operational-kpi-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.operational-dashboard .operational-kpi-strip .operational-kpi-label {
+  font-size: 0.7rem;
+  margin-top: 0.15rem;
+  color: var(--text-color-secondary);
+}
+/* Auto-rotating carousel area below KPI strip */
+.operational-carousel {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.operational-carousel__slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  transition: transform 0.6s ease-in-out, opacity 0.6s ease-in-out;
+  transform: translateX(100%);
+  opacity: 0;
+}
+.operational-carousel__slide.active {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.operational-carousel__slide.leaving {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.operational-carousel__slide-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.operational-carousel__indicators {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+}
+.operational-carousel__indicator {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--surface-border);
+  transition: background 0.2s;
+}
+.operational-carousel__indicator.active {
+  background: var(--p-primary-color);
+}
+.operational-carousel__countdown {
+  font-weight: normal;
+  opacity: 0.85;
+  font-size: 0.9em;
+}
+
+/* Trevor dashboard: single-screen fit for TV/small viewports; no page scroll */
+.trevor-dashboard-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  padding: var(--trevor-padding);
+  animation: nova-dashboard-fade-in 0.5s ease-out;
+  box-sizing: border-box;
+  gap: var(--trevor-gap);
+}
+
+.trevor-dashboard-content .grid {
+  min-width: 0;
+}
+
+.trevor-dashboard-content .p-card {
+  min-width: 0;
+}
+
+.trevor-dashboard-content .p-card {
+  border-radius: 0.4rem;
+  border: 1px solid rgba(100, 180, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.15), 0 0 12px rgba(100, 180, 255, 0.06);
+}
+
+.trevor-dashboard-content .p-card .p-card-body,
+.trevor-dashboard-content .p-card .p-card-content {
+  padding: 0.4rem;
+}
+
+.trevor-dashboard-content .p-card .p-card-title {
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.trevor-dashboard-content .trevor-stats .p-card .p-card-body,
+.trevor-dashboard-content .trevor-stats .p-card .p-card-content {
+  padding: 0.25rem 0.4rem;
+}
+
+.trevor-dashboard-content .trevor-stat-value {
+  color: var(--p-primary-color);
+  font-size: 1.1rem;
+}
+
+.trevor-dashboard-content .trevor-stats-strip {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trevor-dashboard-content .trevor-stats-strip .trevor-stats-scroller {
+  font-size: 0.95rem;
+  font-weight: 600;
+  max-width: 100%;
+  color: var(--text-color, var(--p-text-color));
+}
+
+.trevor-dashboard-content .trevor-stat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.trevor-dashboard-content .trevor-stat-item i {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.trevor-dashboard-content .trevor-stat-item strong {
+  color: var(--primary-color, var(--p-primary-color));
+}
+
+.trevor-dashboard-content .trevor-stat-late {
+  color: var(--red-500, var(--p-red-500));
+}
+
+.trevor-dashboard-content .trevor-stat-late strong {
+  color: var(--red-400, var(--p-red-400));
+}
+
+.trevor-dashboard-content .trevor-stat-done {
+  color: var(--green-500, var(--p-green-500));
+}
+
+.trevor-dashboard-content .trevor-stat-done strong {
+  color: var(--green-400, var(--p-green-400));
+}
+
+.trevor-dashboard-content .trevor-stat-sep {
+  color: var(--text-color-secondary, var(--p-text-muted-color));
+  margin: 0 0.5rem;
+  user-select: none;
+}
+
+.trevor-dashboard-content .trevor-gantt-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* When timeline has no tasks, keep section compact */
+.trevor-dashboard-content .trevor-gantt-card.trevor-gantt-empty {
+  flex: 0 0 auto;
+  max-height: 4.5rem;
+}
+
+.trevor-dashboard-content .trevor-gantt-card.trevor-gantt-empty .p-card-body,
+.trevor-dashboard-content .trevor-gantt-card.trevor-gantt-empty .p-card-content {
+  flex: 0 0 auto;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.trevor-dashboard-content .trevor-gantt-card.trevor-gantt-empty .trevor-gantt-wrap {
+  min-height: 0;
+  padding: 0;
+}
+
+.trevor-gantt-empty-msg {
+  margin: 0;
+  padding: 0.2rem 0;
+  font-size: 0.8rem;
+  color: var(--text-color-secondary, var(--p-text-muted-color));
+}
+
+.trevor-dashboard-content .trevor-gantt-card .p-card-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.trevor-dashboard-content .grid.trevor-board-row {
+  flex-shrink: 0;
+  min-height: 0;
+  max-height: var(--trevor-board-card-max-h);
+  width: 100%;
+  overflow: hidden;
+}
+
+.trevor-dashboard-content .grid.trevor-board-row .p-card {
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.trevor-dashboard-content .grid.trevor-board-row .p-card .p-card-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.trevor-gantt-wrap {
+  width: 100%;
+  min-height: 10rem;
+}
+
+/* When timeline has tasks: rem-based min/max so it scales and stays readable */
+.trevor-dashboard-content .trevor-gantt-card:not(.trevor-gantt-empty) .trevor-gantt-wrap {
+  min-height: var(--trevor-timeline-min-h);
+  max-height: var(--trevor-timeline-max-h);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.trevor-dashboard-content .trevor-gantt-card.trevor-gantt-empty .trevor-gantt-wrap {
+  min-height: 0;
+}
+
+.trevor-dashboard-content .trevor-stat-card .p-card-body,
+.trevor-dashboard-content .trevor-stat-card .p-card-content {
+  padding: 0.25rem 0.35rem;
+}
+
+// ============================================================================
+// PrimeReact component overrides — single source of truth for structural /
+// behavioural / layout rules across every theme.
+//
+// Mirrors the `cpt-internal-tools` architecture: `base.scss` owns selectors,
+// sizing, and token-driven color wiring; theme files (`themes/*.scss`) only
+// override the palette variables. The former `primereact-overrides.scss` has
+// been decommissioned — see its stub for the migration note.
+//
+// Rules below:
+//   1. Use CSS variables ONLY (no hex / rgb literals inside selectors).
+//   2. Never define a color here that belongs in a theme file. If a rule
+//      needs per-theme differentiation, drive it off a `var(--xxx)` token
+//      and set the token inside `themes/*.scss`.
+//   3. `!important` is used intentionally to beat the PrimeReact Lara theme
+//      CSS that is loaded before our SCSS in `layout.tsx`.
+// ============================================================================
+
+// --- ProgressSpinner (classes: .p-progress-spinner, .p-progress-spinner-svg, .p-progress-spinner-circle) ---
+// Lara theme hardcodes stroke + a multi-color keyframe; we use theme tokens only (see ProgressSpinner API / pt options).
+.p-progress-spinner-circle {
+  stroke: var(--progress-spinner-color, var(--primary-color)) !important;
+  animation: p-progress-spinner-dash 1.5s ease-in-out infinite !important;
+}
+
+// --- Card (Liquid Glass) ---
+// Frosted translucent fill + diagonal sheen + glass rim + layered shadow.
+// `background-image` carries the sheen; `background-color` carries the rgba
+// fill (so the gradient sits over the translucent base). All values resolve
+// to Tizen-safe rgba()/linear-gradient — no color-mix / backdrop-filter.
+.p-card {
+  background-color: var(--glass-card-bg, var(--surface-card)) !important;
+  background-image: var(--glass-sheen, none) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--glass-border, var(--surface-border)) !important;
+  border-radius: var(--border-radius) !important;
+  box-shadow: var(--glass-shadow, var(--card-shadow, 0 2px 8px rgba(0, 0, 0, 0.2))) !important;
+}
+.p-card .p-card-subtitle {
+  color: var(--text-color-secondary) !important;
+}
+
+// --- Accordion ---
+.p-accordion .p-accordion-header .p-accordion-header-link {
+  padding: var(--content-padding, 1rem) !important;
+  border: 1px solid var(--surface-border) !important;
+  color: var(--text-color) !important;
+  background: var(--surface-card) !important;
+  border-radius: var(--border-radius) !important;
+}
+.p-accordion .p-accordion-header:not(.p-disabled) .p-accordion-header-link:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+.p-accordion .p-accordion-header:not(.p-highlight):not(.p-disabled):hover .p-accordion-header-link {
+  background: var(--surface-hover) !important;
+  border-color: var(--surface-border) !important;
+  color: var(--text-color) !important;
+}
+.p-accordion .p-accordion-header:not(.p-disabled).p-highlight .p-accordion-header-link {
+  background: var(--surface-card) !important;
+  border-color: var(--surface-border) !important;
+  color: var(--text-color) !important;
+}
+.p-accordion .p-accordion-header:not(.p-disabled).p-highlight:hover .p-accordion-header-link {
+  background: var(--surface-hover) !important;
+  border-color: var(--surface-border) !important;
+  color: var(--text-color) !important;
+}
+.p-accordion .p-accordion-content {
+  padding: var(--content-padding, 1rem) !important;
+  border: 1px solid var(--surface-border) !important;
+  background: var(--surface-card) !important;
+  color: var(--text-color) !important;
+  border-top: 0 !important;
+  border-radius: 0 0 var(--border-radius) var(--border-radius) !important;
+}
+.p-accordion .p-accordion-tab {
+  margin-bottom: 2px !important;
+}
+
+// --- Panel ---
+.p-panel .p-panel-header {
+  border: 1px solid var(--glass-border, var(--surface-border)) !important;
+  padding: var(--content-padding, 1rem) !important;
+  background-color: var(--glass-card-bg, var(--surface-card)) !important;
+  background-image: var(--glass-sheen, none) !important;
+  color: var(--text-color) !important;
+  border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+}
+.p-panel .p-panel-header .p-panel-title {
+  font-weight: 700;
+}
+.p-panel .p-panel-header .p-panel-header-icon {
+  color: var(--text-color-secondary) !important;
+  background: transparent !important;
+  border: 0 none !important;
+}
+.p-panel .p-panel-header .p-panel-header-icon:enabled:hover {
+  color: var(--text-color) !important;
+  background: var(--surface-hover) !important;
+}
+.p-panel .p-panel-header .p-panel-header-icon:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+.p-panel .p-panel-content {
+  padding: var(--content-padding, 1rem) !important;
+  border: 1px solid var(--glass-border, var(--surface-border)) !important;
+  background-color: var(--glass-card-bg, var(--surface-card)) !important;
+  color: var(--text-color) !important;
+  border-top: 0 none !important;
+  border-radius: 0 0 var(--border-radius) var(--border-radius) !important;
+}
+.p-panel .p-panel-footer {
+  padding: var(--content-padding, 1rem) !important;
+  border: 1px solid var(--glass-border, var(--surface-border)) !important;
+  background-color: var(--glass-card-bg, var(--surface-card)) !important;
+  color: var(--text-color) !important;
+  border-top: 0 none !important;
+}
+
+// --- DataTable ---
+// DataTable surfaces are translucent so the host card's glass reads as a
+// single frosted pane. Sticky/scrollable headers below stay near-opaque so
+// auto-scrolling rows never bleed through the column header on TVs.
+.p-datatable .p-datatable-header,
+.p-datatable .p-datatable-footer {
+  background-color: var(--glass-card-bg-strong, var(--surface-card)) !important;
+  color: var(--text-color-secondary) !important;
+  border-color: var(--glass-border, var(--surface-border)) !important;
+}
+.p-datatable .p-datatable-thead > tr > th,
+.p-datatable .p-datatable-tfoot > tr > td {
+  background-color: var(--glass-card-bg-strong, var(--surface-card)) !important;
+  color: var(--text-color) !important;
+  border-color: var(--glass-border, var(--surface-border)) !important;
+}
+.p-datatable .p-sortable-column .p-sortable-column-icon {
+  color: var(--text-color-secondary) !important;
+}
+.p-datatable .p-sortable-column .p-sortable-column-badge {
+  color: var(--text-color) !important;
+  background: var(--highlight-bg) !important;
+}
+.p-datatable .p-sortable-column:not(.p-highlight):not(.p-sortable-disabled):hover,
+.p-datatable .p-sortable-column:not(.p-highlight):not(.p-sortable-disabled):hover .p-sortable-column-icon {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+}
+.p-datatable .p-sortable-column.p-highlight,
+.p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon,
+.p-datatable .p-sortable-column.p-highlight:not(.p-sortable-disabled):hover,
+.p-datatable .p-sortable-column.p-highlight:not(.p-sortable-disabled):hover .p-sortable-column-icon {
+  background: var(--highlight-bg) !important;
+  color: var(--text-color) !important;
+}
+.p-datatable .p-sortable-column:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+.p-datatable .p-datatable-tbody > tr {
+  background-color: transparent !important;
+  color: var(--text-color) !important;
+}
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--glass-border, var(--surface-border)) !important;
+}
+.p-datatable .p-datatable-tbody > tr > td.p-highlight,
+.p-datatable .p-datatable-tbody > tr.p-highlight {
+  background: var(--highlight-bg) !important;
+  color: var(--text-color) !important;
+}
+.p-datatable.p-datatable-selectable .p-datatable-tbody > tr.p-selectable-row:not(.p-highlight):not(.p-datatable-emptymessage):hover,
+.p-datatable.p-datatable-selectable-cell .p-datatable-tbody > tr.p-selectable-row > td.p-selectable-cell:not(.p-highlight):hover,
+.p-datatable.p-datatable-hoverable-rows .p-datatable-tbody > tr:not(.p-highlight):not(.p-datatable-emptymessage):hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+}
+.p-datatable .p-column-resizer-helper {
+  background: var(--primary-color) !important;
+}
+.p-datatable .p-datatable-scrollable-header,
+.p-datatable .p-datatable-scrollable-footer,
+.p-datatable.p-datatable-scrollable > .p-datatable-wrapper > .p-datatable-table > .p-datatable-thead,
+.p-datatable.p-datatable-scrollable > .p-datatable-wrapper > .p-datatable-table > .p-datatable-tfoot,
+.p-datatable.p-datatable-scrollable > .p-datatable-wrapper > .p-virtualscroller > .p-datatable-table > .p-datatable-thead,
+.p-datatable.p-datatable-scrollable > .p-datatable-wrapper > .p-virtualscroller > .p-datatable-table > .p-datatable-tfoot {
+  background: var(--glass-card-bg-strong, var(--surface-card)) !important;
+  background-color: var(--glass-card-bg-strong, var(--surface-card)) !important;
+}
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd {
+  background-color: var(--glass-row-stripe, var(--surface-e)) !important;
+}
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd.p-highlight {
+  background: var(--highlight-bg) !important;
+}
+
+// --- Message ---
+.p-message.p-message-info {
+  background: rgba(168, 85, 247, 0.2) !important;
+  border-color: var(--primary-color) !important;
+  color: var(--text-color) !important;
+}
+.p-message.p-message-info .p-message-icon,
+.p-message.p-message-info .p-message-close {
+  color: var(--primary-color) !important;
+}
+.p-message.p-message-success {
+  background: rgba(34, 197, 94, 0.2) !important;
+  border-color: var(--green-500) !important;
+  color: var(--text-color) !important;
+}
+.p-message.p-message-success .p-message-icon,
+.p-message.p-message-success .p-message-close {
+  color: var(--green-500) !important;
+}
+.p-message.p-message-warn {
+  background: rgba(234, 179, 8, 0.2) !important;
+  border-color: var(--yellow-500) !important;
+  color: var(--text-color) !important;
+}
+.p-message.p-message-warn .p-message-icon,
+.p-message.p-message-warn .p-message-close {
+  color: var(--yellow-500) !important;
+}
+.p-message.p-message-error {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: var(--red-500) !important;
+  color: var(--text-color) !important;
+}
+.p-message.p-message-error .p-message-icon,
+.p-message.p-message-error .p-message-close {
+  color: var(--red-500) !important;
+}
+.p-message .p-message-close:hover {
+  background: var(--surface-hover) !important;
+}
+.p-message .p-message-close:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+
+// --- Tag ---
+.p-tag {
+  background: var(--primary-color) !important;
+  color: var(--primary-color-text) !important;
+}
+.p-tag.p-tag-success {
+  background: var(--green-500) !important;
+  color: var(--green-50) !important;
+}
+.p-tag.p-tag-info {
+  background: var(--primary-color) !important;
+  color: var(--primary-color-text) !important;
+}
+.p-tag.p-tag-warning {
+  background: var(--yellow-500) !important;
+  color: var(--yellow-900) !important;
+}
+.p-tag.p-tag-danger {
+  background: var(--red-500) !important;
+  color: var(--red-50) !important;
+}
+
+// --- Badge (PrimeReact: p-badge, p-overlay-badge) — colors per theme via mixins/_badge-theme.scss ---
+.p-overlay-badge {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+}
+
+@layer primereact {
+  .p-badge {
+    font-size: var(--badge-font-size) !important;
+    font-weight: 700 !important;
+    min-width: var(--badge-min-width) !important;
+    height: var(--badge-height) !important;
+    line-height: var(--badge-height) !important;
+  }
+
+  .p-badge.p-badge-dot {
+    min-width: 0.5rem !important;
+    width: 0.5rem !important;
+    height: 0.5rem !important;
+    padding: 0 !important;
+    line-height: 0 !important;
+  }
+
+  .p-badge.p-badge-lg {
+    font-size: var(--badge-lg-font-size) !important;
+    min-width: var(--badge-lg-min-width) !important;
+    height: var(--badge-lg-height) !important;
+    line-height: var(--badge-lg-height) !important;
+  }
+
+  .p-badge.p-badge-xl {
+    font-size: var(--badge-xl-font-size) !important;
+    min-width: var(--badge-xl-min-width) !important;
+    height: var(--badge-xl-height) !important;
+    line-height: var(--badge-xl-height) !important;
+  }
+}
+
+// --- ProgressBar ---
+.p-progressbar {
+  background: var(--github-deploy-progressbar-track-bg) !important;
+}
+.p-progressbar .p-progressbar-value {
+  background: var(--github-deploy-progressbar-fill) !important;
+}
+
+// --- Button (primary / outlined / text) ---
+// PrimeReact class reference (from https://primereact.org/button/):
+//   .p-button          → root (flex container for icon + label)
+//   .p-button-icon     → icon <span> (with .p-button-icon-left / -right / -top / -bottom / -only)
+//   .p-button-label    → label <span>
+//
+// Icon ↔ label spacing: we drive the gap with `--button-icon-gap` on the
+// flex container rather than per-side margins. This is robust across
+// PrimeReact versions (Lara's default `.p-button-icon-left { margin-right }`
+// can get wiped by our universal `* { margin: 0 }` reset higher in this file).
+// Icon-only buttons zero the gap so the icon stays perfectly centred.
+.p-button {
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: var(--primary-color-text) !important;
+  gap: var(--button-icon-gap, 0.5rem);
+}
+.p-button.p-button-icon-only {
+  gap: 0;
+}
+// Defensive fallback for any build that still ships margin-based spacing
+// on the icon span (keeps behaviour if PrimeReact markup changes).
+.p-button .p-button-icon-left {
+  margin-right: var(--button-icon-gap, 0.5rem);
+}
+.p-button .p-button-icon-right {
+  margin-left: var(--button-icon-gap, 0.5rem);
+}
+.p-button.p-button-icon-only .p-button-icon-left,
+.p-button.p-button-icon-only .p-button-icon-right {
+  margin: 0;
+}
+.p-button:not(:disabled):hover {
+  background: var(--button-primary-background-hover, var(--primary-color)) !important;
+  border-color: var(--button-primary-background-hover, var(--primary-color)) !important;
+  color: var(--primary-color-text) !important;
+}
+.p-button:not(:disabled):active {
+  background: var(--surface-400) !important;
+  border-color: var(--surface-400) !important;
+  color: var(--primary-color-text) !important;
+}
+.p-button.p-button-outlined {
+  background: transparent !important;
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
+.p-button.p-button-outlined:not(:disabled):hover {
+  background: var(--surface-hover) !important;
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
+.p-button.p-button-text {
+  background: transparent !important;
+  color: var(--primary-color) !important;
+  border-color: transparent !important;
+}
+.p-button.p-button-text:not(:disabled):hover {
+  background: var(--surface-hover) !important;
+  color: var(--primary-color) !important;
+}
+.p-button:focus {
+  box-shadow: var(--focus-ring) !important;
+}
+
+// --- Dropdown / Overlay controls ---
+.p-dropdown,
+.p-multiselect {
+  background: var(--surface-card) !important;
+  border: 1px solid var(--surface-border) !important;
+  color: var(--text-color) !important;
+}
+.p-dropdown .p-dropdown-label,
+.p-multiselect .p-multiselect-label {
+  color: var(--text-color) !important;
+}
+.p-dropdown .p-dropdown-trigger,
+.p-multiselect .p-multiselect-trigger {
+  color: var(--text-color-secondary) !important;
+}
+.p-dropdown:not(.p-disabled):hover,
+.p-multiselect:not(.p-disabled):hover {
+  border-color: var(--primary-color) !important;
+}
+.p-dropdown:not(.p-disabled).p-focus,
+.p-multiselect:not(.p-disabled).p-focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: var(--focus-ring) !important;
+}
+.p-dropdown-panel,
+.p-multiselect-panel {
+  background: var(--surface-card) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--surface-border) !important;
+}
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item,
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item {
+  color: var(--text-color) !important;
+}
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover,
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item:not(.p-highlight):not(.p-disabled):hover {
+  background: var(--surface-hover) !important;
+}
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight,
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item.p-highlight {
+  background: var(--highlight-bg) !important;
+  color: var(--text-color) !important;
+}
+
+// --- Dialog ---
+.p-dialog-mask {
+  background: rgba(0, 0, 0, 0.55) !important;
+}
+.p-dialog {
+  background-color: var(--glass-card-bg, var(--surface-card)) !important;
+  background-image: var(--glass-sheen, none) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--glass-border, var(--surface-border)) !important;
+  border-radius: var(--border-radius) !important;
+  box-shadow: var(--glass-shadow, var(--card-shadow, 0 2px 10px rgba(0, 0, 0, 0.3))) !important;
+}
+.p-dialog .p-dialog-header {
+  background: transparent !important;
+  color: var(--text-color) !important;
+  border-bottom: 1px solid var(--glass-border, var(--surface-border)) !important;
+}
+.p-dialog .p-dialog-header .p-dialog-title {
+  color: var(--text-color) !important;
+}
+.p-dialog .p-dialog-header .p-dialog-header-icon {
+  color: var(--text-color-secondary) !important;
+}
+.p-dialog .p-dialog-header .p-dialog-header-icon:hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+}
+.p-dialog .p-dialog-header .p-dialog-header-icon:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+.p-dialog .p-dialog-content {
+  background: transparent !important;
+  color: var(--text-color) !important;
+}
+.p-dialog .p-dialog-footer {
+  background: transparent !important;
+  color: var(--text-color) !important;
+  border-top: 1px solid var(--glass-border, var(--surface-border)) !important;
+}
+
+// --- Skeleton ---
+.p-skeleton {
+  background-color: var(--surface-c) !important;
+}
+.p-skeleton:after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--surface-d),
+    transparent
+  ) !important;
+}
+
+// --- Tooltip ---------------------------------------------------------------
+.p-tooltip {
+  .p-tooltip-text {
+    background: var(--window-surface-bg, var(--surface-card)) !important;
+    color: var(--window-surface-fg, var(--text-color)) !important;
+    border: 1px solid var(--surface-border) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    font-size: var(--font-size-sm, 0.875rem);
+    line-height: 1.35;
+    padding: 0.35rem 0.55rem;
+    border-radius: var(--border-radius, 6px);
+  }
+  &.p-tooltip-top .p-tooltip-arrow {
+    border-top-color: var(--window-surface-bg, var(--surface-card)) !important;
+  }
+  &.p-tooltip-bottom .p-tooltip-arrow {
+    border-bottom-color: var(--window-surface-bg, var(--surface-card)) !important;
+  }
+  &.p-tooltip-left .p-tooltip-arrow {
+    border-left-color: var(--window-surface-bg, var(--surface-card)) !important;
+  }
+  &.p-tooltip-right .p-tooltip-arrow {
+    border-right-color: var(--window-surface-bg, var(--surface-card)) !important;
+  }
+}
+
+// --- ProgressSpinner (no-dash + legacy class names + loading-overlay path) --
+.p-progressspinner,
+.p-progress-spinner {
+  .p-progress-spinner-svg,
+  .p-progressspinner-svg {
+    animation-duration: 2s;
+  }
+  .p-progress-spinner-circle,
+  .p-progressspinner-circle,
+  .p-progress-circle,
+  .p-progress-path {
+    stroke: var(--progress-spinner-color, var(--primary-color)) !important;
+    animation: p-progress-spinner-dash 1.5s ease-in-out infinite !important;
+  }
+}
+
+// --- InputSwitch (PrimeReact) --------------------------------------------
+.p-inputswitch {
+  width: var(--inputswitch-width);
+  height: var(--inputswitch-height);
+
+  .p-inputswitch-slider {
+    background: var(--inputswitch-track-bg) !important;
+    border-radius: var(--inputswitch-border-radius);
+
+    &::before {
+      background: var(--inputswitch-handle-bg) !important;
+      box-shadow: var(--inputswitch-handle-shadow);
+    }
+  }
+
+  &.p-highlight .p-inputswitch-slider {
+    background: var(--inputswitch-track-bg-on) !important;
+
+    &::before {
+      background: var(--inputswitch-handle-bg-on) !important;
+    }
+  }
+
+  &:not(.p-disabled):hover .p-inputswitch-slider {
+    filter: brightness(1.06);
+  }
+
+  &:not(.p-disabled).p-invalid .p-inputswitch-slider {
+    outline: 1px solid var(--color-danger, #ef4444);
+    outline-offset: 1px;
+  }
+
+  .p-inputswitch-input:focus-visible + .p-inputswitch-slider {
+    box-shadow: var(--inputswitch-focus-ring) !important;
+  }
+
+  &.p-disabled {
+    opacity: 0.5;
+  }
+}
+
+// --- SelectButton ----------------------------------------------------------
+.p-selectbutton {
+  .p-button {
+    background: var(--surface-card) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--surface-border) !important;
+  }
+  .p-button:not(.p-disabled):not(.p-highlight):hover {
+    background: var(--surface-hover) !important;
+    color: var(--text-color) !important;
+    border-color: var(--surface-border) !important;
+  }
+  .p-button.p-highlight {
+    background: var(--highlight-bg) !important;
+    color: var(--highlight-text-color, var(--text-color)) !important;
+    border-color: var(--primary-color) !important;
+  }
+  .p-button.p-highlight:hover {
+    background: var(--highlight-bg) !important;
+    color: var(--highlight-text-color, var(--text-color)) !important;
+    border-color: var(--primary-color) !important;
+  }
+  .p-button:focus,
+  .p-button:focus-visible {
+    box-shadow: var(--focus-ring) !important;
+    outline: 0 none;
+  }
+}
+
+// --- Calendar / DatePicker popup ------------------------------------------
+.p-calendar.p-calendar-w-btn .p-datepicker-trigger.p-button {
+  background: var(--surface-card) !important;
+  color: var(--text-color-secondary) !important;
+  border: 1px solid var(--surface-border) !important;
+  border-left: 0 !important;
+}
+.p-calendar.p-calendar-w-btn .p-datepicker-trigger.p-button:not(:disabled):hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+  border-color: var(--surface-border) !important;
+}
+
+.p-datepicker:not(.p-datepicker-inline) {
+  background: var(--surface-overlay, var(--surface-card)) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--surface-border) !important;
+  box-shadow: var(--card-shadow) !important;
+  border-radius: var(--border-radius) !important;
+}
+.p-datepicker .p-datepicker-header {
+  background: var(--surface-card) !important;
+  color: var(--text-color) !important;
+  border-bottom: 1px solid var(--surface-border) !important;
+}
+.p-datepicker .p-datepicker-header .p-datepicker-prev,
+.p-datepicker .p-datepicker-header .p-datepicker-next,
+.p-datepicker .p-datepicker-header .p-datepicker-title .p-link {
+  color: var(--text-color) !important;
+}
+.p-datepicker .p-datepicker-header .p-datepicker-prev:enabled:hover,
+.p-datepicker .p-datepicker-header .p-datepicker-next:enabled:hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+}
+.p-datepicker table th {
+  color: var(--text-color-secondary) !important;
+}
+.p-datepicker table td > span {
+  color: var(--text-color) !important;
+}
+.p-datepicker table td > span:not(.p-highlight):not(.p-disabled):hover {
+  background: var(--surface-hover) !important;
+}
+.p-datepicker table td > span.p-highlight {
+  background: var(--highlight-bg) !important;
+  color: var(--highlight-text-color, var(--text-color)) !important;
+}
+.p-datepicker table td > span:focus {
+  box-shadow: var(--focus-ring) !important;
+}
+.p-datepicker .p-datepicker-buttonbar {
+  border-top: 1px solid var(--surface-border) !important;
+}
+.p-datepicker table td.p-datepicker-today > span {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+  border-color: var(--primary-color) !important;
+}
+
+// --- Toast severity wiring -------------------------------------------------
+.p-toast {
+  .p-toast-message {
+    background: var(--surface-card) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--surface-border) !important;
+    box-shadow: var(--card-shadow) !important;
+  }
+  .p-toast-message-content {
+    align-items: center;
+  }
+  .p-toast-icon-close:hover {
+    background: var(--surface-hover) !important;
+  }
+  .p-toast-icon-close:focus-visible {
+    box-shadow: var(--focus-ring) !important;
+  }
+  .p-toast-message.p-toast-message-success {
+    background: var(--toast-success-bg) !important;
+    border-color: var(--toast-success-border) !important;
+    color: var(--toast-success-text) !important;
+  }
+  .p-toast-message.p-toast-message-success .p-toast-message-icon,
+  .p-toast-message.p-toast-message-success .p-toast-summary,
+  .p-toast-message.p-toast-message-success .p-toast-detail {
+    color: var(--toast-success-text) !important;
+  }
+  .p-toast-message.p-toast-message-info {
+    background: var(--toast-info-bg) !important;
+    border-color: var(--toast-info-border) !important;
+    color: var(--toast-info-text) !important;
+  }
+  .p-toast-message.p-toast-message-info .p-toast-message-icon,
+  .p-toast-message.p-toast-message-info .p-toast-summary,
+  .p-toast-message.p-toast-message-info .p-toast-detail {
+    color: var(--toast-info-text) !important;
+  }
+  .p-toast-message.p-toast-message-warn {
+    background: var(--toast-warn-bg) !important;
+    border-color: var(--toast-warn-border) !important;
+    color: var(--toast-warn-text) !important;
+  }
+  .p-toast-message.p-toast-message-warn .p-toast-message-icon,
+  .p-toast-message.p-toast-message-warn .p-toast-summary,
+  .p-toast-message.p-toast-message-warn .p-toast-detail {
+    color: var(--toast-warn-text) !important;
+  }
+  .p-toast-message.p-toast-message-error {
+    background: var(--toast-error-bg) !important;
+    border-color: var(--toast-error-border) !important;
+    color: var(--toast-error-text) !important;
+  }
+  .p-toast-message.p-toast-message-error .p-toast-message-icon,
+  .p-toast-message.p-toast-message-error .p-toast-summary,
+  .p-toast-message.p-toast-message-error .p-toast-detail {
+    color: var(--toast-error-text) !important;
+  }
+}
+
+// --- InlineMessage severity -----------------------------------------------
+.p-inline-message {
+  border: 1px solid var(--surface-border) !important;
+  &.p-inline-message-success {
+    background: var(--toast-success-bg) !important;
+    border-color: var(--toast-success-border) !important;
+    color: var(--toast-success-text) !important;
+  }
+  &.p-inline-message-success .p-inline-message-icon {
+    color: var(--toast-success-text) !important;
+  }
+  &.p-inline-message-info {
+    background: var(--toast-info-bg) !important;
+    border-color: var(--toast-info-border) !important;
+    color: var(--toast-info-text) !important;
+  }
+  &.p-inline-message-info .p-inline-message-icon {
+    color: var(--toast-info-text) !important;
+  }
+  &.p-inline-message-warn {
+    background: var(--toast-warn-bg) !important;
+    border-color: var(--toast-warn-border) !important;
+    color: var(--toast-warn-text) !important;
+  }
+  &.p-inline-message-warn .p-inline-message-icon {
+    color: var(--toast-warn-text) !important;
+  }
+  &.p-inline-message-error {
+    background: var(--toast-error-bg) !important;
+    border-color: var(--toast-error-border) !important;
+    color: var(--toast-error-text) !important;
+  }
+  &.p-inline-message-error .p-inline-message-icon {
+    color: var(--toast-error-text) !important;
+  }
+}
+
+// --- MultiSelect chips -----------------------------------------------------
+.p-multiselect.p-multiselect-chip .p-multiselect-token,
+.p-multiselect .p-multiselect-token {
+  background: var(--multiselect-chip-bg, var(--surface-200)) !important;
+  color: var(--multiselect-chip-fg, var(--text-color)) !important;
+  border: var(--multiselect-chip-border, 1px solid transparent) !important;
+}
+.p-multiselect .p-multiselect-token .p-multiselect-token-icon {
+  color: var(--multiselect-chip-icon-fg, var(--text-color-secondary)) !important;
+}
+.p-multiselect .p-multiselect-token .p-multiselect-token-icon:hover {
+  color: var(--text-color) !important;
+}
+
+// --- TabView ---------------------------------------------------------------
+.p-tabview .p-tabview-nav {
+  background: transparent !important;
+  border-bottom: 1px solid var(--surface-border) !important;
+}
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  background: transparent !important;
+  color: var(--text-color-secondary) !important;
+  border: 1px solid transparent !important;
+  border-bottom: 0 !important;
+}
+.p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+  border-color: var(--surface-border) !important;
+}
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: var(--surface-card) !important;
+  color: var(--primary-color) !important;
+  border-color: var(--surface-border) !important;
+}
+.p-tabview .p-tabview-nav li .p-tabview-nav-link:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+.p-tabview .p-tabview-panels {
+  background: var(--surface-card) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--surface-border) !important;
+  border-top: 0 !important;
+}
+
+// --- Paginator -------------------------------------------------------------
+.p-paginator {
+  background: var(--surface-card) !important;
+  color: var(--text-color) !important;
+  border: 0 !important;
+}
+.p-paginator .p-paginator-pages .p-paginator-page,
+.p-paginator .p-paginator-first,
+.p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-next,
+.p-paginator .p-paginator-last {
+  color: var(--text-color-secondary) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background: var(--highlight-bg) !important;
+  color: var(--highlight-text-color, var(--text-color)) !important;
+}
+.p-paginator .p-paginator-pages .p-paginator-page:not(.p-highlight):hover,
+.p-paginator .p-paginator-first:not(.p-disabled):hover,
+.p-paginator .p-paginator-prev:not(.p-disabled):hover,
+.p-paginator .p-paginator-next:not(.p-disabled):hover,
+.p-paginator .p-paginator-last:not(.p-disabled):hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+}
+.p-paginator .p-paginator-pages .p-paginator-page:focus-visible,
+.p-paginator .p-paginator-first:focus-visible,
+.p-paginator .p-paginator-prev:focus-visible,
+.p-paginator .p-paginator-next:focus-visible,
+.p-paginator .p-paginator-last:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+
+// --- DataTable loading overlay --------------------------------------------
+.p-datatable .p-datatable-loading-overlay {
+  background: rgba(0, 0, 0, 0.18) !important;
+}
+.p-datatable .p-datatable-loading-overlay .p-datatable-loading-icon {
+  color: var(--primary-color) !important;
+}
+.p-datatable .p-datatable-loading-overlay .p-progress-spinner-circle,
+.p-datatable .p-datatable-loading-overlay .p-progressspinner-circle {
+  stroke: var(--primary-color) !important;
+}
+
+// --- Ripple (ensures theme primary color shows; opacity kept subtle) ------
+// Tizen-safe: uses a precomputed translucent-primary token per theme instead
+// of color-mix() (CSS 2023, unsupported on old Tizen Chromium).
+.p-ripple-element {
+  background: var(--ripple-bg, rgba(36, 205, 197, 0.28)) !important;
+}
+
+// --- VirtualScroller background (inherits table background) ---------------
+.p-virtualscroller {
+  background: transparent !important;
+  color: var(--text-color) !important;
+}
+
+// --- Checkbox polish in dense datatables ----------------------------------
+.p-datatable .p-checkbox .p-checkbox-box {
+  width: 1rem;
+  height: 1rem;
+}
+
+// --- SplitButton (dropdown button color matches primary filled) -----------
+.p-splitbutton .p-splitbutton-defaultbutton.p-button,
+.p-splitbutton .p-splitbutton-menubutton.p-button {
+  background: var(--primary-color) !important;
+  color: var(--primary-color-text) !important;
+  border-color: var(--primary-color) !important;
+}
+.p-splitbutton .p-splitbutton-menubutton.p-button:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+
+// --- ProgressSpinner dash keyframe (PrimeReact default; redefined in case
+// Lara theme CSS gets purged by a future upgrade) --------------------------
+@keyframes p-progress-spinner-dash {
+  0% {
+    stroke-dasharray: 1, 200;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 89, 200;
+    stroke-dashoffset: -35px;
+  }
+  100% {
+    stroke-dasharray: 89, 200;
+    stroke-dashoffset: -124px;
+  }
+}

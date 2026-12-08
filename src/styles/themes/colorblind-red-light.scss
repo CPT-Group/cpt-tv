@@ -1,0 +1,220 @@
+@use '../mixins/badge-theme' as badge;
+@use '../mixins/glass' as glass;
+
+// Colorblind Red Light — auto-ported from cpt-internal-tools customThemes.ts (colorblind-red-light).
+// Concrete hex/rgba only (no color-mix — Samsung Tizen TV constraint).
+
+html[data-theme='colorblind-red-light'],
+[data-theme='colorblind-red-light'] {
+  --header-bg: #e2e8f0 !important;
+  --header-fg: #0f172a !important;
+  --header-border: 1px solid #cbd5e1 !important;
+  --header-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+  --window-bg: #f8fafc !important;
+  --window-fg: #0f172a !important;
+  --window-border: 1px solid #cbd5e1 !important;
+  --window-surface-bg: #ffffff !important;
+  --window-surface-fg: #0f172a !important;
+  --window-surface-border: 1px solid #cbd5e1 !important;
+  --input-bg: #e4e6e8 !important;
+  --input-fg: #0f172a !important;
+  --input-border: 1px solid #cbd5e1 !important;
+  --button-bg: #ffffff !important;
+  --button-fg: #0f172a !important;
+  --button-hover-bg: #eceff2 !important;
+  --menu-item-hover-bg: #f8fafc !important;
+  --status-icon-fill: #ffffff !important;
+  --status-icon-stroke: #ffffff !important;
+  --status-icon-stroke-offline: rgb(100, 100, 100) !important;
+  --page-background: #f8fafc !important;
+  --text-primary: #0f172a !important;
+  --button-primary-background: #005fcc !important;
+  --button-primary-background-hover: #0051ad !important;
+  --button-primary-text: #ffffff !important;
+  --maskbg: rgba(0, 0, 0, 0.4) !important;
+  --focus-ring: 0 0 0 0.2rem #c3dcfb !important;
+  --highlight-bg: #e6f0fc !important;
+  --highlight-text-color: #0f172a !important;
+  --color-danger: #dc3545 !important;
+  --surface-ground: #f8fafc !important;
+  --surface-section: #f8fafc !important;
+  --surface-card: #ffffff !important;
+  --surface-overlay: #ffffff !important;
+  --surface-border: #cbd5e1 !important;
+  --surface-hover: #dfebf7 !important;
+  --surface-0: #f8fafc !important;
+  --surface-50: #f1f3f4 !important;
+  --surface-100: #e7e9ea !important;
+  --surface-200: #dadcde !important;
+  --surface-300: #cbcdcf !important;
+  --surface-400: #b8b9ba !important;
+  --surface-500: #9fa0a1 !important;
+  --surface-600: #818283 !important;
+  --surface-700: #5e5f60 !important;
+  --surface-800: #373737 !important;
+  --surface-900: #141414 !important;
+  --surface-a: #ffffff !important;
+  --surface-b: #f8fafc !important;
+  --surface-c: #eaecef !important;
+  --surface-d: #cbd5e1 !important;
+  --surface-e: #ffffff !important;
+  --surface-f: #ffffff !important;
+  --gray-50: #f8fafc !important;
+  --gray-100: #f8fafc !important;
+  --gray-200: #f8fafc !important;
+  --gray-300: #f8fafc !important;
+  --gray-400: #f8fafc !important;
+  --gray-500: #f8fafc !important;
+  --gray-600: #f8fafc !important;
+  --gray-700: #f8fafc !important;
+  --gray-800: #f8fafc !important;
+  --gray-900: #f8fafc !important;
+  --text-color: #0f172a !important;
+  --text-color-secondary: #475569 !important;
+  --primary-color: #005fcc !important;
+  --primary-color-text: #ffffff !important;
+  --scrollbar-track-bg: #eaecef !important;
+  --scrollbar-thumb-bg: #c0c4ca !important;
+  --scrollbar-thumb-hover-bg: #9b9fa8 !important;
+  --card-border: rgba(0, 95, 204, 0.14) !important;
+  --card-shadow: 0 2px 8px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  --corner-info-card-bg: rgba(255, 255, 255, 0.74) !important;
+  --corner-info-card-border: #cbd5e1 !important;
+  --corner-info-card-shadow: rgba(15, 23, 42, 0.16) !important;
+  --corner-info-card-divider: rgba(226, 232, 240, 0.32) !important;
+  --corner-info-card-hover-bg: #dfebf7 !important;
+  --tag-today-bg: rgba(226, 232, 240, 0.16) !important;
+  --tag-today-text: #0f172a !important;
+  --tag-today-border: rgba(226, 232, 240, 0.4) !important;
+  --p-primary-color: var(--primary-color) !important;
+  --chart-bar-primary: rgba(0, 95, 204, 0.82) !important;
+  --chart-bar-primary-border: rgb(0, 95, 204) !important;
+  --chart-success: rgba(15, 118, 110, 0.78) !important;
+  --chart-success-border: rgb(15, 118, 110) !important;
+  --chart-danger: rgba(220, 53, 69, 0.78) !important;
+  --chart-danger-border: rgb(220, 53, 69) !important;
+  --chart-warning: rgba(245, 158, 11, 0.9) !important;
+  --chart-warning-border: rgb(245, 158, 11) !important;
+  --chart-label-color: #0f172a !important;
+  --chart-info: rgba(96, 165, 250, 0.24) !important;
+  --chart-info-border: rgb(96, 165, 250) !important;
+  --chart-orange: rgba(245, 158, 11, 0.22) !important;
+  --chart-orange-border: rgb(245, 158, 11) !important;
+  --nova-accent: rgba(0, 95, 204, 0.7) !important;
+  --nova-accent-bg: rgba(0, 95, 204, 0.18) !important;
+  --nova-accent-border: rgb(0, 95, 204) !important;
+  --nova-accent-text: #0f172a !important;
+  --bug-accent-bg: rgba(220, 53, 69, 0.2) !important;
+  --bug-accent-text: #0f172a !important;
+  --activity-badge-info-text: #0f172a !important;
+  --activity-badge-warning-text: #0f172a !important;
+  --work-hours-badge-danger-text: #0f172a !important;
+  --work-hours-badge-zero-bg: rgba(220, 53, 69, 0.22) !important;
+  --work-hours-badge-zero-text: #0f172a !important;
+  --work-hours-badge-success-bg: rgba(15, 118, 110, 0.2) !important;
+  --work-hours-badge-success-text: #0f172a !important;
+  --work-hours-badge-over-bg: rgba(245, 158, 11, 0.2) !important;
+  --work-hours-badge-over-text: #0f172a !important;
+  --work-hours-badge-super-bg: rgba(0, 95, 204, 0.2) !important;
+  --work-hours-badge-super-text: #0f172a !important;
+  --work-hours-danger-fill: rgba(220, 53, 69, 0.32) !important;
+  --work-hours-success-fill: rgba(15, 118, 110, 0.22) !important;
+  --work-hours-warning-fill: rgba(245, 158, 11, 0.24) !important;
+  --work-hours-orange-fill: rgba(245, 158, 11, 0.24) !important;
+  --work-hours-ahead-fill: rgba(0, 95, 204, 0.2) !important;
+  --work-hours-super-fill: rgba(96, 165, 250, 0.22) !important;
+  --work-hours-neutral-fill: rgba(0, 95, 204, 0.2) !important;
+  --work-hours-super-border: rgb(96, 165, 250) !important;
+  --github-repo-label-color: #0f172a !important;
+  --github-repo-api-bg: rgba(96, 165, 250, 0.2) !important;
+  --github-repo-api-border: rgba(96, 165, 250, 0.5) !important;
+  --github-repo-tools-bg: rgba(15, 118, 110, 0.18) !important;
+  --github-repo-tools-border: rgba(15, 118, 110, 0.48) !important;
+  --github-repo-nuget-bg: rgba(0, 95, 204, 0.18) !important;
+  --github-repo-nuget-border: rgba(0, 95, 204, 0.48) !important;
+  --github-repo-migrations-bg: rgba(245, 158, 11, 0.2) !important;
+  --github-repo-migrations-border: rgba(245, 158, 11, 0.5) !important;
+  --github-repo-infra-bg: rgba(15, 118, 110, 0.18) !important;
+  --github-repo-infra-border: rgba(15, 118, 110, 0.48) !important;
+  --github-deploy-progressbar-track-bg: rgba(203, 213, 225, 0.5) !important;
+  --github-deploy-progressbar-fill: rgba(0, 95, 204, 0.85) !important;
+  --github-deploy-surface-muted-bg: rgba(255, 255, 255, 0.96) !important;
+  --github-deploy-surface-muted-border: rgba(203, 213, 225, 0.55) !important;
+  --github-deploy-branch-pill-bg: rgba(255, 255, 255, 0.98) !important;
+  --github-deploy-branch-pill-border: rgba(203, 213, 225, 0.6) !important;
+  --github-deploy-branch-pill-text: #0f172a !important;
+  --github-deploy-running-chip-bg: rgba(245, 158, 11, 0.14) !important;
+  --github-deploy-running-chip-border: rgba(245, 158, 11, 0.5) !important;
+  --github-deploy-running-chip-text: #0f172a !important;
+  --github-deploy-queue-chip-bg: rgba(245, 158, 11, 0.2) !important;
+  --github-deploy-queue-chip-border: rgba(245, 158, 11, 0.55) !important;
+  --github-deploy-queue-chip-text: #0f172a !important;
+  --github-deploy-inline-running-track: rgba(245, 158, 11, 0.18) !important;
+  --github-deploy-inline-queued-track: rgba(245, 158, 11, 0.16) !important;
+  --github-deploy-footer-ticker-bg: rgba(255, 255, 255, 0.98) !important;
+  --github-deploy-footer-ticker-border: rgba(0, 95, 204, 0.34) !important;
+  --github-deploy-footer-ticker-text: var(--text-color) !important;
+  --github-deploy-footer-ticker-shadow: none !important;
+  --content-text-size: 1.05rem !important;
+  --github-deploy-timeline-meta-color: #005fcc !important;
+  --data-quality-valid: #9bc5c3 !important;
+  --data-quality-warning: #f7d59c !important;
+  --data-quality-error: #eba1aa !important;
+  --data-quality-empty: #ccd1d7 !important;
+  --progress-spinner-size-sm: 14px !important;
+  --progress-spinner-size-md: 18px !important;
+  --progress-spinner-color: var(--primary-color) !important;
+  --card-border: rgba(0, 95, 204, 0.14) !important;
+  --card-shadow: 0 2px 8px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  --button-primary-background: #005fcc !important;
+  --button-primary-background-hover: #0051ad !important;
+  --button-primary-text: #ffffff !important;
+  --multiselect-chip-bg: #e2e3e5 !important;
+  --multiselect-chip-fg: #0f172a !important;
+  --multiselect-chip-icon-fg: #475569 !important;
+  --multiselect-chip-border: 1px solid #cbd5e1 !important;
+  --toast-success-bg: #d4e6e5 !important;
+  --toast-success-border: #0f766e !important;
+  --toast-success-text: #08413d !important;
+  --toast-info-bg: #e2effe !important;
+  --toast-info-border: #60a5fa !important;
+  --toast-info-text: #355b8a !important;
+  --toast-warn-bg: #fdeed3 !important;
+  --toast-warn-border: #f59e0b !important;
+  --toast-warn-text: #875706 !important;
+  --toast-error-bg: #f9dbde !important;
+  --toast-error-border: #dc3545 !important;
+  --toast-error-text: #791d26 !important;
+  --cpt-skeleton-bg: #e2e3e5 !important;
+  --cpt-skeleton-sheen: rgba(255, 255, 255, 0.8) !important;
+  --progress-spinner-size-sm: 14px !important;
+  --progress-spinner-size-md: 18px !important;
+  --progress-spinner-color: var(--primary-color) !important;
+
+  @include glass.glass-tokens(
+    rgba(255, 255, 255, 0.48),
+    rgba(255, 255, 255, 0.92),
+    rgba(0, 95, 204, 0.35),
+    rgba(0, 95, 204, 0.07),
+    rgba(0, 95, 204, 0.26),
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.2),
+    rgba(15, 23, 42, 0.2),
+    rgba(255, 255, 255, 0.65)
+  );
+
+  @include badge.badge-theme-tokens(
+    #005fcc,
+    #ffffff,
+    rgb(15, 118, 110),
+    #0f172a,
+    rgb(96, 165, 250),
+    #0f172a,
+    rgb(245, 158, 11),
+    #0f172a,
+    rgb(220, 53, 69),
+    #ffffff,
+    rgb(220, 53, 69)
+  );
+  @include badge.badge-theme-rules();
+}

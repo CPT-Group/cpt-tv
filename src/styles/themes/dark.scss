@@ -1,0 +1,190 @@
+@use '../mixins/badge-theme' as badge;
+@use '../mixins/glass' as glass;
+
+// CPT Dark Theme – matches cpt-internal-tools
+
+html[data-theme='dark'],
+[data-theme='dark'] {
+  --header-bg: #1a2d44 !important;
+  --header-fg: #f1f5f9 !important;
+  --header-border: 1px solid #2d4a66 !important;
+  --header-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  --window-bg: #0f1a28 !important;
+  --window-fg: #e8eef5 !important;
+  --window-border: 1px solid #2d4a66 !important;
+  --window-surface-bg: #233a52 !important;
+  --window-surface-fg: #f1f5f9 !important;
+  --window-surface-border: 1px solid #2d4a66 !important;
+  --input-bg: #0a1420 !important;
+  --input-fg: #f1f5f9 !important;
+  --input-border: 1px solid #2d4a66 !important;
+  --button-bg: var(--window-surface-bg) !important;
+  --button-fg: #f1f5f9 !important;
+  --button-hover-bg: var(--surface-hover) !important;
+  --menu-item-hover-bg: #2d4560 !important;
+  --status-icon-fill: #000000 !important;
+  --status-icon-stroke: #000000 !important;
+  --status-icon-stroke-offline: rgb(171, 171, 171) !important;
+  --page-background: #0f1a28 !important;
+  --text-primary: #e8eef5 !important;
+  --button-primary-background: #60a5fa !important;
+  --button-primary-background-hover: #93c5fd !important;
+  --button-primary-text: #ffffff !important;
+  --maskbg: rgba(0, 0, 0, 0.5) !important;
+  --focus-ring: 0 0 0 0.2rem rgba(96, 165, 250, 0.35) !important;
+  --highlight-bg: rgba(96, 165, 250, 0.2) !important;
+  --highlight-text-color: #f1f5f9 !important;
+  --color-danger: #f87171 !important;
+  --surface-ground: #0f1a28 !important;
+  --surface-section: #0f1a28 !important;
+  --surface-card: #1a2d44 !important;
+  --surface-overlay: #233a52 !important;
+  --surface-border: #2d4a66 !important;
+  --surface-hover: rgba(255, 255, 255, 0.06) !important;
+  --surface-0: #0a1420 !important;
+  --surface-50: #0f1a28 !important;
+  --surface-100: #1a2d44 !important;
+  --surface-200: #233a52 !important;
+  --surface-300: #2d4a66 !important;
+  --surface-400: #3a5566 !important;
+  --surface-500: #475569 !important;
+  --surface-600: #64748b !important;
+  --surface-700: #94a3b8 !important;
+  --surface-800: #cbd5e1 !important;
+  --surface-900: #f1f5f9 !important;
+  --surface-a: #1a2d44 !important;
+  --surface-b: #0f1a28 !important;
+  --surface-c: rgba(255, 255, 255, 0.04) !important;
+  --surface-d: #2d4a66 !important;
+  --surface-e: #1a2d44 !important;
+  --surface-f: #1a2d44 !important;
+  --gray-50: #f8fafc !important;
+  --gray-100: #f1f5f9 !important;
+  --gray-200: #e2e8f0 !important;
+  --gray-300: #cbd5e1 !important;
+  --gray-400: #94a3b8 !important;
+  --gray-500: #64748b !important;
+  --gray-600: #475569 !important;
+  --gray-700: #334155 !important;
+  --gray-800: #1e293b !important;
+  --gray-900: #0f172a !important;
+  --text-color: #f1f5f9 !important;
+  --text-color-secondary: #94a3b8 !important;
+  --primary-color: #60a5fa !important;
+  --primary-color-text: #ffffff !important;
+  --scrollbar-track-bg: #1a2d44 !important;
+  --scrollbar-thumb-bg: #2d4a66 !important;
+  --scrollbar-thumb-hover-bg: #475569 !important;
+  --card-border: rgba(255, 255, 255, 0.06) !important;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+
+  // Liquid Glass — fill is a LIGHTER slate-blue than page (#0f1a28) so it lifts.
+  @include glass.glass-tokens(
+    rgba(35, 58, 82, 0.56),
+    rgba(15, 26, 40, 0.92),
+    rgba(120, 180, 255, 0.34),
+    rgba(96, 165, 250, 0.08),
+    rgba(96, 165, 250, 0.3),
+    rgba(140, 190, 255, 0.14),
+    rgba(255, 255, 255, 0.05),
+    rgba(0, 0, 0, 0.42),
+    rgba(255, 255, 255, 0.07),
+    rgba(96, 165, 250, 0.1)
+  );
+  --corner-info-card-bg: rgba(26, 45, 68, 0.68) !important;
+  --corner-info-card-border: #3a5566 !important;
+  --corner-info-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  --corner-info-card-divider: rgba(255, 255, 255, 0.12) !important;
+  --corner-info-card-hover-bg: rgba(255, 255, 255, 0.1) !important;
+  --tag-today-bg: rgba(168, 85, 247, 0.25) !important;
+  --tag-today-text: rgb(216, 180, 254) !important;
+  --tag-today-border: rgba(168, 85, 247, 0.5) !important;
+  --p-primary-color: var(--primary-color) !important;
+  --chart-bar-primary: rgba(96, 165, 250, 0.82) !important;
+  --chart-bar-primary-border: rgb(96, 165, 250) !important;
+  --chart-label-color: #ffffff !important;
+  --chart-info: rgba(96, 165, 250, 0.78) !important;
+  --chart-info-border: rgb(96, 165, 250) !important;
+  --chart-orange: rgba(249, 115, 22, 0.76) !important;
+  --chart-orange-border: rgb(249, 115, 22) !important;
+  --nova-accent: rgba(96, 165, 250, 0.7) !important;
+  --nova-accent-bg: rgba(96, 165, 250, 0.35) !important;
+  --nova-accent-border: rgb(96, 165, 250) !important;
+  --nova-accent-text: #ffffff !important;
+  --bug-accent-bg: rgba(248, 113, 113, 0.35) !important;
+  --bug-accent-text: #ffffff !important;
+  --github-repo-label-color: #f1f5f9 !important;
+  --github-repo-api-bg: rgba(34, 211, 238, 0.28) !important;
+  --github-repo-api-border: rgba(34, 211, 238, 0.6) !important;
+  --github-repo-tools-bg: rgba(74, 222, 128, 0.24) !important;
+  --github-repo-tools-border: rgba(74, 222, 128, 0.55) !important;
+  --github-repo-nuget-bg: rgba(167, 139, 250, 0.24) !important;
+  --github-repo-nuget-border: rgba(167, 139, 250, 0.55) !important;
+  --github-repo-migrations-bg: rgba(251, 191, 36, 0.25) !important;
+  --github-repo-migrations-border: rgba(251, 191, 36, 0.58) !important;
+  --github-repo-infra-bg: rgba(56, 189, 248, 0.28) !important;
+  --github-repo-infra-border: rgba(56, 189, 248, 0.58) !important;
+  --github-deploy-progressbar-track-bg: rgba(55, 65, 81, 0.58) !important;
+  --github-deploy-progressbar-fill: rgba(99, 102, 241, 0.78) !important;
+  --github-deploy-surface-muted-bg: rgba(30, 41, 59, 0.85) !important;
+  --github-deploy-surface-muted-border: rgba(71, 85, 105, 0.56) !important;
+  --github-deploy-branch-pill-bg: rgba(15, 23, 42, 0.85) !important;
+  --github-deploy-branch-pill-border: rgba(71, 85, 105, 0.6) !important;
+  --github-deploy-branch-pill-text: #f1f5f9 !important;
+  --github-deploy-running-chip-bg: rgba(234, 179, 8, 0.12) !important;
+  --github-deploy-running-chip-border: rgba(234, 179, 8, 0.45) !important;
+  --github-deploy-running-chip-text: #fde68a !important;
+  --github-deploy-queue-chip-bg: rgba(249, 115, 22, 0.22) !important;
+  --github-deploy-queue-chip-border: rgba(249, 115, 22, 0.55) !important;
+  --github-deploy-queue-chip-text: #fed7aa !important;
+  --github-deploy-inline-running-track: rgba(234, 179, 8, 0.2) !important;
+  --github-deploy-inline-queued-track: rgba(249, 115, 22, 0.22) !important;
+  --github-deploy-footer-ticker-bg: rgba(15, 23, 42, 0.9) !important;
+  --github-deploy-footer-ticker-border: rgba(255, 79, 216, 0.34) !important;
+  --github-deploy-footer-ticker-text: var(--text-color) !important;
+  --github-deploy-footer-ticker-shadow: 0 0 8px rgba(255, 79, 216, 0.35) !important;
+  --content-text-size: 1.05rem !important;
+  --github-deploy-timeline-meta-color: #ff4fd8 !important;
+  --data-quality-valid: rgba(96, 165, 250, 0.5) !important;
+  --data-quality-warning: rgba(234, 179, 8, 0.5) !important;
+  --data-quality-error: rgba(248, 113, 113, 0.55) !important;
+  --data-quality-empty: rgba(148, 163, 184, 0.3) !important;
+  --progress-spinner-size-sm: 14px !important;
+  --progress-spinner-size-md: 18px !important;
+  --progress-spinner-color: var(--primary-color) !important;
+
+  // Ported from cpt-internal-tools for PrimeReact parity (2026-04-20)
+  --multiselect-chip-bg: #233a52 !important;
+  --multiselect-chip-fg: #f1f5f9 !important;
+  --multiselect-chip-icon-fg: #94a3b8 !important;
+  --multiselect-chip-border: 1px solid #2d4a66 !important;
+  --toast-success-bg: rgba(34, 197, 94, 0.22) !important;
+  --toast-success-border: #22c55e !important;
+  --toast-success-text: #bbf7d0 !important;
+  --toast-info-bg: rgba(96, 165, 250, 0.22) !important;
+  --toast-info-border: #60a5fa !important;
+  --toast-info-text: #dbeafe !important;
+  --toast-warn-bg: rgba(234, 179, 8, 0.22) !important;
+  --toast-warn-border: #eab308 !important;
+  --toast-warn-text: #fef9c3 !important;
+  --toast-error-bg: rgba(248, 113, 113, 0.22) !important;
+  --toast-error-border: #f87171 !important;
+  --toast-error-text: #fecaca !important;
+  --cpt-skeleton-bg: #334155 !important;
+  --cpt-skeleton-sheen: rgba(148, 163, 184, 0.32) !important;
+
+  @include badge.badge-theme-tokens(
+    #60a5fa,
+    #ffffff,
+    rgb(74, 222, 128),
+    #0f1a28,
+    rgb(96, 165, 250),
+    #0f1a28,
+    rgb(251, 191, 36),
+    #1f1300,
+    rgb(248, 113, 113),
+    #ffffff,
+    rgb(248, 113, 113)
+  );
+  @include badge.badge-theme-rules();
+}

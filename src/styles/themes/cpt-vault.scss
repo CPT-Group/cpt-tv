@@ -1,0 +1,229 @@
+@use '../mixins/badge-theme' as badge;
+@use '../mixins/glass' as glass;
+
+// CPT Vault — auto-ported from cpt-internal-tools customThemes.ts (cpt-vault).
+// Concrete hex/rgba only (no color-mix — Samsung Tizen TV constraint).
+
+html[data-theme='cpt-vault'] {
+  background-color: #050505 !important;
+  background-image: radial-gradient(125% 125% at 12% 8%, #6a5d2e 0%, transparent 55%), radial-gradient(115% 115% at 88% 92%, #0a5648 0%, transparent 52%), linear-gradient(140deg, #040404 0%, #3a2f12 48%, #040404 100%) !important;
+}
+html[data-theme='cpt-vault'] body {
+  background-color: #050505 !important;
+  color: #fafaf9 !important;
+}
+
+html[data-theme='cpt-vault'],
+[data-theme='cpt-vault'] {
+  --header-bg: #18181b !important;
+  --header-fg: #facc15 !important;
+  --header-border: 1px solid #3f3f46 !important;
+  --header-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  --window-bg: #050505 !important;
+  --window-fg: #fafaf9 !important;
+  --window-border: 1px solid #3f3f46 !important;
+  --window-surface-bg: #323231 !important;
+  --window-surface-fg: #fafaf9 !important;
+  --window-surface-border: 1px solid #3f3f46 !important;
+  --input-bg: #040404 !important;
+  --input-fg: #fafaf9 !important;
+  --input-border: 1px solid #3f3f46 !important;
+  --button-bg: #323231 !important;
+  --button-fg: #fafaf9 !important;
+  --button-hover-bg: #141414 !important;
+  --menu-item-hover-bg: #050505 !important;
+  --status-icon-fill: #000000 !important;
+  --status-icon-stroke: #000000 !important;
+  --status-icon-stroke-offline: rgb(171, 171, 171) !important;
+  --page-background: #050505 !important;
+  --text-primary: #fafaf9 !important;
+  --button-primary-background: #f5c542 !important;
+  --button-primary-background-hover: #d0a738 !important;
+  --button-primary-text: #050505 !important;
+  --maskbg: rgba(0, 0, 0, 0.5) !important;
+  --focus-ring: 0 0 0 0.2rem #735f0c !important;
+  --highlight-bg: #07251b !important;
+  --highlight-text-color: #fafaf9 !important;
+  --color-danger: #f87171 !important;
+  --surface-ground: #050505 !important;
+  --surface-section: #050505 !important;
+  --surface-card: #111111 !important;
+  --surface-overlay: #323231 !important;
+  --surface-border: #3f3f46 !important;
+  --surface-hover: #2b240f !important;
+  --surface-0: #050505 !important;
+  --surface-50: #0c0c0c !important;
+  --surface-100: #161616 !important;
+  --surface-200: #222222 !important;
+  --surface-300: #313131 !important;
+  --surface-400: #454544 !important;
+  --surface-500: #5d5d5d !important;
+  --surface-600: #7b7b7a !important;
+  --surface-700: #9d9d9c !important;
+  --surface-800: #c4c4c3 !important;
+  --surface-900: #e6e6e5 !important;
+  --surface-a: #111111 !important;
+  --surface-b: #050505 !important;
+  --surface-c: #0f0f0f !important;
+  --surface-d: #3f3f46 !important;
+  --surface-e: #111111 !important;
+  --surface-f: #111111 !important;
+  --gray-50: #050505 !important;
+  --gray-100: #050505 !important;
+  --gray-200: #050505 !important;
+  --gray-300: #050505 !important;
+  --gray-400: #050505 !important;
+  --gray-500: #050505 !important;
+  --gray-600: #050505 !important;
+  --gray-700: #050505 !important;
+  --gray-800: #050505 !important;
+  --gray-900: #050505 !important;
+  --text-color: #fafaf9 !important;
+  --text-color-secondary: #a3a3a3 !important;
+  --primary-color: #f5c542 !important;
+  --primary-color-text: #050505 !important;
+  --scrollbar-track-bg: #1e1e1d !important;
+  --scrollbar-thumb-bg: #454544 !important;
+  --scrollbar-thumb-hover-bg: #676767 !important;
+  --card-border: rgba(245, 197, 66, 0.18) !important;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+  --corner-info-card-bg: rgba(17, 17, 17, 0.74) !important;
+  --corner-info-card-border: #3f3f46 !important;
+  --corner-info-card-shadow: rgba(250, 250, 249, 0.28) !important;
+  --corner-info-card-divider: rgba(24, 24, 27, 0.32) !important;
+  --corner-info-card-hover-bg: #2b240f !important;
+  --tag-today-bg: rgba(24, 24, 27, 0.16) !important;
+  --tag-today-text: #fafaf9 !important;
+  --tag-today-border: rgba(24, 24, 27, 0.4) !important;
+  --p-primary-color: var(--primary-color) !important;
+  --chart-bar-primary: rgba(245, 197, 66, 0.82) !important;
+  --chart-bar-primary-border: rgb(245, 197, 66) !important;
+  --chart-success: rgba(16, 185, 129, 0.78) !important;
+  --chart-success-border: rgb(16, 185, 129) !important;
+  --chart-danger: rgba(248, 113, 113, 0.78) !important;
+  --chart-danger-border: rgb(248, 113, 113) !important;
+  --chart-warning: rgba(212, 175, 55, 0.9) !important;
+  --chart-warning-border: rgb(212, 175, 55) !important;
+  --chart-label-color: #ffffff !important;
+  --chart-info: rgba(16, 185, 129, 0.24) !important;
+  --chart-info-border: rgb(16, 185, 129) !important;
+  --chart-orange: rgba(212, 175, 55, 0.22) !important;
+  --chart-orange-border: rgb(212, 175, 55) !important;
+  --nova-accent: rgba(245, 197, 66, 0.7) !important;
+  --nova-accent-bg: rgba(245, 197, 66, 0.18) !important;
+  --nova-accent-border: rgb(245, 197, 66) !important;
+  --nova-accent-text: #fafaf9 !important;
+  --bug-accent-bg: rgba(248, 113, 113, 0.2) !important;
+  --bug-accent-text: #fafaf9 !important;
+  --activity-badge-info-text: #fafaf9 !important;
+  --activity-badge-warning-text: #fafaf9 !important;
+  --work-hours-badge-danger-text: #fafaf9 !important;
+  --work-hours-badge-zero-bg: rgba(248, 113, 113, 0.22) !important;
+  --work-hours-badge-zero-text: #fafaf9 !important;
+  --work-hours-badge-success-bg: rgba(16, 185, 129, 0.2) !important;
+  --work-hours-badge-success-text: #fafaf9 !important;
+  --work-hours-badge-over-bg: rgba(212, 175, 55, 0.2) !important;
+  --work-hours-badge-over-text: #fafaf9 !important;
+  --work-hours-badge-super-bg: rgba(245, 197, 66, 0.2) !important;
+  --work-hours-badge-super-text: #fafaf9 !important;
+  --work-hours-danger-fill: rgba(248, 113, 113, 0.32) !important;
+  --work-hours-success-fill: rgba(16, 185, 129, 0.22) !important;
+  --work-hours-warning-fill: rgba(212, 175, 55, 0.24) !important;
+  --work-hours-orange-fill: rgba(212, 175, 55, 0.24) !important;
+  --work-hours-ahead-fill: rgba(245, 197, 66, 0.2) !important;
+  --work-hours-super-fill: rgba(16, 185, 129, 0.22) !important;
+  --work-hours-neutral-fill: rgba(245, 197, 66, 0.2) !important;
+  --work-hours-super-border: rgb(16, 185, 129) !important;
+  --github-repo-label-color: #fafaf9 !important;
+  --github-repo-api-bg: rgba(16, 185, 129, 0.2) !important;
+  --github-repo-api-border: rgba(16, 185, 129, 0.5) !important;
+  --github-repo-tools-bg: rgba(16, 185, 129, 0.18) !important;
+  --github-repo-tools-border: rgba(16, 185, 129, 0.48) !important;
+  --github-repo-nuget-bg: rgba(245, 197, 66, 0.18) !important;
+  --github-repo-nuget-border: rgba(245, 197, 66, 0.48) !important;
+  --github-repo-migrations-bg: rgba(212, 175, 55, 0.2) !important;
+  --github-repo-migrations-border: rgba(212, 175, 55, 0.5) !important;
+  --github-repo-infra-bg: rgba(16, 185, 129, 0.18) !important;
+  --github-repo-infra-border: rgba(16, 185, 129, 0.48) !important;
+  --github-deploy-progressbar-track-bg: rgba(63, 63, 70, 0.5) !important;
+  --github-deploy-progressbar-fill: rgba(245, 197, 66, 0.85) !important;
+  --github-deploy-surface-muted-bg: rgba(17, 17, 17, 0.96) !important;
+  --github-deploy-surface-muted-border: rgba(63, 63, 70, 0.55) !important;
+  --github-deploy-branch-pill-bg: rgba(17, 17, 17, 0.98) !important;
+  --github-deploy-branch-pill-border: rgba(63, 63, 70, 0.6) !important;
+  --github-deploy-branch-pill-text: #fafaf9 !important;
+  --github-deploy-running-chip-bg: rgba(212, 175, 55, 0.14) !important;
+  --github-deploy-running-chip-border: rgba(212, 175, 55, 0.5) !important;
+  --github-deploy-running-chip-text: #fafaf9 !important;
+  --github-deploy-queue-chip-bg: rgba(212, 175, 55, 0.2) !important;
+  --github-deploy-queue-chip-border: rgba(212, 175, 55, 0.55) !important;
+  --github-deploy-queue-chip-text: #fafaf9 !important;
+  --github-deploy-inline-running-track: rgba(212, 175, 55, 0.18) !important;
+  --github-deploy-inline-queued-track: rgba(212, 175, 55, 0.16) !important;
+  --github-deploy-footer-ticker-bg: rgba(17, 17, 17, 0.98) !important;
+  --github-deploy-footer-ticker-border: rgba(245, 197, 66, 0.34) !important;
+  --github-deploy-footer-ticker-text: var(--text-color) !important;
+  --github-deploy-footer-ticker-shadow: none !important;
+  --content-text-size: 1.05rem !important;
+  --github-deploy-timeline-meta-color: #f5c542 !important;
+  --data-quality-valid: #094d37 !important;
+  --data-quality-warning: #584919 !important;
+  --data-quality-error: #723636 !important;
+  --data-quality-empty: #2d2d2d !important;
+  --progress-spinner-size-sm: 14px !important;
+  --progress-spinner-size-md: 18px !important;
+  --progress-spinner-color: var(--primary-color) !important;
+  --card-border: rgba(245, 197, 66, 0.18) !important;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+  --button-primary-background: #f5c542 !important;
+  --button-primary-background-hover: #d0a738 !important;
+  --button-primary-text: #050505 !important;
+  --multiselect-chip-bg: #3b3b3b !important;
+  --multiselect-chip-fg: #fafaf9 !important;
+  --multiselect-chip-icon-fg: #a3a3a3 !important;
+  --multiselect-chip-border: 1px solid #3f3f46 !important;
+  --toast-success-bg: #0fb07b !important;
+  --toast-success-border: #10b981 !important;
+  --toast-success-text: #1f2937 !important;
+  --toast-info-bg: #0fb07b !important;
+  --toast-info-border: #10b981 !important;
+  --toast-info-text: #1f2937 !important;
+  --toast-warn-bg: #caa735 !important;
+  --toast-warn-border: #d4af37 !important;
+  --toast-warn-text: #1f2937 !important;
+  --toast-error-bg: #ec6c6c !important;
+  --toast-error-border: #f87171 !important;
+  --toast-error-text: #1f2937 !important;
+  --cpt-skeleton-bg: #262626 !important;
+  --cpt-skeleton-sheen: rgba(255, 255, 255, 0.12) !important;
+  --progress-spinner-size-sm: 14px !important;
+  --progress-spinner-size-md: 18px !important;
+  --progress-spinner-color: var(--primary-color) !important;
+
+  @include glass.glass-tokens(
+    rgba(17, 17, 17, 0.42),
+    rgba(17, 17, 17, 0.9),
+    rgba(245, 197, 66, 0.32),
+    rgba(245, 197, 66, 0.08),
+    rgba(245, 197, 66, 0.22),
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.08),
+    rgba(0, 0, 0, 0.35),
+    rgba(255, 255, 255, 0.12)
+  );
+
+  @include badge.badge-theme-tokens(
+    #f5c542,
+    #050505,
+    rgb(16, 185, 129),
+    #ffffff,
+    rgb(16, 185, 129),
+    #ffffff,
+    rgb(212, 175, 55),
+    #ffffff,
+    rgb(248, 113, 113),
+    #ffffff,
+    rgb(248, 113, 113)
+  );
+  @include badge.badge-theme-rules();
+}

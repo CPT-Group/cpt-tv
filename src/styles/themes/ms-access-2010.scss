@@ -1,0 +1,214 @@
+@use '../mixins/badge-theme' as badge;
+@use '../mixins/glass' as glass;
+
+// MS Access 2010 Theme – matches cpt-internal-tools
+
+html[data-theme='ms-access-2010'],
+[data-theme='ms-access-2010'] {
+  --header-bg: #b8d4e8 !important;
+  --header-fg: #17365d !important;
+  --header-border: 1px solid #83b3d0 !important;
+  --header-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+  --window-bg: #e4e7ed !important;
+  --window-fg: #1f1f1f !important;
+  --window-border: 1px solid #ababab !important;
+  --window-surface-bg: #f0f2f5 !important;
+  --window-surface-fg: #1f1f1f !important;
+  --window-surface-border: 1px solid #ababab !important;
+  --input-bg: #ffffff !important;
+  --input-fg: #1f1f1f !important;
+  --input-border: 1px solid #ababab !important;
+  --button-bg: #f0f0f0 !important;
+  --button-fg: #1f1f1f !important;
+  --button-hover-bg: #ffd98e !important;
+  --menu-item-hover-bg: #ffd98e !important;
+  --status-icon-fill: #000000 !important;
+  --status-icon-stroke: #000000 !important;
+  --status-icon-stroke-offline: #ababab !important;
+  --page-background: #e4e7ed !important;
+  --text-primary: #1f1f1f !important;
+  --button-primary-background: #f79646 !important;
+  --button-primary-background-hover: #e67e22 !important;
+  --button-primary-text: #ffffff !important;
+  --maskbg: rgba(0, 0, 0, 0.4) !important;
+  --focus-ring: 0 0 0 0.2rem rgba(247, 150, 70, 0.35) !important;
+  --highlight-bg: rgba(247, 150, 70, 0.15) !important;
+  --highlight-text-color: #1f1f1f !important;
+  --color-danger: #c0392b !important;
+  --surface-ground: #e4e7ed !important;
+  --surface-section: #e4e7ed !important;
+  --surface-card: #f0f2f5 !important;
+  --surface-overlay: #f0f2f5 !important;
+  --surface-border: #ababab !important;
+  --surface-hover: rgba(255, 165, 0, 0.1) !important;
+  --surface-0: #ffffff !important;
+  --surface-50: #f5f5f5 !important;
+  --surface-100: #f0f2f5 !important;
+  --surface-200: #e4e7ed !important;
+  --surface-300: #d0d0d0 !important;
+  --surface-400: #ababab !important;
+  --surface-500: #8c8c8c !important;
+  --surface-600: #5c5c5c !important;
+  --surface-700: #404040 !important;
+  --surface-800: #2d2d2d !important;
+  --surface-900: #1f1f1f !important;
+  --surface-a: #f0f2f5 !important;
+  --surface-b: #e4e7ed !important;
+  --surface-c: rgba(0, 0, 0, 0.03) !important;
+  --surface-d: #ababab !important;
+  --surface-e: #f0f2f5 !important;
+  --surface-f: #f0f2f5 !important;
+  --gray-50: #fafafa !important;
+  --gray-100: #f5f5f5 !important;
+  --gray-200: #e8e8e8 !important;
+  --gray-300: #d0d0d0 !important;
+  --gray-400: #ababab !important;
+  --gray-500: #8c8c8c !important;
+  --gray-600: #5c5c5c !important;
+  --gray-700: #404040 !important;
+  --gray-800: #2d2d2d !important;
+  --gray-900: #1f1f1f !important;
+  --text-color: #1f1f1f !important;
+  --text-color-secondary: #5c5c5c !important;
+  --primary-color: #f79646 !important;
+  --primary-color-text: #ffffff !important;
+  --scrollbar-track-bg: #f0f2f5 !important;
+  --scrollbar-thumb-bg: #ababab !important;
+  --scrollbar-thumb-hover-bg: #8c8c8c !important;
+  --border-radius: 3px !important;
+  --card-border: 1px solid #ababab !important;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+
+  // Liquid Glass — fill is a near-white pane (#f9fbfd) clearly off the grey page
+  // (#e4e7ed); cool steel rim + soft shadow keep the Windows/Access 2010 feel
+  // while still reading as frosted glass.
+  @include glass.glass-tokens(
+    rgba(249, 251, 253, 0.6),
+    rgba(240, 242, 245, 0.94),
+    rgba(120, 140, 170, 0.5),
+    rgba(0, 0, 0, 0.04),
+    rgba(247, 150, 70, 0.26),
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.2),
+    rgba(0, 0, 0, 0.16),
+    rgba(255, 255, 255, 0.7)
+  );
+  --corner-info-card-bg: rgba(240, 242, 245, 0.88) !important;
+  --corner-info-card-border: #ababab !important;
+  --corner-info-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.16) !important;
+  --corner-info-card-divider: rgba(92, 92, 92, 0.24) !important;
+  --corner-info-card-hover-bg: rgba(247, 150, 70, 0.16) !important;
+  --tag-today-bg: rgba(168, 85, 247, 0.15) !important;
+  --tag-today-text: #6d28d9 !important;
+  --tag-today-border: rgba(168, 85, 247, 0.4) !important;
+  --p-primary-color: var(--primary-color) !important;
+  --chart-bar-primary: rgba(247, 150, 70, 0.82) !important;
+  --chart-bar-primary-border: rgb(247, 150, 70) !important;
+  --chart-label-color: #ffffff !important;
+  --chart-info: rgba(43, 87, 154, 0.22) !important;
+  --chart-info-border: rgb(43, 87, 154) !important;
+  --chart-orange: rgba(247, 150, 70, 0.24) !important;
+  --chart-orange-border: rgb(247, 150, 70) !important;
+  --nova-accent: rgba(247, 150, 70, 0.7) !important;
+  --nova-accent-bg: rgba(247, 150, 70, 0.2) !important;
+  --nova-accent-border: rgb(247, 150, 70) !important;
+  --nova-accent-text: #7a3d00 !important;
+  --bug-accent-bg: rgba(192, 57, 43, 0.22) !important;
+  --bug-accent-text: #711f1f !important;
+  --activity-badge-info-text: #17365d !important;
+  --activity-badge-warning-text: #8a5a00 !important;
+  --work-hours-badge-danger-text: #711f1f !important;
+  --work-hours-badge-zero-bg: rgba(192, 57, 43, 0.25) !important;
+  --work-hours-badge-zero-text: #711f1f !important;
+  --work-hours-badge-success-bg: rgba(94, 168, 111, 0.25) !important;
+  --work-hours-badge-success-text: #2d662d !important;
+  --work-hours-badge-over-bg: rgba(247, 150, 70, 0.24) !important;
+  --work-hours-badge-over-text: #7a3d00 !important;
+  --work-hours-badge-super-bg: rgba(64, 180, 207, 0.22) !important;
+  --work-hours-badge-super-text: #12435b !important;
+  --work-hours-danger-fill: rgba(192, 57, 43, 0.34) !important;
+  --work-hours-success-fill: rgba(94, 168, 111, 0.24) !important;
+  --work-hours-warning-fill: rgba(224, 160, 0, 0.24) !important;
+  --work-hours-orange-fill: rgba(247, 150, 70, 0.24) !important;
+  --work-hours-ahead-fill: rgba(64, 180, 207, 0.22) !important;
+  --work-hours-super-fill: rgba(43, 87, 154, 0.22) !important;
+  --work-hours-neutral-fill: rgba(43, 87, 154, 0.2) !important;
+  --work-hours-super-border: rgb(43, 87, 154) !important;
+  --github-repo-label-color: #1f1f1f !important;
+  --github-repo-api-bg: rgba(64, 180, 207, 0.2) !important;
+  --github-repo-api-border: rgba(64, 180, 207, 0.5) !important;
+  --github-repo-tools-bg: rgba(94, 168, 111, 0.2) !important;
+  --github-repo-tools-border: rgba(94, 168, 111, 0.5) !important;
+  --github-repo-nuget-bg: rgba(112, 126, 199, 0.2) !important;
+  --github-repo-nuget-border: rgba(112, 126, 199, 0.5) !important;
+  --github-repo-migrations-bg: rgba(247, 150, 70, 0.22) !important;
+  --github-repo-migrations-border: rgba(247, 150, 70, 0.55) !important;
+  --github-repo-infra-bg: rgba(0, 120, 215, 0.18) !important;
+  --github-repo-infra-border: rgba(0, 120, 215, 0.48) !important;
+  --github-deploy-progressbar-track-bg: rgba(192, 192, 192, 0.5) !important;
+  --github-deploy-progressbar-fill: rgba(43, 87, 154, 0.85) !important;
+  --github-deploy-surface-muted-bg: rgba(240, 242, 245, 0.98) !important;
+  --github-deploy-surface-muted-border: rgba(140, 140, 140, 0.56) !important;
+  --github-deploy-branch-pill-bg: rgba(248, 248, 248, 0.98) !important;
+  --github-deploy-branch-pill-border: rgba(171, 171, 171, 0.65) !important;
+  --github-deploy-branch-pill-text: #1f1f1f !important;
+  --github-deploy-running-chip-bg: rgba(224, 160, 0, 0.17) !important;
+  --github-deploy-running-chip-border: rgba(224, 160, 0, 0.56) !important;
+  --github-deploy-running-chip-text: #8a5a00 !important;
+  --github-deploy-queue-chip-bg: rgba(247, 150, 70, 0.25) !important;
+  --github-deploy-queue-chip-border: rgba(247, 150, 70, 0.65) !important;
+  --github-deploy-queue-chip-text: #7a3d00 !important;
+  --github-deploy-inline-running-track: rgba(224, 160, 0, 0.18) !important;
+  --github-deploy-inline-queued-track: rgba(247, 150, 70, 0.18) !important;
+  --github-deploy-footer-ticker-bg: rgba(248, 249, 251, 0.98) !important;
+  --github-deploy-footer-ticker-border: rgba(43, 87, 154, 0.4) !important;
+  --github-deploy-footer-ticker-text: var(--text-color) !important;
+  --github-deploy-footer-ticker-shadow: none !important;
+  --content-text-size: 1.05rem !important;
+  --github-deploy-timeline-meta-color: #2b579a !important;
+  --data-quality-valid: rgba(247, 150, 70, 0.45) !important;
+  --data-quality-warning: rgba(234, 179, 8, 0.45) !important;
+  --data-quality-error: rgba(192, 57, 43, 0.5) !important;
+  --data-quality-empty: rgba(171, 171, 171, 0.3) !important;
+  --progress-spinner-size-sm: 14px !important;
+  --progress-spinner-size-md: 18px !important;
+  --progress-spinner-color: var(--primary-color) !important;
+
+  // Ported from cpt-internal-tools for PrimeReact parity (2026-04-20)
+  --multiselect-chip-bg: #e4e7ed !important;
+  --multiselect-chip-fg: #1f1f1f !important;
+  --multiselect-chip-icon-fg: #5c5c5c !important;
+  --multiselect-chip-border: 1px solid #ababab !important;
+  --toast-success-bg: #dff0d8 !important;
+  --toast-success-border: #5ea86f !important;
+  --toast-success-text: #2d662d !important;
+  --toast-info-bg: #d9edf7 !important;
+  --toast-info-border: #4183c4 !important;
+  --toast-info-text: #17365d !important;
+  --toast-warn-bg: #fcf8e3 !important;
+  --toast-warn-border: #e0a000 !important;
+  --toast-warn-text: #8a6d3b !important;
+  --toast-error-bg: #f2dede !important;
+  --toast-error-border: #c0392b !important;
+  --toast-error-text: #711f1f !important;
+  --border-radius-sm: 2px !important;
+  --border-radius-lg: 4px !important;
+  --dm-filter-input-border-radius: 3px !important;
+  --cpt-skeleton-bg: #e4e7ed !important;
+  --cpt-skeleton-sheen: rgba(255, 255, 255, 0.75) !important;
+
+  @include badge.badge-theme-tokens(
+    #f79646,
+    #ffffff,
+    rgb(94, 168, 111),
+    #ffffff,
+    rgb(43, 87, 154),
+    #ffffff,
+    rgb(247, 150, 70),
+    #5c3d00,
+    rgb(192, 57, 43),
+    #ffffff,
+    rgb(192, 57, 43)
+  );
+  @include badge.badge-theme-rules();
+}

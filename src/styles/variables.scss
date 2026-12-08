@@ -1,0 +1,499 @@
+@use 'mixins/glass' as glass;
+
+// Design tokens – default dark-synth (matches cpt-internal-tools). Theme files override.
+// PrimeReact theme CSS is loaded first; our SCSS loads after so these values apply.
+:root {
+  font-family: Lato, Helvetica, sans-serif;
+  --font-family: Lato, Helvetica, sans-serif;
+  color-scheme: dark;
+
+  // Progress spinner sizes (themes can override)
+  --progress-spinner-size-sm: 14px;
+  --progress-spinner-size-md: 18px;
+  /** Stroke color; defaults to primary so `ProgressSpinner` matches the active theme */
+  --progress-spinner-color: var(--primary-color) !important;
+  // Chart container heights
+  --chart-height-sm: 140px;
+  --chart-height-md: 160px;
+  --chart-height-lg: 200px;
+  --chart-height-xl: 220px;
+  --chart-meter-height: 200px;
+  --chart-meter-center-value-font-size: 1.75rem;
+  --chart-meter-center-value-font-weight: 700;
+  --chart-meter-center-label-font-size: 0.75rem;
+  --chart-meter-center-label-margin-top: 2px;
+
+  // Trevor dashboard: rem-based responsive layout (min/max so it scales, doesn’t break on wrap)
+  --trevor-gap: 0.35rem;
+  --trevor-padding: 0.35rem;
+  --trevor-charts-card-min-h: 12rem;
+  --trevor-charts-card-max-h: 22rem;
+  --trevor-charts-content-min-h: 10rem;
+  --trevor-charts-row-max-h: 22rem;
+  --trevor-charts-row-max-h-mobile: 18rem;
+  --trevor-board-card-max-h: 14rem;
+  --trevor-timeline-min-h: 12rem;
+  --trevor-timeline-max-h: 28rem;
+
+  // Default = dark-synth (purple/cyan). !important so we win over PrimeReact theme :root when both load.
+  --surface-a: #1a0a2e !important;
+  --surface-b: #0c0020 !important;
+  --surface-c: rgba(184, 114, 249, 0.08) !important;
+  --surface-d: #2a1f4e !important;
+  --surface-e: #1a0a2e !important;
+  --surface-f: #1a0a2e !important;
+  --text-color: #dbd4fa !important;
+  --text-color-secondary: #9d8fbd !important;
+  --primary-color: #24cdc5 !important;
+  --primary-color-text: #07071b !important;
+  --surface-0: #07071b !important;
+  --surface-50: #0c0020 !important;
+  --surface-100: #1a0a2e !important;
+  --surface-200: #2a1f4e !important;
+  --surface-300: #3d2a5c !important;
+  --surface-400: #5c4d7a !important;
+  --surface-500: #7a6b98 !important;
+  --surface-600: #9d8fbd !important;
+  --surface-700: #c89cff !important;
+  --surface-800: #dbd4fa !important;
+  --surface-900: #ede9fe !important;
+  --gray-50: #ede9fe !important;
+  --gray-100: #dbd4fa !important;
+  --gray-200: #c89cff !important;
+  --gray-300: #9d8fbd !important;
+  --gray-400: #7a6b98 !important;
+  --gray-500: #5c4d7a !important;
+  --gray-600: #3d2a5c !important;
+  --gray-700: #2a1f4e !important;
+  --gray-800: #1a0a2e !important;
+  --gray-900: #0c0020 !important;
+  --content-padding: 1.25rem !important;
+  --inline-spacing: 0.5rem !important;
+  --border-radius: 6px !important;
+  --surface-ground: #0c0020 !important;
+  --surface-section: #0c0020 !important;
+  --surface-card: #1a0a2e !important;
+  --surface-overlay: #1a0a2e !important;
+  --surface-border: #2a1f4e !important;
+  --header-bg: #07071b !important;
+  --surface-hover: rgba(184, 114, 249, 0.12) !important;
+  --focus-ring: 0 0 0 0.2rem rgba(36, 205, 197, 0.35) !important;
+  --maskbg: rgba(7, 0, 27, 0.75) !important;
+  --highlight-bg: rgba(36, 205, 197, 0.15) !important;
+  --highlight-text-color: #dbd4fa !important;
+
+  // InputSwitch (PrimeReact) — structural colors follow theme via surface + primary
+  --inputswitch-width: 2.75rem !important;
+  --inputswitch-height: 1.5rem !important;
+  --inputswitch-border-radius: 999px !important;
+  --inputswitch-track-bg: var(--surface-400) !important;
+  --inputswitch-track-bg-on: var(--primary-color) !important;
+  --inputswitch-handle-bg: var(--surface-card) !important;
+  --inputswitch-handle-bg-on: var(--surface-card) !important;
+  --inputswitch-handle-shadow: 0 1px 3px rgba(0, 0, 0, 0.28) !important;
+  --inputswitch-focus-ring: var(--focus-ring) !important;
+
+  // Semantic (used by base/layout)
+  --page-background: var(--surface-ground) !important;
+  --text-primary: var(--text-color) !important;
+  --scrollbar-track-bg: var(--surface-card) !important;
+  --scrollbar-thumb-bg: var(--surface-d) !important;
+  --scrollbar-thumb-hover-bg: var(--surface-400) !important;
+  --card-border: rgba(184, 114, 249, 0.2) !important;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 12px rgba(184, 114, 249, 0.08) !important;
+
+  // Liquid Glass defaults (= dark-synth). See mixins/_glass.scss for the recipe.
+  // Fill is a LIGHTER purple than the page (#0c0020) so the frosted panel lifts
+  // off the background; bright rim + glow + sheen make the glass read.
+  @include glass.glass-tokens(
+    rgba(42, 31, 78, 0.58),
+    rgba(20, 7, 38, 0.92),
+    rgba(184, 114, 249, 0.4),
+    rgba(184, 114, 249, 0.08),
+    rgba(36, 205, 197, 0.3),
+    rgba(184, 114, 249, 0.16),
+    rgba(255, 255, 255, 0.05),
+    rgba(0, 0, 0, 0.5),
+    rgba(255, 255, 255, 0.08),
+    rgba(184, 114, 249, 0.14)
+  );
+  --corner-info-card-bg: rgba(26, 10, 46, 0.65) !important;
+  --corner-info-card-border: var(--surface-400, #5c4d7a) !important;
+  --corner-info-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  --corner-info-card-divider: rgba(184, 114, 249, 0.08) !important;
+  --corner-info-card-hover-bg: rgba(184, 114, 249, 0.12) !important;
+  --tag-today-bg: rgba(184, 114, 249, 0.25) !important;
+  --tag-today-text: #c89cff !important;
+  --tag-today-border: rgba(184, 114, 249, 0.5) !important;
+
+  // Chart colors (theme-aware; each theme overrides --chart-bar-primary to match its primary)
+  --chart-bar-primary: rgba(36, 205, 197, 0.82) !important;
+  --chart-bar-primary-border: rgb(36, 205, 197) !important;
+  --chart-success: rgba(34, 197, 94, 0.75) !important;
+  --chart-success-border: rgb(34, 197, 94) !important;
+  --chart-danger: rgba(239, 68, 68, 0.75) !important;
+  --chart-danger-border: rgb(239, 68, 68) !important;
+  --chart-warning: rgba(234, 179, 8, 0.9) !important;
+  --chart-warning-border: rgb(234, 179, 8) !important;
+  --chart-info: rgba(59, 130, 246, 0.75) !important;
+  --chart-info-border: rgb(59, 130, 246) !important;
+  --chart-orange: rgba(249, 115, 22, 0.75) !important;
+  --chart-orange-border: rgb(249, 115, 22) !important;
+  --chart-cat-1: rgba(59, 130, 246, 0.82) !important;
+  --chart-cat-2: rgba(168, 85, 247, 0.82) !important;
+  --chart-cat-3: rgba(34, 197, 94, 0.82) !important;
+  --chart-cat-4: rgba(234, 179, 8, 0.82) !important;
+  --chart-cat-5: rgba(236, 72, 153, 0.82) !important;
+  --chart-cat-6: rgba(20, 184, 166, 0.82) !important;
+  --chart-cat-7: rgba(249, 115, 22, 0.82) !important;
+  --chart-cat-8: rgba(99, 102, 241, 0.82) !important;
+  --chart-label-color: #ffffff !important;
+  /** Halo/stroke behind Chart.js bar value labels (Work Hours, etc.). Follows surface so Maple ≠ purple. */
+  --chart-label-stroke: var(--surface-card) !important;
+
+  // TV / dense dashboards — primary body line height for cards + GitHub deploy slide (themes override)
+  --content-text-size: 1.04rem !important;
+
+  // NOVA accent (used for NOVA-specific rows, badges, ticket chips)
+  --nova-accent: rgba(36, 205, 197, 0.7) !important;
+  --nova-accent-bg: rgba(36, 205, 197, 0.35) !important;
+  --nova-accent-border: rgb(36, 205, 197) !important;
+  --nova-accent-text: #ffffff !important;
+  --bug-accent-bg: rgba(239, 68, 68, 0.35) !important;
+  --bug-accent-text: #ffffff !important;
+
+  // Dev Corner One / Two activity badges and work-hours summary pills
+  --activity-badge-info-bg: var(--chart-info) !important;
+  --activity-badge-info-border: var(--chart-info-border) !important;
+  --activity-badge-info-text: var(--chart-label-color) !important;
+  --activity-badge-warning-bg: var(--chart-orange) !important;
+  --activity-badge-warning-border: var(--chart-orange-border) !important;
+  --activity-badge-warning-text: var(--chart-label-color) !important;
+  /** Dev Corner One Team Activity — To Do chips (muted; opacity works across all themes) */
+  --team-activity-todo-opacity: 0.68 !important;
+  --team-activity-todo-chip-bg: var(--surface-100) !important;
+  --team-activity-todo-chip-border: var(--surface-border) !important;
+  --team-activity-todo-text: var(--text-color-secondary) !important;
+  --work-hours-badge-danger-bg: rgba(239, 68, 68, 0.28) !important;
+  --work-hours-badge-danger-text: #ffffff !important;
+  --work-hours-badge-zero-bg: rgba(239, 68, 68, 0.4) !important;
+  --work-hours-badge-zero-text: #ffffff !important;
+  --work-hours-badge-success-bg: rgba(34, 197, 94, 0.24) !important;
+  --work-hours-badge-success-text: #ffffff !important;
+  --work-hours-badge-over-bg: rgba(249, 115, 22, 0.24) !important;
+  --work-hours-badge-over-text: #ffffff !important;
+  --work-hours-badge-super-bg: rgba(34, 211, 238, 0.28) !important;
+  --work-hours-badge-super-text: #ffffff !important;
+  --work-hours-badge-danger-shadow: rgba(239, 68, 68, 0.4) !important;
+
+  // PrimeReact Badge — sizing only; colors set per theme (mixins/_badge-theme.scss)
+  --badge-font-size: 0.7rem !important;
+  --badge-min-width: 1.1rem !important;
+  --badge-height: 1.1rem !important;
+  --badge-lg-font-size: 0.8rem !important;
+  --badge-lg-min-width: 1.35rem !important;
+  --badge-lg-height: 1.35rem !important;
+  --badge-xl-font-size: 0.9rem !important;
+  --badge-xl-min-width: 1.55rem !important;
+  --badge-xl-height: 1.55rem !important;
+
+  --work-hours-danger-fill: rgba(239, 68, 68, 0.78) !important;
+  --work-hours-success-fill: rgba(34, 197, 94, 0.35) !important;
+  --work-hours-warning-fill: rgba(234, 179, 8, 0.35) !important;
+  --work-hours-orange-fill: rgba(249, 115, 22, 0.35) !important;
+  --work-hours-ahead-fill: rgba(36, 205, 197, 0.35) !important;
+  --work-hours-super-fill: rgba(34, 211, 238, 0.45) !important;
+  --work-hours-neutral-fill: rgba(36, 205, 197, 0.35) !important;
+  --work-hours-super-border: rgb(34, 211, 238) !important;
+  --work-hours-label-danger-color: rgb(239, 68, 68) !important;
+
+  // GitHub monitored repo tones (used by deploy cards/timeline/actions; theme files may override)
+  --github-repo-label-color: var(--text-color) !important;
+  --github-repo-api-bg: rgba(34, 211, 238, 0.42) !important;
+  --github-repo-api-border: rgba(34, 211, 238, 0.75) !important;
+  --github-repo-tools-bg: rgba(74, 222, 128, 0.38) !important;
+  --github-repo-tools-border: rgba(74, 222, 128, 0.7) !important;
+  --github-repo-nuget-bg: rgba(129, 140, 248, 0.38) !important;
+  --github-repo-nuget-border: rgba(129, 140, 248, 0.7) !important;
+  --github-repo-migrations-bg: rgba(251, 146, 60, 0.38) !important;
+  --github-repo-migrations-border: rgba(251, 146, 60, 0.7) !important;
+  --github-repo-infra-bg: rgba(56, 189, 248, 0.36) !important;
+  --github-repo-infra-border: rgba(56, 189, 248, 0.68) !important;
+
+  // GitHub CD deploy cards — ProgressBar track / fill (themes may override; uses semantic colors)
+  --github-deploy-progressbar-track-bg: rgba(80, 80, 100, 0.55) !important;
+  --github-deploy-progressbar-fill: rgba(168, 85, 247, 0.78) !important;
+  --github-deploy-surface-muted-bg: rgba(30, 30, 46, 0.85) !important;
+  --github-deploy-surface-muted-border: rgba(120, 120, 140, 0.35) !important;
+  --github-deploy-branch-pill-bg: rgba(30, 30, 46, 0.85) !important;
+  --github-deploy-branch-pill-border: var(--surface-border) !important;
+  --github-deploy-branch-pill-text: var(--text-color) !important;
+  --github-deploy-running-chip-bg: rgba(234, 179, 8, 0.12) !important;
+  --github-deploy-running-chip-border: rgba(234, 179, 8, 0.45) !important;
+  --github-deploy-running-chip-text: var(--yellow-300) !important;
+  --github-deploy-queue-chip-bg: var(--orange-500) !important;
+  --github-deploy-queue-chip-border: var(--orange-400) !important;
+  --github-deploy-queue-chip-text: #1f1300 !important;
+  --github-deploy-inline-running-track: rgba(234, 179, 8, 0.2) !important;
+  --github-deploy-inline-queued-track: rgba(249, 115, 22, 0.22) !important;
+  --github-deploy-footer-ticker-bg: rgba(30, 30, 46, 0.9) !important;
+  --github-deploy-footer-ticker-border: rgba(255, 79, 216, 0.34) !important;
+  /** Must stay ≥3:1 vs --github-deploy-footer-ticker-bg (see scripts/fix-github-deploy-ticker-contrast.mjs). */
+  --github-deploy-footer-ticker-text: var(--text-color) !important;
+  --github-deploy-footer-ticker-shadow: 0 0 8px rgba(255, 79, 216, 0.35) !important;
+
+  // Dev Corner One — Work Hours target marker line
+  --work-hours-target-line-color: var(--primary-color) !important;
+
+  // GitHub CD deploy — Timeline: sizes derived from --content-text-size; meta line accent (not status column)
+  --github-deploy-timeline-header-size: calc(var(--content-text-size) * 1.08) !important;
+  --github-deploy-timeline-repo-size: calc(var(--content-text-size) * 0.88) !important;
+  --github-deploy-timeline-opposite-size: calc(var(--content-text-size) * 0.92) !important;
+  --github-deploy-timeline-text-size: var(--content-text-size) !important;
+  --github-deploy-timeline-meta-size: calc(var(--content-text-size) * 0.9) !important;
+  --github-deploy-timeline-meta-color: #ff4fd8 !important;
+
+  // Dev Corner Two slide hero — uses var(--primary-color); follows active theme (no per-theme duplicate needed)
+  --slide-hero-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, transparent 55%);
+  --slide-hero-pill-bg: rgba(168, 85, 247, 0.22);
+  --slide-hero-pill-border: rgba(168, 85, 247, 0.45);
+
+  // PrimeReact alias (some components use --p-primary-color)
+  --p-primary-color: var(--primary-color) !important;
+  --p-text-color: var(--text-color) !important;
+  --p-text-muted-color: var(--text-color-secondary) !important;
+  --p-red-400: var(--red-400);
+  --p-red-500: var(--red-500);
+  --p-green-400: var(--green-400);
+  --p-green-500: var(--green-500);
+
+  // Color scale (PrimeReact / components)
+  --blue-50: #1a2332;
+  --blue-100: #252f3f;
+  --blue-200: #2a3547;
+  --blue-300: #3a475c;
+  --blue-400: #4a5971;
+  --blue-500: #405c8e;
+  --blue-600: #4d5a73;
+  --blue-700: #404960;
+  --blue-800: #33384d;
+  --blue-900: #26273a;
+  --green-50: #f4fcf8;
+  --green-100: #ccf2dc;
+  --green-200: #a3e7c1;
+  --green-300: #7adca6;
+  --green-400: #52d28a;
+  --green-500: #29c76f;
+  --green-600: #23a95e;
+  --green-700: #1d8b4e;
+  --green-800: #176d3d;
+  --green-900: #10502c;
+  --yellow-50: #fefdf6;
+  --yellow-100: #fcf4d6;
+  --yellow-200: #faebb5;
+  --yellow-300: #f8e295;
+  --yellow-400: #f5d974;
+  --yellow-500: #f3d054;
+  --yellow-600: #cfb147;
+  --yellow-700: #aa923b;
+  --yellow-800: #86722e;
+  --yellow-900: #615322;
+  --cyan-50: #f5fcfd;
+  --cyan-100: #d1f2f5;
+  --cyan-200: #ace8ed;
+  --cyan-300: #87dee6;
+  --cyan-400: #63d3de;
+  --cyan-500: #3ec9d6;
+  --cyan-600: #35abb6;
+  --cyan-700: #2b8d96;
+  --cyan-800: #226f76;
+  --cyan-900: #195056;
+  --pink-50: #fef6f7;
+  --pink-100: #fad6d6;
+  --pink-200: #f6b5b6;
+  --pink-300: #f29596;
+  --pink-400: #ee7475;
+  --pink-500: #ea5455;
+  --pink-600: #c74748;
+  --pink-700: #a43b3c;
+  --pink-800: #812e2f;
+  --pink-900: #5e2222;
+  --indigo-50: #f6f7fe;
+  --indigo-100: #d6dafc;
+  --indigo-200: #b5bcfa;
+  --indigo-300: #959ff8;
+  --indigo-400: #7481f5;
+  --indigo-500: #5a6b86;
+  --indigo-600: #4a5971;
+  --indigo-700: #3a475c;
+  --indigo-800: #2e3786;
+  --indigo-900: #222861;
+  --teal-50: #f3fcf9;
+  --teal-100: #c5f1e1;
+  --teal-200: #97e5c9;
+  --teal-300: #69dab1;
+  --teal-400: #3bce99;
+  --teal-500: #0dc381;
+  --teal-600: #0ba66e;
+  --teal-700: #09895a;
+  --teal-800: #076b47;
+  --teal-900: #054e34;
+  --orange-50: #fffaf6;
+  --orange-100: #ffe8d2;
+  --orange-200: #ffd6ae;
+  --orange-300: #ffc38a;
+  --orange-400: #ffb166;
+  --orange-500: #ff9f42;
+  --orange-600: #d98738;
+  --orange-700: #b36f2e;
+  --orange-800: #8c5724;
+  --orange-900: #66401a;
+  --bluegray-50: #f7f8fa;
+  --bluegray-100: #dbdfe8;
+  --bluegray-200: #bec5d6;
+  --bluegray-300: #a1abc4;
+  --bluegray-400: #8592b2;
+  --bluegray-500: #6878a0;
+  --bluegray-600: #586688;
+  --bluegray-700: #495470;
+  --bluegray-800: #394258;
+  --bluegray-900: #2a3040;
+  --purple-50: #fff5f7;
+  --purple-100: #ffe0e5;
+  --purple-200: #ffcbd3;
+  --purple-300: #ffb6c1;
+  --purple-400: #ffa1af;
+  --purple-500: #db1a4f;
+  --purple-600: #c44d62;
+  --purple-700: #a03d4f;
+  --purple-800: #7c2d3c;
+  --purple-900: #581d29;
+  --red-50: #fff5f7;
+  --red-100: #ffe0e5;
+  --red-200: #ffcbd3;
+  --red-300: #ffb6c1;
+  --red-400: #ffa1af;
+  --red-500: #db1a4f;
+  --red-600: #c44d62;
+  --red-700: #a03d4f;
+  --red-800: #7c2d3c;
+  --red-900: #581d29;
+  --primary-50: #1a2332;
+  --primary-100: #252f3f;
+  --primary-200: #2a3547;
+  --primary-300: #3a475c;
+  --primary-400: #4a5971;
+  --primary-500: #405c8e;
+  --primary-600: #4d5a73;
+  --primary-700: #404960;
+  --primary-800: #33384d;
+  --primary-900: #26273a;
+
+  // ==========================================================================
+  // PrimeReact parity tokens (ported from cpt-internal-tools 2026-04-20).
+  // Purely additive — nothing that exists above is changed. Each token below
+  // provides a default; individual theme files can override per-theme.
+  // ==========================================================================
+
+  // Compact form/control sizing
+  --control-height: 1.75rem;
+  --input-padding-y: 0.05rem;
+  --input-padding-x: 0.5rem;
+  --input-line-height: 1;
+  --input-font-size: var(--font-size-sm, 0.875rem);
+  --inputnumber-button-width: 1.25rem;
+
+  // Compact button sizing (used only by new opt-in rules; existing .p-button rule untouched)
+  --button-padding-y: 0.05rem;
+  --button-padding-x: 0.5rem;
+  --button-font-size: var(--font-size-sm, 0.875rem);
+  --button-line-height: 1;
+  --button-icon-gap: 0.35rem;
+
+  // Tag compact sizing
+  --tag-padding-y: 0.15rem;
+  --tag-padding-x: 0.5rem;
+  --tag-font-size: var(--font-size-sm, 0.875rem);
+
+  // Dialog header/icon sizing
+  --dialog-header-padding-y: 0.5rem;
+  --dialog-header-padding-x: 0.75rem;
+  --dialog-title-font-size: 1.1rem;
+  --dialog-header-icon-size: 0.875rem;
+
+  // DataTable density
+  --datatable-header-padding-y: 0.25rem;
+  --datatable-header-padding-x: 0.5rem;
+  --datatable-cell-padding-y: 0;
+  --datatable-cell-padding-x: 0.4rem;
+  --datatable-line-height: 1;
+  --datatable-filter-row-padding-y: 0.25rem;
+  --datatable-filter-row-padding-x: 0.25rem;
+  --datatable-paginator-padding-y: 0.125rem;
+  --datatable-paginator-padding-x: 0.5rem;
+  --datatable-paginator-min-height: 1.5rem;
+  --datatable-paginator-control-height: 1.25rem;
+
+  // Action-sized CTAs (opt-in via .cpt-action-button / .cpt-action-input)
+  --action-button-font-size: var(--font-size-base, 1rem);
+  --action-button-line-height: 1.25;
+  --action-button-padding-y: 0.5rem;
+  --action-button-padding-x: 1.125rem;
+  --action-button-min-height: 2.375rem;
+  --action-button-gap: 0.5rem;
+  --action-button-icon-size: 1.125rem;
+
+  // Data Manager filter row (only used if DM is ever ported; harmless default)
+  --dm-filter-input-border-radius: var(--border-radius, 6px);
+
+  // Font + spacing scale (aliases so any cpt-internal-tools-style rules resolve here too)
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  // MultiSelect chip tokens (themes override so chips read correctly per palette)
+  --multiselect-chip-bg: var(--surface-200, #2a1f4e);
+  --multiselect-chip-fg: var(--text-primary, #dbd4fa);
+  --multiselect-chip-icon-fg: var(--text-color-secondary, #9d8fbd);
+  --multiselect-chip-border: 1px solid transparent;
+
+  // Toast / Message severity tokens — themes override with palette-appropriate values.
+  // Defaults here mirror cpt-internal-tools :root (bright/solid).
+  --toast-success-bg: rgba(34, 197, 94, 0.95);
+  --toast-success-border: #22c55e;
+  --toast-success-text: #ffffff;
+  --toast-info-bg: rgba(59, 130, 246, 0.95);
+  --toast-info-border: #3b82f6;
+  --toast-info-text: #ffffff;
+  --toast-warn-bg: rgba(234, 179, 8, 0.95);
+  --toast-warn-border: #eab308;
+  --toast-warn-text: #1f2937;
+  --toast-error-bg: rgba(239, 68, 68, 0.95);
+  --toast-error-border: #ef4444;
+  --toast-error-text: #ffffff;
+
+  // Skeleton sheen tokens (opt-in — existing .p-skeleton rule is unchanged).
+  --cpt-skeleton-bg: var(--surface-300, #3d2a5c);
+  --cpt-skeleton-sheen: rgba(255, 255, 255, 0.35);
+
+  // Code Freeze mode — ice/frost visual tokens
+  --freeze-bg-tint: rgba(8, 28, 60, 0.72);
+  --freeze-border-color: rgba(140, 210, 255, 0.35);
+  --freeze-card-overlay: rgba(12, 38, 72, 0.55);
+  --freeze-text-color: #d4eeff;
+  --freeze-primary-color: #7dd6f5;
+  --freeze-notice-bg: rgba(4, 16, 40, 0.96);
+  --freeze-notice-border: rgba(120, 200, 255, 0.6);
+  --freeze-notice-text: #cce8ff;
+  --freeze-notice-glow: rgba(100, 180, 255, 0.4);
+  --freeze-snow-opacity: 1;
+  --freeze-edge-opacity: 1;
+}

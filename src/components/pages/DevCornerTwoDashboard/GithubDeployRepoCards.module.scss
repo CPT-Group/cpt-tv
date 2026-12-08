@@ -1,0 +1,808 @@
+.root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  align-content: stretch;
+  align-items: stretch;
+
+  > :global(.p-card) {
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+}
+
+.card {
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--surface-border);
+  border-left-width: 5px;
+  transition:
+    box-shadow 300ms ease,
+    border-color 300ms ease;
+
+  &:global(.p-card) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  :global(.p-card-header) {
+    flex-shrink: 0;
+  }
+
+  :global(.p-card-body) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.42rem 0.55rem 0.38rem;
+    overflow: hidden;
+  }
+
+  :global(.p-card-content) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+}
+
+.cardBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.26rem;
+  overflow: hidden;
+}
+
+.environmentBoard {
+  flex-shrink: 0;
+  border: 1px solid var(--github-deploy-surface-muted-border);
+  border-radius: var(--border-radius);
+  background: var(--github-deploy-surface-muted-bg);
+  padding: 0.18rem 0.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.cardBodyMain {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.26rem;
+}
+
+.repoToneApi {
+  background: linear-gradient(90deg, var(--github-repo-api-bg) 0%, var(--surface-card) 45%);
+}
+
+.repoToneTools {
+  background: linear-gradient(90deg, var(--github-repo-tools-bg) 0%, var(--surface-card) 45%);
+}
+
+.repoToneNuget {
+  background: linear-gradient(90deg, var(--github-repo-nuget-bg) 0%, var(--surface-card) 45%);
+}
+
+.repoToneMigrations {
+  background: linear-gradient(90deg, var(--github-repo-migrations-bg) 0%, var(--surface-card) 45%);
+}
+
+.repoToneP2p {
+  // Reuses --github-repo-infra-* tokens (sky-blue) — no theme changes needed.
+  background: linear-gradient(90deg, var(--github-repo-infra-bg) 0%, var(--surface-card) 45%);
+}
+
+.cardPlaceholder {
+  border-left-color: var(--surface-500);
+  opacity: 0.92;
+
+  .repoTitle {
+    color: var(--text-color-secondary);
+  }
+}
+
+.cardOk {
+  border-left-color: var(--green-500);
+}
+
+.cardWarning {
+  border-left-color: var(--orange-400);
+  animation: deployCardRunningPulse 2.4s ease-in-out infinite;
+}
+
+.cardError {
+  border-left-color: var(--red-500);
+  animation: deployCardErrorPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes deployCardRunningPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow:
+      0 0 16px -2px rgba(234, 179, 8, 0.36),
+      inset 0 0 0 1px rgba(234, 179, 8, 0.25);
+  }
+}
+
+@keyframes deployCardErrorPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow:
+      0 0 18px 0 rgba(239, 68, 68, 0.38),
+      inset 0 0 0 1px rgba(239, 68, 68, 0.35);
+  }
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  box-sizing: border-box;
+  padding: 0.28rem 0.5rem 0.22rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.headerStatusTags {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+}
+
+.headerTitleWithMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.cardHeaderMeta {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
+}
+
+.metaChip {
+  font-size: calc(var(--content-text-size, 1rem) * 0.74);
+  font-weight: 700;
+  color: var(--text-color);
+  background: var(--github-deploy-surface-muted-bg);
+  border: 1px solid var(--github-deploy-surface-muted-border);
+  border-radius: 999px;
+  padding: 0.08rem 0.36rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.repoTitle {
+  font-size: calc(var(--content-text-size, 1rem) * 1.02);
+  font-weight: 700;
+  color: var(--github-repo-label-color, var(--text-color));
+  word-break: break-word;
+  line-height: 1.2;
+}
+
+.branchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.badgeRowSlot {
+  flex-shrink: 0;
+}
+
+.detailListSlot {
+  flex-shrink: 0;
+}
+
+.environmentBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.activeEnvBadge {
+  display: inline-flex;
+  align-items: center;
+
+  :global(.p-tag) {
+    font-size: calc(var(--content-text-size, 1rem) * 0.64);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 0.12rem 0.34rem;
+  }
+}
+
+.activeEnvBadgeQueued {
+  :global(.p-tag) {
+    background: var(--github-deploy-queue-chip-bg) !important;
+    border: 1px solid var(--github-deploy-queue-chip-border) !important;
+    color: var(--github-deploy-queue-chip-text) !important;
+  }
+}
+
+.branchPill {
+  font-size: calc(var(--content-text-size, 1rem) * 0.78);
+  font-weight: 500;
+  padding: 0.12rem 0.4rem;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--github-deploy-branch-pill-border);
+  background: var(--github-deploy-branch-pill-bg);
+  color: var(--github-deploy-branch-pill-text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runningChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  font-size: calc(var(--content-text-size, 1rem) * 0.72);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--github-deploy-running-chip-text);
+  border: 1px solid var(--github-deploy-running-chip-border);
+  background: var(--github-deploy-running-chip-bg);
+  border-radius: 999px;
+  padding: 0.1rem 0.4rem;
+}
+
+.runningSpinner {
+  width: 0.7rem !important;
+  height: 0.7rem !important;
+  flex-shrink: 0;
+}
+
+.queueTagWrap {
+  display: inline-flex;
+  align-items: center;
+
+  :global(.p-tag) {
+    background: var(--github-deploy-queue-chip-bg) !important;
+    border: 1px solid var(--github-deploy-queue-chip-border) !important;
+    color: var(--github-deploy-queue-chip-text) !important;
+    font-size: calc(var(--content-text-size, 1rem) * 0.68);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    animation: queuedTagPulse 1.7s ease-in-out infinite;
+  }
+}
+
+.headerQueueTagWrap {
+  display: inline-flex;
+  align-items: center;
+
+  :global(.p-tag) {
+    background: var(--github-deploy-queue-chip-bg) !important;
+    border: 1px solid var(--github-deploy-queue-chip-border) !important;
+    color: var(--github-deploy-queue-chip-text) !important;
+    font-size: calc(var(--content-text-size, 1rem) * 0.62);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 0.12rem 0.3rem;
+    animation: queuedTagPulse 1.7s ease-in-out infinite;
+  }
+}
+
+/** Orphan monitored CD (no lane target) — muted so it never fights green OK lane pills. */
+.headerActionsBusyWrap {
+  display: inline-flex;
+  align-items: center;
+
+  :global(.p-tag) {
+    background: var(--github-deploy-surface-muted-bg) !important;
+    border: 1px solid var(--github-deploy-surface-muted-border) !important;
+    color: var(--text-color-secondary, var(--text-color)) !important;
+    font-size: calc(var(--content-text-size, 1rem) * 0.58);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.1rem 0.28rem;
+    opacity: 0.9;
+  }
+}
+
+.environmentRow {
+  display: grid;
+  grid-template-columns: minmax(4.2rem, max-content) 3.9rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.28rem;
+  border-radius: calc(var(--border-radius) * 0.75);
+  padding: 0.1rem 0.2rem;
+  border: 1px solid transparent;
+  transition:
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.environmentLabel {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.environmentLabelName {
+  flex-shrink: 0;
+  font-size: calc(var(--content-text-size, 1rem) * 0.78);
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-color);
+  line-height: 1.1;
+}
+
+.environmentVersion {
+  flex-shrink: 1;
+  min-width: 0;
+  font-size: calc(var(--content-text-size, 1rem) * 0.62);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-color-secondary);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.environmentStatusWrap {
+  :global(.p-tag) {
+    min-width: 3rem;
+    justify-content: center;
+    text-align: center;
+    font-size: calc(var(--content-text-size, 1rem) * 0.62);
+    padding: 0.11rem 0.35rem;
+  }
+}
+
+.environmentTriggerTicker {
+  min-width: 0;
+  width: 100%;
+  font-size: calc(var(--content-text-size, 1rem) * 0.7);
+  font-weight: 600;
+  color: var(--text-color);
+  line-height: 1.2;
+}
+
+.environmentInfo {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+}
+
+.environmentProgressTrack {
+  height: 3px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.environmentElapsed {
+  font-size: calc(var(--content-text-size, 1rem) * 0.78);
+  font-weight: 800;
+  color: var(--text-color);
+  white-space: nowrap;
+  justify-self: start;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.12);
+}
+
+.environmentInlineProgress {
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.environmentInlineProgressRunning {
+  &:global(.p-progressbar) {
+    background: var(--github-deploy-inline-running-track);
+    height: 3px !important;
+  }
+
+  &:global(.p-progressbar) :global(.p-progressbar-value) {
+    background: var(--yellow-500) !important;
+  }
+}
+
+.environmentInlineProgressQueued {
+  &:global(.p-progressbar) {
+    background: var(--github-deploy-inline-queued-track);
+    height: 3px !important;
+  }
+
+  &:global(.p-progressbar) :global(.p-progressbar-value) {
+    background: var(--orange-500) !important;
+  }
+}
+
+.environmentOk {
+  border-color: rgba(34, 197, 94, 0.6);
+  animation: deployEnvHealthyPulse 4.2s ease-in-out infinite;
+
+  .environmentStatusWrap :global(.p-tag) {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .environmentStatusWrap :global(.p-tag)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-260%) skewX(-22deg);
+    animation: deployTagShimmerSweep 5.4s ease-in-out infinite;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+}
+
+.environmentIdle {
+  border-color: rgba(120, 120, 140, 0.22);
+}
+
+.environmentNa {
+  border-color: rgba(120, 120, 140, 0.18);
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.environmentRunning {
+  border-color: rgba(234, 179, 8, 0.45);
+  animation: deployEnvRunningPulse 1.8s ease-in-out infinite;
+}
+
+.environmentQueued {
+  border-color: rgba(249, 115, 22, 0.55);
+  animation: deployEnvQueuedPulse 1.9s ease-in-out infinite;
+
+  .environmentStatusWrap :global(.p-tag) {
+    background: var(--github-deploy-queue-chip-bg) !important;
+    border: 1px solid var(--github-deploy-queue-chip-border) !important;
+    color: var(--github-deploy-queue-chip-text) !important;
+  }
+}
+
+.environmentFailed {
+  border-color: rgba(239, 68, 68, 0.55);
+  animation: deployEnvFailurePulse 1.05s ease-in-out infinite;
+}
+
+@keyframes deployTagShimmerSweep {
+  0%,
+  68%,
+  100% {
+    transform: translateX(-260%) skewX(-22deg);
+  }
+
+  85% {
+    transform: translateX(360%) skewX(-22deg);
+  }
+}
+
+@keyframes deployEnvHealthyPulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.55);
+  }
+
+  50% {
+    box-shadow:
+      inset 0 0 10px rgba(34, 197, 94, 0.18),
+      0 0 12px -2px rgba(34, 197, 94, 0.3);
+    border-color: rgba(34, 197, 94, 0.8);
+  }
+}
+
+@keyframes deployEnvRunningPulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(234, 179, 8, 0.18);
+  }
+
+  50% {
+    box-shadow:
+      inset 0 0 12px rgba(234, 179, 8, 0.11),
+      0 0 14px -2px rgba(234, 179, 8, 0.3);
+  }
+}
+
+@keyframes deployEnvFailurePulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0.14);
+  }
+
+  50% {
+    box-shadow:
+      inset 0 0 14px rgba(239, 68, 68, 0.2),
+      0 0 16px -1px rgba(239, 68, 68, 0.38);
+  }
+}
+
+@keyframes deployEnvQueuedPulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(249, 115, 22, 0.15);
+  }
+
+  50% {
+    box-shadow:
+      inset 0 0 12px rgba(249, 115, 22, 0.12),
+      0 0 14px -2px rgba(249, 115, 22, 0.35);
+  }
+}
+
+.detailList {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  gap: 0.35rem;
+  align-items: baseline;
+  font-size: calc(var(--content-text-size, 1rem) * 0.88);
+  line-height: 1.3;
+
+  dt {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-color-secondary);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-color);
+    word-break: break-word;
+  }
+}
+
+.activityBar {
+  margin: 0.1rem 0 0;
+  flex-shrink: 0;
+  border-radius: 2px;
+  overflow: hidden;
+
+  &:global(.p-progressbar) {
+    border-radius: 2px;
+    background: var(--github-deploy-progressbar-track-bg);
+    height: 0.25rem !important;
+  }
+
+  &:global(.p-progressbar) :global(.p-progressbar-value) {
+    background: var(--github-deploy-progressbar-fill) !important;
+  }
+}
+
+.meta {
+  font-size: 0.8rem;
+  color: var(--text-color-secondary);
+  line-height: 1.3;
+  margin: 0 0 0.12rem;
+}
+
+.errorText {
+  font-size: 0.72rem;
+  color: var(--red-500);
+  line-height: 1.35;
+  margin: 0;
+}
+
+/* Footer ticker — keep pink ticker while white top ticker stays removed */
+.footerTicker {
+  overflow: hidden;
+  width: 100%;
+  flex-shrink: 0;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--github-deploy-footer-ticker-border);
+  background: var(--github-deploy-footer-ticker-bg);
+  padding: 0.16rem 0;
+  /* Same readable body text as Maple-style themes: never dark-on-dark / light-on-light. */
+  color: var(--github-deploy-footer-ticker-text, var(--text-color)) !important;
+}
+
+.footerTickerMarquee {
+  padding: 0 0.45rem;
+  font-size: calc(var(--content-text-size, 1rem) * 0.82);
+  font-weight: 800;
+  color: inherit !important;
+  text-shadow: var(--github-deploy-footer-ticker-shadow);
+  line-height: 1.35;
+
+  /* CSS-module segment hashes vary — force inherit on all descendants. */
+  * {
+    color: inherit !important;
+  }
+}
+
+@keyframes queuedTagPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.2);
+  }
+
+  50% {
+    box-shadow:
+      0 0 12px 2px rgba(249, 115, 22, 0.42),
+      inset 0 0 10px rgba(249, 115, 22, 0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardWarning,
+  .cardError,
+  .environmentOk,
+  .environmentOk .environmentStatusWrap :global(.p-tag)::after,
+  .environmentRunning,
+  .environmentFailed,
+  .queueTagWrap :global(.p-tag),
+  .headerQueueTagWrap :global(.p-tag) {
+    animation: none;
+  }
+}
+
+.statusTagWrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tagWrapSuccess :global(.p-tag) {
+  animation: deployTagPulseSuccess 2.6s ease-in-out infinite;
+}
+
+.tagWrapWarning :global(.p-tag) {
+  animation: deployTagPulseWarning 1.8s ease-in-out infinite;
+}
+
+.tagWrapDanger :global(.p-tag) {
+  animation: deployTagAlarm 0.75s ease-in-out infinite;
+}
+
+.tagWrapInfo :global(.p-tag) {
+  background: var(--github-deploy-queue-chip-bg) !important;
+  border: 1px solid var(--github-deploy-queue-chip-border) !important;
+  color: var(--github-deploy-queue-chip-text) !important;
+  animation: deployTagPulseInfo 2.2s ease-in-out infinite;
+}
+
+.tagWrapNeutral :global(.p-tag) {
+  animation: deployTagPulseNeutral 3.5s ease-in-out infinite;
+}
+
+@keyframes deployTagPulseSuccess {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.2);
+  }
+
+  50% {
+    box-shadow:
+      0 0 14px 2px rgba(34, 197, 94, 0.42),
+      inset 0 0 12px rgba(34, 197, 94, 0.12);
+  }
+}
+
+@keyframes deployTagPulseWarning {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.18);
+  }
+
+  50% {
+    box-shadow:
+      0 0 12px 3px rgba(234, 179, 8, 0.48),
+      inset 0 0 10px rgba(234, 179, 8, 0.14);
+  }
+}
+
+@keyframes deployTagAlarm {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35);
+    filter: brightness(1);
+  }
+
+  50% {
+    box-shadow:
+      0 0 18px 5px rgba(239, 68, 68, 0.58),
+      inset 0 0 14px rgba(239, 68, 68, 0.22);
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes deployTagPulseInfo {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.22);
+  }
+
+  50% {
+    box-shadow:
+      0 0 12px 2px rgba(249, 115, 22, 0.45),
+      inset 0 0 10px rgba(249, 115, 22, 0.12);
+  }
+}
+
+@keyframes deployTagPulseNeutral {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow: 0 0 8px 1px rgba(120, 120, 140, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tagWrapSuccess :global(.p-tag),
+  .tagWrapWarning :global(.p-tag),
+  .tagWrapDanger :global(.p-tag),
+  .tagWrapInfo :global(.p-tag),
+  .tagWrapNeutral :global(.p-tag) {
+    animation: none;
+  }
+}

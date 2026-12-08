@@ -1,0 +1,236 @@
+@use '../mixins/badge-theme' as badge;
+@use '../mixins/glass' as glass;
+
+// Dark Synth Theme – matches cpt-internal-tools (synthwave purple/cyan)
+// Explicit html/body rules ensure background and text apply even if variable order is wrong.
+
+html[data-theme='dark-synth'] {
+  background-color: #0c0020 !important;
+}
+html[data-theme='dark-synth'] body {
+  background-color: #0c0020 !important;
+  color: #dbd4fa !important;
+}
+
+html[data-theme='dark-synth'],
+[data-theme='dark-synth'] {
+  --header-bg: #07071b !important;
+  --header-fg: #dbd4fa !important;
+  --header-border: 1px solid #2a1f4e !important;
+  --header-shadow: 0 2px 4px rgba(0, 0, 0, 0.4) !important;
+  --window-bg: #0c0020 !important;
+  --window-fg: #dbd4fa !important;
+  --window-border: 1px solid #2a1f4e !important;
+  --window-surface-bg: #1a0a2e !important;
+  --window-surface-fg: #dbd4fa !important;
+  --window-surface-border: 1px solid #3d2a5c !important;
+  --input-bg: #07071b !important;
+  --input-fg: #dbd4fa !important;
+  --input-border: 1px solid #2a1f4e !important;
+  --button-bg: var(--window-surface-bg) !important;
+  --button-fg: #dbd4fa !important;
+  --button-hover-bg: var(--surface-hover) !important;
+  --menu-item-hover-bg: #2a1f4e !important;
+  --status-icon-fill: #24cdc5 !important;
+  --status-icon-stroke: #24cdc5 !important;
+  --status-icon-stroke-offline: #5c4d7a !important;
+  --page-background: #0c0020 !important;
+  --text-primary: #dbd4fa !important;
+  --button-primary-background: #24cdc5 !important;
+  --button-primary-background-hover: #3dd9d2 !important;
+  --button-primary-text: #07071b !important;
+  --maskbg: rgba(7, 0, 27, 0.75) !important;
+  --focus-ring: 0 0 0 0.2rem rgba(36, 205, 197, 0.35) !important;
+  --highlight-bg: rgba(36, 205, 197, 0.15) !important;
+  --highlight-text-color: #dbd4fa !important;
+  --color-danger: #f472b6 !important;
+  --surface-ground: #0c0020 !important;
+  --surface-section: #0c0020 !important;
+  --surface-card: #1a0a2e !important;
+  --surface-overlay: #1a0a2e !important;
+  --surface-border: #2a1f4e !important;
+  --surface-hover: rgba(184, 114, 249, 0.12) !important;
+  --surface-0: #07071b !important;
+  --surface-50: #0c0020 !important;
+  --surface-100: #1a0a2e !important;
+  --surface-200: #2a1f4e !important;
+  --surface-300: #3d2a5c !important;
+  --surface-400: #5c4d7a !important;
+  --surface-500: #7a6b98 !important;
+  --surface-600: #9d8fbd !important;
+  --surface-700: #c89cff !important;
+  --surface-800: #dbd4fa !important;
+  --surface-900: #ede9fe !important;
+  --surface-a: #1a0a2e !important;
+  --surface-b: #0c0020 !important;
+  --surface-c: rgba(184, 114, 249, 0.08) !important;
+  --surface-d: #2a1f4e !important;
+  --surface-e: #1a0a2e !important;
+  --surface-f: #1a0a2e !important;
+  --gray-50: #ede9fe !important;
+  --gray-100: #dbd4fa !important;
+  --gray-200: #c89cff !important;
+  --gray-300: #9d8fbd !important;
+  --gray-400: #7a6b98 !important;
+  --gray-500: #5c4d7a !important;
+  --gray-600: #3d2a5c !important;
+  --gray-700: #2a1f4e !important;
+  --gray-800: #1a0a2e !important;
+  --gray-900: #0c0020 !important;
+  --text-color: #dbd4fa !important;
+  --text-color-secondary: #9d8fbd !important;
+  --primary-color: #24cdc5 !important;
+  --primary-color-text: #07071b !important;
+  --scrollbar-track-bg: #1a0a2e !important;
+  --scrollbar-thumb-bg: #2a1f4e !important;
+  --scrollbar-thumb-hover-bg: #3d2a5c !important;
+  --card-border: rgba(184, 114, 249, 0.2) !important;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 12px rgba(184, 114, 249, 0.08) !important;
+
+  // Liquid Glass — fill is a LIGHTER purple than page (#0c0020) so it lifts off.
+  @include glass.glass-tokens(
+    rgba(42, 31, 78, 0.58),
+    rgba(20, 7, 38, 0.92),
+    rgba(184, 114, 249, 0.4),
+    rgba(184, 114, 249, 0.08),
+    rgba(36, 205, 197, 0.3),
+    rgba(184, 114, 249, 0.16),
+    rgba(255, 255, 255, 0.05),
+    rgba(0, 0, 0, 0.5),
+    rgba(255, 255, 255, 0.08),
+    rgba(184, 114, 249, 0.14)
+  );
+  --corner-info-card-bg: rgba(26, 10, 46, 0.65) !important;
+  --corner-info-card-border: #5c4d7a !important;
+  --corner-info-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+  --corner-info-card-divider: rgba(184, 114, 249, 0.2) !important;
+  --corner-info-card-hover-bg: rgba(184, 114, 249, 0.16) !important;
+  --tag-today-bg: rgba(184, 114, 249, 0.25) !important;
+  --tag-today-text: #c89cff !important;
+  --tag-today-border: rgba(184, 114, 249, 0.5) !important;
+  --p-primary-color: var(--primary-color) !important;
+  --chart-bar-primary: rgba(36, 205, 197, 0.82) !important;
+  --chart-bar-primary-border: rgb(36, 205, 197) !important;
+  --chart-label-color: #ffffff !important;
+  --chart-info: rgba(36, 205, 197, 0.78) !important;
+  --chart-info-border: rgb(36, 205, 197) !important;
+  --chart-orange: rgba(255, 177, 102, 0.72) !important;
+  --chart-orange-border: rgb(255, 177, 102) !important;
+  --nova-accent: rgba(36, 205, 197, 0.7) !important;
+  --nova-accent-bg: rgba(36, 205, 197, 0.35) !important;
+  --nova-accent-border: rgb(36, 205, 197) !important;
+  --nova-accent-text: #ffffff !important;
+  --bug-accent-bg: rgba(244, 114, 182, 0.35) !important;
+  --bug-accent-text: #ffffff !important;
+  --github-repo-label-color: #dbd4fa !important;
+  --github-repo-api-bg: rgba(36, 205, 197, 0.5) !important;
+  --github-repo-api-border: rgba(36, 205, 197, 0.85) !important;
+  --github-repo-tools-bg: rgba(59, 226, 141, 0.35) !important;
+  --github-repo-tools-border: rgba(59, 226, 141, 0.75) !important;
+  --github-repo-nuget-bg: rgba(173, 127, 255, 0.34) !important;
+  --github-repo-nuget-border: rgba(173, 127, 255, 0.75) !important;
+  --github-repo-migrations-bg: rgba(255, 177, 102, 0.34) !important;
+  --github-repo-migrations-border: rgba(255, 177, 102, 0.74) !important;
+  --github-repo-infra-bg: rgba(56, 189, 248, 0.32) !important;
+  --github-repo-infra-border: rgba(56, 189, 248, 0.72) !important;
+  --github-deploy-progressbar-track-bg: rgba(58, 48, 86, 0.52) !important;
+  --github-deploy-progressbar-fill: rgba(168, 85, 247, 0.8) !important;
+  --github-deploy-surface-muted-bg: rgba(30, 30, 46, 0.85) !important;
+  --github-deploy-surface-muted-border: rgba(120, 120, 140, 0.35) !important;
+  --github-deploy-branch-pill-bg: rgba(30, 30, 46, 0.85) !important;
+  --github-deploy-branch-pill-border: rgba(120, 120, 140, 0.35) !important;
+  --github-deploy-branch-pill-text: #dbd4fa !important;
+  --github-deploy-running-chip-bg: rgba(234, 179, 8, 0.12) !important;
+  --github-deploy-running-chip-border: rgba(234, 179, 8, 0.45) !important;
+  --github-deploy-running-chip-text: #fef08a !important;
+  --github-deploy-queue-chip-bg: rgba(249, 115, 22, 0.22) !important;
+  --github-deploy-queue-chip-border: rgba(249, 115, 22, 0.55) !important;
+  --github-deploy-queue-chip-text: #ffedd5 !important;
+  --github-deploy-inline-running-track: rgba(234, 179, 8, 0.2) !important;
+  --github-deploy-inline-queued-track: rgba(249, 115, 22, 0.22) !important;
+  --github-deploy-footer-ticker-bg: rgba(30, 30, 46, 0.9) !important;
+  --github-deploy-footer-ticker-border: rgba(255, 79, 216, 0.34) !important;
+  --github-deploy-footer-ticker-text: var(--text-color) !important;
+  --github-deploy-footer-ticker-shadow: 0 0 8px rgba(255, 79, 216, 0.35) !important;
+  --content-text-size: 1.06rem !important;
+  --github-deploy-timeline-meta-color: #ff4fd8 !important;
+  --data-quality-valid: rgba(36, 205, 197, 0.5) !important;
+  --data-quality-warning: rgba(209, 134, 22, 0.5) !important;
+  --data-quality-error: rgba(244, 114, 182, 0.55) !important;
+  --data-quality-empty: rgba(122, 107, 152, 0.3) !important;
+  --progress-spinner-size-sm: 14px !important;
+  --progress-spinner-size-md: 18px !important;
+  --progress-spinner-color: var(--primary-color) !important;
+
+  // Ported from cpt-internal-tools for PrimeReact parity (2026-04-20)
+  --multiselect-chip-bg: #2a1f4e !important;
+  --multiselect-chip-fg: #dbd4fa !important;
+  --multiselect-chip-icon-fg: #9d8fbd !important;
+  --multiselect-chip-border: 1px solid #3d2a5c !important;
+  --toast-success-bg: rgba(34, 197, 94, 0.2) !important;
+  --toast-success-border: #22c55e !important;
+  --toast-success-text: #bbf7d0 !important;
+  --toast-info-bg: rgba(36, 205, 197, 0.2) !important;
+  --toast-info-border: #24cdc5 !important;
+  --toast-info-text: #a7f3d0 !important;
+  --toast-warn-bg: rgba(234, 179, 8, 0.2) !important;
+  --toast-warn-border: #eab308 !important;
+  --toast-warn-text: #fef9c3 !important;
+  --toast-error-bg: rgba(244, 114, 182, 0.22) !important;
+  --toast-error-border: #f472b6 !important;
+  --toast-error-text: #fbcfe8 !important;
+  --cpt-skeleton-bg: #2a1f4e !important;
+  --cpt-skeleton-sheen: rgba(184, 114, 249, 0.28) !important;
+
+  @include badge.badge-theme-tokens(
+    #24cdc5,
+    #07071b,
+    rgb(59, 226, 141),
+    #07071b,
+    rgb(36, 205, 197),
+    #07071b,
+    rgb(255, 177, 102),
+    #1f1300,
+    rgb(244, 114, 182),
+    #ffffff,
+    rgb(244, 114, 182)
+  );
+  @include badge.badge-theme-rules();
+}
+
+// Dialog – theme colors (from cpt-internal-tools)
+html[data-theme='dark-synth'] .p-dialog,
+[data-theme='dark-synth'] .p-dialog {
+  background: var(--window-surface-bg) !important;
+  border: var(--window-surface-border) !important;
+  color: var(--window-surface-fg) !important;
+}
+html[data-theme='dark-synth'] .p-dialog .p-dialog-header,
+[data-theme='dark-synth'] .p-dialog .p-dialog-header {
+  background: var(--header-bg) !important;
+  color: var(--header-fg) !important;
+  border-bottom: var(--header-border) !important;
+}
+html[data-theme='dark-synth'] .p-dialog .p-dialog-title,
+[data-theme='dark-synth'] .p-dialog .p-dialog-title {
+  color: var(--header-fg) !important;
+}
+html[data-theme='dark-synth'] .p-dialog .p-dialog-content,
+[data-theme='dark-synth'] .p-dialog .p-dialog-content {
+  background: var(--window-surface-bg) !important;
+  color: var(--window-surface-fg) !important;
+}
+html[data-theme='dark-synth'] .p-dialog .p-dialog-footer,
+[data-theme='dark-synth'] .p-dialog .p-dialog-footer {
+  background: var(--window-surface-bg) !important;
+  border-top: var(--window-surface-border) !important;
+}
+html[data-theme='dark-synth'] .p-dialog .p-dialog-header-icon,
+[data-theme='dark-synth'] .p-dialog .p-dialog-header-icon {
+  color: var(--header-fg) !important;
+}
+html[data-theme='dark-synth'] .p-dialog .p-dialog-header-icon:hover,
+[data-theme='dark-synth'] .p-dialog .p-dialog-header-icon:hover {
+  color: var(--text-color-secondary) !important;
+  background: var(--surface-hover) !important;
+}

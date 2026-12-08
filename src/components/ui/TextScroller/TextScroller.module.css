@@ -1,0 +1,31 @@
+/* TextScroller – component-scoped only; bold, slightly larger text. Default color/background from theme. */
+.root {
+  width: 100%;
+  overflow: hidden;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-color, var(--p-text-color, inherit));
+  background-color: transparent;
+}
+
+.track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: textScrollerMove var(--text-scroller-duration, 26s) linear infinite;
+}
+
+.content {
+  display: inline-block;
+  padding-right: 2em;
+}
+
+/* Start with content at the right (entering from off-screen), scroll left by one full copy, then loop */
+@keyframes textScrollerMove {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(calc(100vw - 50%));
+  }
+}

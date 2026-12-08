@@ -1,0 +1,65 @@
+.strip {
+  display: flex;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.kpiCard {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+
+  :global(.p-card-body) {
+    padding: 0.2rem 0.28rem;
+  }
+
+  :global(.p-card-content) {
+    padding: 0;
+  }
+}
+
+.kpiCardInteractive {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.label {
+  font-size: 0.62rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+  color: var(--text-color-secondary);
+  margin-bottom: 0.03rem;
+  line-height: 1.15;
+}
+
+.value {
+  font-size: 1.22rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+}
+
+.badge {
+  margin-top: 0.12rem;
+}
+
+.success .value {
+  color: var(--green-500);
+}
+
+.danger .value {
+  color: var(--red-500);
+}
+
+.warning .value {
+  color: var(--yellow-500);
+}
+
+.info .value {
+  color: var(--blue-500);
+}

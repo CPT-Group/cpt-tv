@@ -1,0 +1,357 @@
+// Ambient overlay — ABOVE the app surfaces. z-index 900 wins over in-app
+// content; PrimeReact dialogs / menus / toasts portal to document.body at
+// z-index 1000+ and remain above it. pointer-events: none everywhere;
+// particle interactivity uses window mouse position so hover effects still
+// work and clicks always pass through.
+//
+// Tizen TV (pre-2022 CSS): frost/aurora backgrounds are computed inline in
+// ThemeAmbientLayer.tsx using rgba() — NO color-mix() here.
+.app-ambient-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  overflow: hidden;
+
+  // Frost and aurora overlays: no CSS background here — JS computes rgba()
+  // inline (Tizen TV compatibility; color-mix() is post-2022).
+  &__frost,
+  &__aurora {
+    position: absolute;
+    inset: 0;
+  }
+
+  // Embercore lava-cracks — mix-blend-mode: screen composites orange
+  // additively: glowing over dark surfaces, near-invisible over light text.
+  &__lava-cracks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0.65;
+    mix-blend-mode: screen;
+
+    .ec-lava-pools .ec-pool {
+      animation: ec-pool-breathe 12s ease-in-out infinite;
+
+      &--left  { animation-delay: -3.5s; animation-duration: 14s; }
+      &--right { animation-delay: -7s;   animation-duration: 13s; }
+    }
+
+    .ec-cracks--bloom .ec-crack {
+      animation: ec-crack-glow 4.2s ease-in-out infinite;
+
+      &--a  { animation-delay:    0s; }
+      &--a1 { animation-delay: -0.6s; }
+      &--b  { animation-delay: -1.4s; }
+      &--c  { animation-delay: -2.1s; }
+      &--c1 { animation-delay: -0.9s; }
+      &--d  { animation-delay: -1.7s; }
+      &--e  { animation-delay: -3.0s; }
+    }
+
+    .ec-cracks--mid .ec-crack {
+      animation: ec-crack-glow 4.2s ease-in-out infinite;
+
+      &--a  { animation-delay: -0.2s; }
+      &--a1 { animation-delay: -0.8s; }
+      &--b  { animation-delay: -1.6s; }
+      &--c  { animation-delay: -2.3s; }
+      &--c1 { animation-delay: -1.1s; }
+      &--d  { animation-delay: -1.9s; }
+      &--e  { animation-delay: -3.2s; }
+    }
+
+    .ec-cracks--core .ec-crack {
+      animation: ec-core-pulse 2.8s ease-in-out infinite;
+
+      &--a  { animation-delay: -0.4s; }
+      &--a1 { animation-delay: -0.9s; }
+      &--b  { animation-delay: -1.8s; }
+      &--c  { animation-delay: -0.2s; }
+      &--c1 { animation-delay: -1.3s; }
+      &--d  { animation-delay: -2.2s; }
+      &--e  { animation-delay: -0.7s; }
+    }
+
+    .ec-cracks--surface path {
+      animation: ec-surface-flicker 3.6s ease-in-out infinite;
+    }
+    .ec-cracks--surface path:nth-child(odd)  {
+      animation-delay: -1.2s;
+      animation-duration: 4.1s;
+    }
+    .ec-cracks--surface path:nth-child(even) {
+      animation-delay: -2.6s;
+      animation-duration: 3.3s;
+    }
+
+    .ec-flames .ec-flame {
+      animation: ec-flame-burst 30s ease-in-out infinite;
+
+      &--1 { animation-delay:    0s; }
+      &--2 { animation-delay:   -5s; }
+      &--3 { animation-delay:  -10s; }
+      &--4 { animation-delay:  -15s; }
+      &--5 { animation-delay:  -20s; }
+      &--6 { animation-delay:  -25s; }
+    }
+
+    .ec-flames .ec-f-bg,
+    .ec-flames .ec-f-mid,
+    .ec-flames .ec-f-core {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      mix-blend-mode: screen;
+    }
+
+    .ec-flames .ec-f-bg   { animation: ec-flame-pulse   2.5s ease-in-out infinite alternate; }
+    .ec-flames .ec-f-mid  { animation: ec-flame-flicker 0.25s ease-in-out infinite alternate; }
+    .ec-flames .ec-f-core { animation: ec-flame-sway    3.5s ease-in-out infinite alternate; }
+  }
+
+  // tsparticles mount point — engine appends its canvas inside.
+  &__particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    canvas {
+      display: block;
+      pointer-events: none !important;
+    }
+  }
+
+  // Barbie heart tile wallpaper
+  &__barbie-hearts {
+    position: absolute;
+    inset: 0;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24,14 C24,9 21,6 17,6 C13,6 9,9 9,14 C9,23 24,34 24,34 C24,34 39,23 39,14 C39,9 35,6 31,6 C27,6 24,9 24,14 Z' fill='none' stroke='%23d4789a' stroke-width='1.8'/%3E%3C/svg%3E");
+    background-size: 48px 48px;
+    animation: barbie-hearts-drift 5s linear infinite;
+  }
+
+  // Barbie soap bubble SVG
+  &__barbie-bubbles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+// ── Embercore keyframes ───────────────────────────────────────────────────────
+
+@keyframes ec-pool-breathe {
+  0%, 100% { opacity: 0.45; transform: scaleY(0.97); }
+  50%       { opacity: 0.72; transform: scaleY(1.03); }
+}
+
+@keyframes ec-crack-glow {
+  0%, 100% { stroke-opacity: 0.45; }
+  50%       { stroke-opacity: 0.9;  }
+}
+
+@keyframes ec-core-pulse {
+  0%, 100% { stroke-opacity: 0.55; }
+  45%       { stroke-opacity: 1;    }
+  55%       { stroke-opacity: 1;    }
+}
+
+@keyframes ec-surface-flicker {
+  0%, 100% { stroke-opacity: 0.3; }
+  40%       { stroke-opacity: 0.7; }
+  60%       { stroke-opacity: 0.5; }
+  80%       { stroke-opacity: 0.8; }
+}
+
+@keyframes ec-flame-burst {
+  0%, 87% { opacity: 0;   }
+  91%     { opacity: 0.9; }
+  94%     { opacity: 0.7; }
+  97%     { opacity: 0.4; }
+  100%    { opacity: 0;   }
+}
+
+@keyframes ec-flame-pulse {
+  0%   { transform: scale(0.94); }
+  100% { transform: scale(1.06); }
+}
+
+@keyframes ec-flame-flicker {
+  0%   { transform: scaleX(0.97) scaleY(0.94); }
+  100% { transform: scaleX(1.03) scaleY(1.07); }
+}
+
+@keyframes ec-flame-sway {
+  0%   { transform: rotate(-1.5deg) scale(0.97); }
+  100% { transform: rotate(1.5deg) scale(1.03);  }
+}
+
+// ── Barbie keyframes ──────────────────────────────────────────────────────────
+
+@keyframes barbie-bubble-rise-a {
+  0%   { transform: translateY(0)      translateX(0);    opacity: 0;    }
+  5%   {                                                  opacity: 1;    }
+  12%  { transform: translateY(-14vh)  translateX(8px);  }
+  25%  { transform: translateY(-28vh)  translateX(16px); }
+  37%  { transform: translateY(-42vh)  translateX(6px);  }
+  50%  { transform: translateY(-56vh)  translateX(-10px);}
+  62%  { transform: translateY(-70vh)  translateX(-14px);}
+  75%  { transform: translateY(-84vh)  translateX(4px);  }
+  88%  { transform: translateY(-98vh)  translateX(12px); }
+  93%  {                                                  opacity: 0.85; }
+  100% { transform: translateY(-114vh) translateX(8px);  opacity: 0;    }
+}
+
+@keyframes barbie-bubble-rise-b {
+  0%   { transform: translateY(0)      translateX(0);    opacity: 0;    }
+  5%   {                                                  opacity: 1;    }
+  12%  { transform: translateY(-14vh)  translateX(-6px); }
+  25%  { transform: translateY(-28vh)  translateX(-16px);}
+  37%  { transform: translateY(-42vh)  translateX(-8px); }
+  50%  { transform: translateY(-56vh)  translateX(10px); }
+  62%  { transform: translateY(-70vh)  translateX(16px); }
+  75%  { transform: translateY(-84vh)  translateX(4px);  }
+  88%  { transform: translateY(-98vh)  translateX(-10px);}
+  93%  {                                                  opacity: 0.85; }
+  100% { transform: translateY(-114vh) translateX(-6px); opacity: 0;    }
+}
+
+@keyframes barbie-hearts-drift {
+  0%   { background-position: 0 0;       }
+  100% { background-position: 48px 48px; }
+}
+
+.barbie-bubble {
+  &--1 { animation: barbie-bubble-rise-a 22s linear    0s infinite; }
+  &--2 { animation: barbie-bubble-rise-b 19s linear   -4s infinite; }
+  &--3 { animation: barbie-bubble-rise-a 25s linear   -8s infinite; }
+  &--4 { animation: barbie-bubble-rise-b 22s linear  -11s infinite; }
+  &--5 { animation: barbie-bubble-rise-a 21s linear   -2s infinite; }
+  &--6 { animation: barbie-bubble-rise-b 19s linear   -6s infinite; }
+  &--7 { animation: barbie-bubble-rise-a 26s linear  -14s infinite; }
+  &--8 { animation: barbie-bubble-rise-b 24s linear   -9s infinite; }
+}
+
+// Freeze all ambient animations under prefers-reduced-motion
+@media (prefers-reduced-motion: reduce) {
+  .app-ambient-overlay__lava-cracks *,
+  .app-ambient-overlay__barbie-hearts,
+  .app-ambient-overlay__barbie-bubbles * {
+    animation: none !important;
+  }
+}
+
+// ── All American ambient layer ────────────────────────────────────────────────
+// Pure CSS/SVG red/white/blue stars + fireworks. Concrete hex/rgba only (NO
+// color-mix — Tizen TV). Colors via `--aa-*` vars tuned per variant. The LIGHT
+// theme uses saturated tones that read on the pale grey field; the DARK twilight
+// theme brightens them + composites fireworks with mix-blend-mode: screen (the
+// only post-2022 feature — degrades to normal compositing on old Tizen).
+
+// Dense tiled star wallpaper — a repeating red/white/blue star tile that drifts
+// diagonally in a seamless loop (exactly one tile per cycle), the same mechanism
+// as the Barbie hearts. Per-variant tile: navy/red/silver on the light grey field,
+// bright white/red/blue on the dark twilight sky. Data-URI SVG (no color-mix).
+.app-ambient-overlay__americana-stars {
+  position: absolute;
+  inset: 0;
+  // Light-variant star tile (navy / red / silver).
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(22 26) scale(6)' fill='%2320409a' fill-opacity='.8'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(70 20) scale(4.5)' fill='%23c1121f' fill-opacity='.8'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(46 56) scale(7)' fill='%237a8296' fill-opacity='.7'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(88 80) scale(3.8)' fill='%23c1121f' fill-opacity='.7'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(12 82) scale(4.2)' fill='%2320409a' fill-opacity='.75'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(78 50) scale(3)' fill='%237a8296' fill-opacity='.6'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  opacity: 0.5;
+  animation: aa-stars-drift 16s linear infinite;
+}
+
+.app-ambient-overlay__americana-fw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+
+  // Firework colors — light-variant defaults (saturated so they read on grey).
+  --aa-blue: #20409a;
+  --aa-red: #c1121f;
+  --aa-white: #7a8296;
+}
+
+// Dark twilight variant — bright star tile + additive fireworks over the sky.
+html[data-theme='all-american-night'] {
+  .app-ambient-overlay__americana-stars {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(22 26) scale(6)' fill='%237aa2ff' fill-opacity='.9'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(70 20) scale(4.5)' fill='%23ff5a5f' fill-opacity='.9'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(46 56) scale(7)' fill='%23ffffff' fill-opacity='.85'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(88 80) scale(3.8)' fill='%23ff5a5f' fill-opacity='.8'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(12 82) scale(4.2)' fill='%237aa2ff' fill-opacity='.85'/%3E%3Cpath d='M0,-1L.225,-.309L.951,-.309L.363,.118L.588,.809L0,.382L-.588,.809L-.363,.118L-.951,-.309L-.225,-.309Z' transform='translate(78 50) scale(3)' fill='%23ffffff' fill-opacity='.8'/%3E%3C/svg%3E");
+    opacity: 0.72;
+  }
+  .app-ambient-overlay__americana-fw {
+    --aa-blue: #7aa2ff;
+    --aa-red: #ff5a5f;
+    --aa-white: #ffffff;
+    mix-blend-mode: screen;
+  }
+}
+
+// Fireworks — outer group opacity is the firing window; inner burst expands.
+// Both share the per-firework `--aa-dur` / `--aa-delay` so flash + expand sync.
+.aa-fw {
+  opacity: 0;
+  animation: aa-fw-show var(--aa-dur) ease-out var(--aa-delay) infinite;
+}
+
+.aa-fw__burst {
+  transform: scale(0.01);
+  transform-origin: center;
+  animation: aa-fw-expand var(--aa-dur) cubic-bezier(0.12, 0.72, 0.24, 1) var(--aa-delay) infinite;
+}
+
+.aa-fw__spark { fill: var(--aa-red); }
+.aa-fw__core { fill: var(--aa-white); }
+.aa-fw__trail {
+  stroke: var(--aa-red);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+
+.aa-fw--red {
+  .aa-fw__spark { fill: var(--aa-red); }
+  .aa-fw__trail { stroke: var(--aa-red); }
+}
+.aa-fw--blue {
+  .aa-fw__spark { fill: var(--aa-blue); }
+  .aa-fw__trail { stroke: var(--aa-blue); }
+}
+.aa-fw--white {
+  .aa-fw__spark { fill: var(--aa-white); }
+  .aa-fw__trail { stroke: var(--aa-white); }
+  .aa-fw__core { fill: var(--aa-blue); }
+}
+
+// Seamless diagonal drift — shift exactly one tile (96px) so the loop is invisible.
+@keyframes aa-stars-drift {
+  0% { background-position: 0 0; }
+  100% { background-position: 96px 96px; }
+}
+
+@keyframes aa-fw-show {
+  0%, 95% { opacity: 0; }
+  96.5% { opacity: 1; }
+  98% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@keyframes aa-fw-expand {
+  0%, 95% { transform: scale(0.01) translateY(0); }
+  97.5% { transform: scale(0.72) translateY(3px); }
+  100% { transform: scale(1) translateY(24px); }
+}
+
+// Freeze the drift and hide the fireworks under prefers-reduced-motion; the
+// static star field remains.
+@media (prefers-reduced-motion: reduce) {
+  .app-ambient-overlay__americana-stars { animation: none !important; }
+  .app-ambient-overlay__americana-fw { display: none; }
+}

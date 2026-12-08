@@ -1,0 +1,568 @@
+.dashboard {
+  /* Match TV content scale (shared --content-text-size from themes / variables). */
+  --dev1-panel-text: var(--content-text-size, 1.04rem);
+  --dev1-panel-text-sm: calc(var(--content-text-size, 1.04rem) * 0.92);
+
+  display: flex;
+  flex-direction: column;
+  /* Tighter section rhythm (KPI / middle / bottom), aligned with Dev Corner Two */
+  gap: 0.4rem;
+  height: 100vh;
+  padding: 0.55rem;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.loadingWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--text-color-secondary);
+}
+
+.loadingOverlay {
+  width: 100%;
+  min-height: calc(100vh - 1.1rem);
+}
+
+.loadingWrapStacked {
+  flex-direction: column;
+  text-align: center;
+  gap: 0.5rem;
+  max-width: 12rem;
+  margin-inline: auto;
+}
+
+.loadingPanelMessage {
+  font-size: var(--dev1-panel-text-sm);
+  line-height: 1.25;
+  color: var(--text-color-secondary);
+}
+
+.kpiRow {
+  flex-shrink: 0;
+}
+
+/* Middle row: throughput + component activity — 40% of remaining space */
+.middleRow {
+  display: flex;
+  gap: 0.48rem;
+  flex: 40;
+  min-height: 0;
+}
+
+/* Bottom row: NOVA team — 60% of remaining space */
+.bottomRow {
+  display: flex;
+  flex: 60;
+  min-height: 0;
+}
+
+.leftCol,
+.rightCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panelCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  :global(.p-card-body) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+    min-height: 0;
+  }
+
+  :global(.p-card-content) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-height: 0;
+  }
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  font-size: var(--dev1-panel-text);
+  color: var(--text-color);
+}
+
+.workHoursHeader {
+  gap: 0.45rem;
+}
+
+.workHoursBadges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.workHoursBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  font-size: calc(var(--dev1-panel-text-sm) * 0.88);
+  font-weight: 700;
+  border: 1px solid var(--surface-border);
+  white-space: nowrap;
+}
+
+.badgeDanger {
+  background: var(--work-hours-badge-danger-bg);
+  border-color: var(--red-500);
+  color: var(--work-hours-badge-danger-text);
+  animation: workHoursDangerBadgePulse 1.4s ease-in-out infinite;
+}
+
+.badgeZero {
+  background: var(--work-hours-badge-zero-bg);
+  border-color: var(--red-500);
+  color: var(--work-hours-badge-zero-text);
+  animation: workHoursDangerBadgePulse 0.95s ease-in-out infinite;
+}
+
+.badgeSuccess {
+  background: var(--work-hours-badge-success-bg);
+  border-color: var(--green-500);
+  color: var(--work-hours-badge-success-text);
+}
+
+.badgeOver {
+  background: var(--work-hours-badge-over-bg);
+  border-color: var(--orange-500);
+  color: var(--work-hours-badge-over-text);
+}
+
+.badgeSuper {
+  background: var(--work-hours-badge-super-bg);
+  border-color: rgb(34, 211, 238);
+  color: var(--work-hours-badge-super-text);
+}
+
+@keyframes workHoursDangerBadgePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow: 0 0 10px 2px var(--work-hours-badge-danger-shadow);
+  }
+}
+
+.panelBadges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ratioLabel {
+  font-size: var(--dev1-panel-text-sm);
+  font-weight: 500;
+  color: var(--text-color-secondary);
+}
+
+.chartWrap {
+  flex: 1;
+  min-height: 100px;
+  position: relative;
+}
+
+/* Component Activity + Impediment tables — scroll wrapper for useAutoScroll + CSS sticky header */
+.compTableWrap {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+
+  :global(.p-datatable-thead) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-card);
+  }
+}
+
+.compTable {
+  font-size: var(--dev1-panel-text-sm);
+}
+
+/* ── Count badges (consistent size for 0 and non-0) ── */
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: calc(var(--dev1-panel-text-sm) * 0.98);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.countBadge.info {
+  background: var(--activity-badge-info-bg);
+  border: 1.5px solid var(--activity-badge-info-border);
+  color: var(--activity-badge-info-text);
+}
+
+.countBadge.warning {
+  background: var(--activity-badge-warning-bg);
+  border: 1.5px solid var(--activity-badge-warning-border);
+  color: var(--activity-badge-warning-text);
+}
+
+.countBadge.muted {
+  background: transparent;
+  border: 1.5px solid var(--surface-border);
+  color: var(--text-color-secondary);
+}
+
+/* ── NOVA row accent ── */
+.novaRow {
+  td:first-child {
+    border-left: 3px solid var(--nova-accent-border);
+  }
+}
+
+.novaLabel {
+  color: var(--nova-accent-border);
+  font-weight: 600;
+}
+
+.agingValue {
+  color: var(--orange-500);
+  font-weight: 600;
+}
+
+/* ── Team Activity panel ── */
+.teamGrid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(var(--team-columns, 3), minmax(0, 1fr));
+  gap: 0.55rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.teamSection {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.teamCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  color: var(--text-color);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.teamCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.teamName {
+  font-weight: 700;
+  font-size: calc(var(--dev1-panel-text) * 1.12);
+  color: var(--text-color);
+}
+
+.teamCounts {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: calc(var(--dev1-panel-text) * 0.88);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.teamCountInDev {
+  color: var(--activity-badge-info-text);
+  background: var(--activity-badge-info-bg);
+  border: 1px solid var(--activity-badge-info-border);
+  border-radius: 999px;
+  padding: 0.12rem 0.45rem;
+}
+
+.teamCountSeparator {
+  color: var(--text-color-secondary);
+  font-weight: 600;
+}
+
+.teamCountTodo {
+  color: var(--team-activity-todo-text);
+  opacity: var(--team-activity-todo-opacity);
+  background: var(--team-activity-todo-chip-bg);
+  border: 1px solid var(--team-activity-todo-chip-border);
+  border-radius: 999px;
+  padding: 0.12rem 0.45rem;
+}
+
+.teamTickets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ticketChip {
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  align-items: stretch !important;
+  font-size: var(--dev1-panel-text-sm) !important;
+  background: var(--surface-hover) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--surface-border) !important;
+
+  :global(.p-chip-text) {
+    width: 100%;
+    margin-block: 0.2rem;
+    margin-inline: 0.35rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    color: var(--text-color);
+  }
+}
+
+.ticketChipContent {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.ticketChipKey {
+  flex-shrink: 0;
+  min-width: 2.6rem;
+  max-width: 3.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: calc(var(--dev1-panel-text-sm) * 0.88);
+  line-height: 1.1;
+  padding: 0.16rem 0.36rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-100);
+  color: var(--text-color-secondary);
+}
+
+.ticketChipSummary {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.ticketChipSummaryTicker {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.ticketHoursTag {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: calc(var(--dev1-panel-text-sm) * 0.8) !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  padding: 0.18rem 0.46rem !important;
+  border-radius: 999px !important;
+  background: var(--activity-badge-info-bg) !important;
+  color: var(--activity-badge-info-text) !important;
+  border: 1px solid var(--activity-badge-info-border) !important;
+}
+
+.ticketChipNova {
+  background: var(--nova-accent-bg) !important;
+  color: var(--nova-accent-text) !important;
+  border: 1.5px solid var(--nova-accent-border) !important;
+  backdrop-filter: blur(4px);
+
+  :global(.p-chip-text) {
+    color: var(--nova-accent-text);
+  }
+
+  .ticketChipKey {
+    border-color: var(--nova-accent-border);
+    background: var(--nova-accent-bg);
+    color: var(--nova-accent-text);
+  }
+
+  .ticketHoursTag {
+    background: var(--nova-accent-bg) !important;
+    color: var(--nova-accent-text) !important;
+    border-color: var(--nova-accent-border) !important;
+  }
+}
+
+/* ── Bug ticket alert chip ── */
+@keyframes bugChipPulse {
+  0%,
+  100% {
+    border-color: rgba(239, 68, 68, 0.45);
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    border-color: var(--red-500);
+    box-shadow:
+      0 0 12px 2px rgba(239, 68, 68, 0.38),
+      inset 0 0 8px rgba(239, 68, 68, 0.12);
+  }
+}
+
+.ticketChipBug {
+  background: var(--bug-accent-bg) !important;
+  border: 3px solid var(--red-500) !important;
+  animation: bugChipPulse 2.1s ease-in-out infinite;
+  transition:
+    box-shadow 250ms ease,
+    border-color 250ms ease,
+    transform 250ms ease;
+
+  :global(.p-chip-text) {
+    color: var(--bug-accent-text) !important;
+    font-weight: 700;
+  }
+
+  .ticketChipKey {
+    border-color: rgba(239, 68, 68, 0.75);
+    background: rgba(127, 29, 29, 0.38);
+    color: var(--bug-accent-text);
+  }
+
+  .ticketHoursTag {
+    background: rgba(127, 29, 29, 0.6) !important;
+    color: var(--bug-accent-text) !important;
+    border-color: rgba(239, 68, 68, 0.75) !important;
+  }
+}
+
+/* To Do / not-yet-started — muted so in-progress chips stand out (theme-token driven) */
+.ticketChipTodo {
+  opacity: var(--team-activity-todo-opacity);
+  background: var(--team-activity-todo-chip-bg) !important;
+  color: var(--team-activity-todo-text) !important;
+  border: 1px solid var(--team-activity-todo-chip-border) !important;
+
+  :global(.p-chip-text) {
+    color: var(--team-activity-todo-text);
+  }
+
+  .ticketChipKey {
+    border-color: var(--team-activity-todo-chip-border);
+    background: var(--team-activity-todo-chip-bg);
+    color: var(--team-activity-todo-text);
+  }
+
+  .ticketHoursTag {
+    background: var(--team-activity-todo-chip-bg) !important;
+    color: var(--team-activity-todo-text) !important;
+    border-color: var(--team-activity-todo-chip-border) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badgeZero,
+  .badgeDanger {
+    animation: none;
+  }
+
+  .ticketChipBug {
+    animation: none;
+  }
+}
+
+.noTickets {
+  color: var(--text-color-secondary);
+  font-size: var(--dev1-panel-text-sm);
+  font-style: italic;
+}
+
+/* ── Impediment panel ── */
+.impedimentEmpty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  font-size: var(--dev1-panel-text);
+  font-weight: 600;
+  color: var(--green-500);
+}
+
+.impedimentCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  line-height: 1.25;
+}
+
+.impedimentSummary {
+  font-size: calc(var(--dev1-panel-text-sm) * 0.95);
+  color: var(--text-color-secondary);
+}
+
+.flagCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.flagReason {
+  font-size: calc(var(--dev1-panel-text-sm) * 0.86);
+  color: var(--text-color-secondary);
+}
+
+/* Target for p-overlay-badge (story key + count notification) */
+.storyKeyPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--border-radius);
+  font-size: calc(var(--dev1-panel-text-sm) * 0.92);
+  font-weight: 600;
+  line-height: 1.2;
+  background: var(--surface-hover);
+  color: var(--text-color);
+  border: 1px solid var(--surface-border);
+}

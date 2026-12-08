@@ -1,0 +1,70 @@
+// Global style orchestration. Load order: variables → base → utilities → theme overrides.
+// PrimeReact theme CSS is imported in layout.tsx before this file.
+//
+// Architecture mirrors `cpt-internal-tools`:
+//   - variables.scss     → design tokens (CSS custom properties only)
+//   - base.scss          → single source of truth for structure + sizing +
+//                          layout + PrimeReact component overrides (drives
+//                          every override off `var(--…)` tokens)
+//   - utilities.scss     → helper classes (.sr-only, :focus-visible, etc.)
+//   - themes/*.scss      → palette-only overrides (set the variables above;
+//                          no structural rules live here)
+//
+// `primereact-overrides.scss` was decommissioned and deleted 2026-04-20.
+// Its contents now live in base.scss (structural rules) and themes/*.scss
+// (palette overrides). Do not recreate the file — add new PrimeReact
+// component overrides directly to base.scss.
+
+@use '../styles/variables.scss' as *;
+@use '../styles/base.scss' as *;
+@use '../styles/utilities.scss' as *;
+@use '../styles/themes/light.scss';
+@use '../styles/themes/dark.scss';
+@use '../styles/themes/atlas-light.scss';
+@use '../styles/themes/atlas-blue.scss';
+@use '../styles/themes/khaki.scss';
+@use '../styles/themes/light-synth.scss';
+@use '../styles/themes/dark-synth.scss';
+@use '../styles/themes/ms-access-2010.scss';
+@use '../styles/themes/miami-vice.scss';
+@use '../styles/themes/cpt-barbie.scss';
+@use '../styles/themes/dark-barbie.scss';
+@use '../styles/themes/floral.scss';
+@use '../styles/themes/night-vision.scss';
+@use '../styles/themes/summer.scss';
+@use '../styles/themes/github-dark.scss';
+@use '../styles/themes/github-light.scss';
+@use '../styles/themes/frostbyte.scss';
+@use '../styles/themes/embercore.scss';
+@use '../styles/themes/abyss.scss';
+@use '../styles/themes/tempest.scss';
+@use '../styles/themes/midas.scss';
+@use '../styles/themes/aurora.scss';
+@use '../styles/themes/evergreen.scss';
+@use '../styles/themes/maple.scss';
+@use '../styles/themes/bloom.scss';
+@use '../styles/themes/espresso.scss';
+@use '../styles/themes/moonstone.scss';
+@use '../styles/themes/rosegold.scss';
+@use '../styles/themes/cpt-cyberpunk.scss';
+@use '../styles/themes/nightfang.scss';
+@use '../styles/themes/neon-district.scss';
+@use '../styles/themes/macaron.scss';
+@use '../styles/themes/arcane.scss';
+@use '../styles/themes/cpt-vault.scss';
+@use '../styles/themes/biohack.scss';
+@use '../styles/themes/hearth.scss';
+@use '../styles/themes/tundra.scss';
+@use '../styles/themes/cpt-paperwork.scss';
+@use '../styles/themes/colorblind-red-light.scss';
+@use '../styles/themes/colorblind-red-dark.scss';
+@use '../styles/themes/colorblind-green-light.scss';
+@use '../styles/themes/colorblind-green-dark.scss';
+@use '../styles/themes/colorblind-blue-yellow-light.scss';
+@use '../styles/themes/colorblind-blue-yellow-dark.scss';
+@use '../styles/themes/colorblind-mono-light.scss';
+@use '../styles/themes/colorblind-mono-dark.scss';
+@use '../styles/themes/all-american.scss';
+@use '../styles/themes/all-american-night.scss';
+@use '../styles/themes/code-freeze.scss';
+@use '../styles/theme-ambient.scss';

@@ -1,0 +1,474 @@
+.root {
+  /* Slightly smaller body copy than the rest of Dev Corner Two (theme tokens unchanged globally). */
+  --content-text-size: 0.98rem;
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0.18rem;
+}
+
+/* Seamless sweep + pulse so the meter reads “alive” on a TV at a distance */
+@keyframes githubDeployMeterShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes githubDeployMeterPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.meterWrap {
+  flex-shrink: 0;
+  padding: 0 0.05rem;
+
+  :global(.p-metergroup) {
+    width: 100%;
+  }
+
+  :global(.p-metergroup-label-list) {
+    margin-bottom: 0.28rem;
+  }
+
+  :global(.p-metergroup-meter-container) {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--border-radius);
+  }
+
+  /* Brighter band + faster sweep; pulse opacity so the glint reads even on dark meter fills */
+  :global(.p-metergroup-meter-container)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 28%,
+      rgba(255, 255, 255, 0.58) 50%,
+      transparent 72%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation:
+      githubDeployMeterShimmer 5.2s linear infinite,
+      githubDeployMeterPulse 6.5s ease-in-out infinite;
+  }
+}
+
+.customMeterTrack {
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  min-height: 0.5rem;
+}
+
+.customMeterSegment {
+  display: inline-block;
+  min-height: 0.5rem;
+}
+
+.meterLabelCards {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  margin-bottom: 0.2rem;
+  width: 100%;
+}
+
+.meterLabelCard {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-card);
+
+  :global(.p-card-body) {
+    padding: 0.34rem 0.42rem;
+  }
+
+  :global(.p-card-content) {
+    padding: 0;
+  }
+}
+
+.meterLabelCardThemeHit {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.meterLabelCardInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.38rem;
+}
+
+.meterLabelTextBlock {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.meterLabelTitle {
+  font-size: calc(var(--content-text-size, 1rem) * 0.68);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--text-color-secondary);
+  white-space: nowrap;
+}
+
+.meterLabelValue {
+  font-size: calc(var(--content-text-size, 1rem) * 0.86);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--text-color);
+  white-space: nowrap;
+}
+
+.meterLabelIcon {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--surface-0);
+  flex-shrink: 0;
+  font-size: calc(var(--content-text-size, 1rem) * 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meterWrap :global(.p-metergroup-meter-container)::after {
+    animation: none;
+  }
+}
+
+.contentLayout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cardsPanel {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.actionsPane {
+  min-height: 0;
+  flex: 1;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  padding: 0.45rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.actionsHeader {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin-bottom: 0.35rem;
+}
+
+.actionsScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+
+  :global(.p-dataview),
+  :global(.p-dataview-content) {
+    background: transparent;
+    border: 0;
+  }
+
+  :global(.p-dataview-content) {
+    padding: 0;
+  }
+}
+
+.actionRow {
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  padding: 0.38rem 0.45rem;
+  margin-bottom: 0.35rem;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Outcome glow — soft “status light” under each row (Recent actions) */
+.actionRowGlowSuccess {
+  border-color: rgba(34, 197, 94, 0.38);
+  box-shadow:
+    0 0 0 1px rgba(34, 197, 94, 0.18),
+    0 5px 22px -4px rgba(34, 197, 94, 0.34),
+    inset 0 1px 0 rgba(74, 222, 128, 0.1);
+}
+
+.actionRowGlowFailure {
+  border-color: rgba(239, 68, 68, 0.4);
+  box-shadow:
+    0 0 0 1px rgba(239, 68, 68, 0.2),
+    0 6px 24px -4px rgba(239, 68, 68, 0.32),
+    inset 0 1px 0 rgba(248, 113, 113, 0.09);
+}
+
+.actionRowGlowRunning {
+  border-color: rgba(168, 85, 247, 0.3);
+  box-shadow:
+    0 0 0 1px rgba(168, 85, 247, 0.14),
+    0 4px 20px -6px rgba(168, 85, 247, 0.3),
+    inset 0 1px 0 rgba(168, 85, 247, 0.08);
+}
+
+.actionRowGlowNeutral {
+  border-color: rgba(120, 120, 140, 0.22);
+  box-shadow:
+    0 2px 14px -8px rgba(200, 200, 220, 0.12),
+    inset 0 1px 0 transparent;
+}
+
+.actionTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.actionRepo {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--github-repo-label-color, var(--text-color));
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.07rem 0.42rem;
+}
+
+.actionStatus {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  color: var(--text-color-secondary);
+}
+
+.actionTitle {
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--text-color);
+  margin-top: 0.1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.actionMeta {
+  margin-top: 0.1rem;
+  font-size: 0.6rem;
+  color: var(--text-color-secondary);
+}
+
+.timelinePane {
+  min-height: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  padding: 0.32rem 0.45rem 0.32rem 0.22rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineHeader {
+  font-size: var(--github-deploy-timeline-header-size, 0.95rem);
+  font-weight: 700;
+  color: var(--text-color);
+  margin-bottom: 0.28rem;
+}
+
+.timelineScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.timeline {
+  :global(.p-timeline-event-opposite) {
+    flex: 0 0 7.35rem;
+    padding-right: 0.28rem;
+    text-align: right;
+  }
+
+  :global(.p-timeline-event-content) {
+    flex: 1;
+    padding-left: 0.35rem;
+    min-width: 0;
+  }
+}
+
+.timelineOpposite {
+  font-size: var(--github-deploy-timeline-opposite-size, 0.74rem);
+  text-transform: uppercase;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.timelineOppositeSuccess {
+  color: var(--green-400) !important;
+  text-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+}
+
+.timelineOppositeRunning {
+  color: var(--yellow-400) !important;
+  text-shadow: 0 0 10px rgba(234, 179, 8, 0.4);
+}
+
+.timelineOppositeFailure {
+  color: var(--red-400) !important;
+  text-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+}
+
+.timelineOppositeNeutral {
+  color: var(--orange-300) !important;
+}
+
+.emptyTimeline {
+  font-size: var(--github-deploy-timeline-meta-size, 0.8rem);
+  color: var(--text-color-secondary);
+}
+
+.timelineDot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  display: inline-block;
+  margin-top: 0.2rem;
+}
+
+.timelineDotSuccess {
+  background: var(--green-500);
+}
+
+.timelineDotRunning {
+  background: var(--primary-color);
+}
+
+.timelineDotAttention {
+  background: var(--red-500);
+}
+
+.timelineItem {
+  margin-bottom: 0.4rem;
+}
+
+.timelineTop {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.timelineRepo {
+  font-size: var(--github-deploy-timeline-repo-size, 0.76rem);
+  font-weight: 600;
+  color: var(--github-repo-label-color, var(--text-color));
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.1rem 0.48rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.timelineState {
+  font-size: var(--github-deploy-timeline-opposite-size, 0.74rem);
+  text-transform: uppercase;
+  color: var(--github-deploy-timeline-meta-color, var(--text-color-secondary));
+}
+
+.timelineText {
+  font-size: var(--github-deploy-timeline-text-size, var(--content-text-size, 1rem));
+  color: var(--text-color);
+  line-height: 1.32;
+  margin-top: 0.14rem;
+  font-weight: 500;
+}
+
+.timelineMeta {
+  font-size: var(--github-deploy-timeline-meta-size, 0.8rem);
+  color: var(--github-deploy-timeline-meta-color, var(--text-color-secondary));
+  margin-top: 0.1rem;
+  font-weight: 500;
+}
+
+.repoPillApi {
+  background: var(--github-repo-api-bg);
+  border-color: var(--github-repo-api-border);
+}
+
+.repoPillTools {
+  background: var(--github-repo-tools-bg);
+  border-color: var(--github-repo-tools-border);
+}
+
+.repoPillNuget {
+  background: var(--github-repo-nuget-bg);
+  border-color: var(--github-repo-nuget-border);
+}
+
+.repoPillMigrations {
+  background: var(--github-repo-migrations-bg);
+  border-color: var(--github-repo-migrations-border);
+}
+
+.skeletonGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+  align-content: start;
+  min-height: 0;
+  margin-top: 0.35rem;
+}
+
+.skeletonCard {
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  padding: 0.65rem;
+}

@@ -1,0 +1,23 @@
+name: PII guard
+
+# This repo is public. Fails a pull request or push that adds a file holding 10+ e-mail
+# addresses outside cptgroup.com, or any SSN-shaped value. See scripts/check-no-pii.mjs.
+on:
+  pull_request:
+    branches: [development, production]
+  push:
+    branches: [development, production]
+
+permissions:
+  contents: read
+
+jobs:
+  pii-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test the detector
+        run: node scripts/check-no-pii.mjs --self-test
+      - name: Scan tracked files
+        run: node scripts/check-no-pii.mjs

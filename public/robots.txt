@@ -1,0 +1,3 @@
+# CPT Group Internal Dashboard - Disallow all crawlers
+User-agent: *
+Disallow: /

@@ -1,0 +1,331 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.carousel {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 0.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  &.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &.leaving {
+    opacity: 0;
+  }
+}
+
+/* GitHub deploy slide: less air above the hero (title sits closer to KPI strip). */
+.slideGithubDeploy {
+  padding-top: 0.32rem;
+}
+
+.slideContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Indicators */
+.indicators {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.4rem;
+  z-index: 2;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-border);
+  transition: background 300ms;
+
+  &.activeDot {
+    background: var(--primary-color);
+  }
+}
+
+/* In-progress cards grid */
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.6rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 1.5rem;
+}
+
+.ticketCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid var(--surface-border);
+
+  :global(.p-card-body) {
+    padding: 0.6rem;
+  }
+
+  :global(.p-card-content) {
+    padding: 0;
+  }
+}
+
+/* Match Dev Corner One: NOVA keys use nova accent; CM/OPRD use primary. */
+.ticketCardNova {
+  border-color: var(--nova-accent-border);
+  box-shadow: inset 3px 0 0 0 var(--nova-accent-border);
+  background: var(--nova-accent-bg);
+}
+
+/* ── Bug ticket alert ── */
+@keyframes bugBorderPulse {
+  0%,
+  100% {
+    border-color: rgba(239, 68, 68, 0.45);
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    border-color: var(--red-500);
+    box-shadow:
+      0 0 14px 2px rgba(239, 68, 68, 0.38),
+      inset 0 0 10px rgba(239, 68, 68, 0.1);
+  }
+}
+
+.ticketCardBug {
+  border: 3px solid var(--red-500);
+  background: var(--bug-accent-bg);
+  animation: bugBorderPulse 2.1s ease-in-out infinite;
+  transition:
+    box-shadow 250ms ease,
+    border-color 250ms ease,
+    transform 250ms ease;
+
+  :global(.p-card-body) {
+    color: var(--bug-accent-text);
+  }
+}
+
+.ticketCardBug .ticketKey,
+.ticketCardBug .ticketSummary,
+.ticketCardBug .ticketMetaItem {
+  color: var(--bug-accent-text) !important;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticketCardBug {
+    animation: none;
+  }
+}
+
+.ticketKey {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--primary-color);
+}
+
+.ticketKeyNova {
+  color: var(--nova-accent-border);
+}
+
+.ticketSummary {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--text-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ticketMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.15rem;
+}
+
+.ticketMetaItem {
+  font-size: 0.7rem;
+  color: var(--text-color-secondary);
+}
+
+/* Shared card + scroll wrapper for tables (Recently Completed, Dev Load Matrix) */
+.tableCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  :global(.p-card-body) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+    min-height: 0;
+  }
+
+  :global(.p-card-content) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-height: 0;
+  }
+}
+
+.tableScrollWrap {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Recently completed + requested tables */
+.completedTable {
+  font-size: 0.8rem;
+}
+
+.tableRowNova {
+  :global(td:first-child) {
+    box-shadow: inset 3px 0 0 0 var(--nova-accent-border);
+  }
+}
+
+.tableRowBug {
+  background: var(--bug-accent-bg) !important;
+  animation: bugRowPulse 2.1s ease-in-out infinite;
+  border-top: 3px solid var(--red-500);
+  border-bottom: 3px solid var(--red-500);
+
+  :global(td) {
+    color: var(--bug-accent-text) !important;
+    font-weight: 700;
+    border-color: rgba(239, 68, 68, 0.4);
+  }
+
+  :global(td:first-child) {
+    box-shadow: inset 3px 0 0 0 var(--red-400);
+  }
+}
+
+@keyframes bugRowPulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 0 transparent,
+      0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow:
+      inset 0 0 12px rgba(239, 68, 68, 0.25),
+      0 0 14px rgba(239, 68, 68, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tableRowBug {
+    animation: none;
+  }
+}
+
+.matrixTable {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+
+  th,
+  td {
+    padding: 0.3rem 0.35rem;
+    border: 1px solid var(--surface-border);
+    color: var(--text-color);
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--text-color-secondary);
+    font-size: 0.75rem;
+  }
+}
+
+/* First column fixed width so dev columns keep space for counts (no flex-grow). */
+.matrixCorner,
+.matrixName {
+  width: 6.75rem;
+  max-width: 6.75rem;
+  min-width: 6.75rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matrixCorner {
+  text-align: left;
+}
+
+.matrixColHead {
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matrixName {
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.matrixCell {
+  text-align: center;
+}
+
+.countdown {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-color-secondary);
+}
+
+
+.loadingWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--text-color-secondary);
+}
+
+.loadingOverlay {
+  width: 100%;
+  min-height: calc(100vh - 1.1rem);
+}

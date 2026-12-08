@@ -1,0 +1,24 @@
+name: Data guard
+
+# This repo is public and holds TV dashboard CODE only. Fails a pull request or push that adds a data
+# file (.csv/.tsv/.xlsx/.sql/.eps and similar), an env file, a JSON file outside the config allowlist,
+# a secret-shaped string or a private-range IP address. See scripts/check-data-guard.mjs.
+on:
+  pull_request:
+    branches: [development, production]
+  push:
+    branches: [development, production]
+
+permissions:
+  contents: read
+
+jobs:
+  data-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test the detector
+        run: node scripts/check-data-guard.mjs --self-test
+      - name: Scan tracked files
+        run: node scripts/check-data-guard.mjs

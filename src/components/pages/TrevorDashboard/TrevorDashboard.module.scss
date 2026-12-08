@@ -1,0 +1,126 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  padding: 0.5rem;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  background: var(--surface-ground);
+}
+
+.kpiRow {
+  flex-shrink: 0;
+}
+
+.mainContent {
+  flex: 1;
+  display: flex;
+  gap: 0.5rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chartCol {
+  flex: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tableCol {
+  flex: 6;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chartCard {
+  flex: 1;
+}
+
+.chartCol .chartCard:first-child {
+  flex: 3;
+}
+
+.tableCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+
+  :global(.p-card-body) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0.4rem 0.5rem;
+  }
+
+  :global(.p-card-content) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+  }
+
+  :global(.p-card-title),
+  :global(.p-card-subtitle) {
+    display: none;
+  }
+}
+
+.panelHeader {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-color-secondary);
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tableScrollWrap {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.loadingWrap {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  color: var(--text-color-secondary);
+}
+
+.loadingOverlay {
+  width: 100%;
+  min-height: calc(100vh - 1rem);
+}
+
+.loadingMessage {
+  font-size: clamp(0.85rem, 1.6vw, 1rem);
+  max-width: 22rem;
+  text-align: center;
+  line-height: 1.25;
+}
+
+@media (max-width: 768px) {
+  .mainContent {
+    flex-direction: column;
+  }
+
+  .chartCol,
+  .tableCol {
+    flex: 1;
+  }
+}
