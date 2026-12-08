@@ -26,8 +26,10 @@ Local settings go in `.env.local` (git-ignored). Production settings live only i
 environment. Never commit a secret.
 
 The team roster and office-screen assignees (Jira account IDs and names) are config, not code:
-`NEXT_PUBLIC_DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`). Without it the Jira
-widgets show nobody, and a production Netlify build refuses to run.
+`DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`). It is server-only: the browser
+gets it from the session-checked `/api/roster`, and `scripts/check-static-bundle.mjs` fails CI if a
+roster value or a Jira account ID lands in `.next/static`. Without it the Jira widgets show nobody,
+and a production Netlify build refuses to run.
 
 ## cpt-tv authenticator (TV sign-in)
 

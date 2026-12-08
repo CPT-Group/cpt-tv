@@ -1,4 +1,4 @@
-import { DASHBOARD_ROSTER } from '@/config/dashboardRoster';
+import { DASHBOARD_ROSTER, onDashboardRosterChange } from '@/config/dashboardRoster';
 
 /**
  * Named Jira searches the dashboard may run through `GET /api/jira/search`.
@@ -49,16 +49,21 @@ export type JiraNamedQueryParamName = (typeof JIRA_NAMED_QUERY_PARAM_NAMES)[numb
 
 export type JiraNamedQueryParams = Readonly<Partial<Record<JiraNamedQueryParamName, string>>>;
 
-/** Jira account ID shown on Jackie's office screen (from NEXT_PUBLIC_DASHBOARD_ROSTER). */
-export const JIRA_OFFICE_JACKIE_ACCOUNT_ID = DASHBOARD_ROSTER.offices.jackie;
-
-/** Jira account ID shown on Julie's office screen (from NEXT_PUBLIC_DASHBOARD_ROSTER). */
-export const JIRA_OFFICE_JULIE_ACCOUNT_ID = DASHBOARD_ROSTER.offices.julie;
+/** Jira account ID shown on an office screen (from the server-only roster; read at render time). */
+export function getOfficeAccountId(office: 'jackie' | 'julie'): string {
+  return DASHBOARD_ROSTER.offices[office];
+}
 
 /**
  * The only assignees `office-assigned-active` will search for. A new office screen adds its
- * account ID here.
+ * account ID to the roster's `offices`. Rebuilt in place when the roster is applied.
  */
-export const JIRA_OFFICE_ASSIGNEE_ACCOUNT_IDS: ReadonlySet<string> = new Set(
-  [JIRA_OFFICE_JACKIE_ACCOUNT_ID, JIRA_OFFICE_JULIE_ACCOUNT_ID].filter(Boolean),
-);
+export const JIRA_OFFICE_ASSIGNEE_ACCOUNT_IDS: Set<string> = new Set();
+
+function rebuildOfficeAssignees(): void {
+  JIRA_OFFICE_ASSIGNEE_ACCOUNT_IDS.clear();
+  for (const id of [DASHBOARD_ROSTER.offices.jackie, DASHBOARD_ROSTER.offices.julie]) if (id) JIRA_OFFICE_ASSIGNEE_ACCOUNT_IDS.add(id);
+}
+
+rebuildOfficeAssignees();
+onDashboardRosterChange(rebuildOfficeAssignees);
