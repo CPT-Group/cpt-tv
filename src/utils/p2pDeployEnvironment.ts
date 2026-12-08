@@ -4,7 +4,7 @@ export const P2P_GO_SERVICE_REPO = 'cpt-group-p2p-go-service';
 export const P2P_DEV_FAST_WORKFLOW_ID = 301145195;
 /** Deploy Version — promotes tst/stg/prd via workflow_dispatch on `development`. */
 export const P2P_PROMOTE_WORKFLOW_ID = 301718891;
-/** TST Build Artifact — production-bound image from test SHA (NOVA-3126). */
+/** TST Build Artifact — production-bound image from test SHA. */
 export const P2P_TST_BUILD_WORKFLOW_ID = 301718895;
 
 const PROMOTE_LANE_ORDER: readonly DeployEnvironmentKey[] = ['tst', 'stg', 'prod'];

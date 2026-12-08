@@ -1,6 +1,6 @@
 /**
  * Operational Jira dashboard: Dev team board spanning CM, OPRD, and NOVA.
- * JQL modeled after the "Case Management Data Team Board" filter (V.3).
+ * JQL modeled after the team board filter.
  *
  * "Opened" / "Landed on team" = when tickets transition OUT of their staging
  * status: CM/OPRD transition FROM "New"; NOVA direct-to-sprint tickets use
@@ -51,8 +51,8 @@ const CM_OPRD_BASE = `component IN (${CM_OPRD_COMPONENTS}) AND issuetype != Epic
 const NOVA_ASSIGNEES = NOVA_TEAM_ACCOUNT_IDS_ARRAY.map((id) => `"${id}"`).join(', ');
 
 /**
- * Issue types on NOVA Kanban board 516 (saved filter 11655) that appear without an
- * active sprint. IDs + "Salesforce Request" name — keep in sync with Jira filter 11655.
+ * Issue types on the NOVA Kanban board that appear without an
+ * active sprint. IDs + "Salesforce Request" name — keep in sync with the board filter.
  */
 const NOVA_BOARD_ISSUE_TYPES = [
   '10472',
@@ -75,20 +75,20 @@ const NOVA_BOARD_ISSUE_TYPES = [
 ].join(', ');
 
 /**
- * NOVA board scope: active sprint OR board issue types (matches Kanban 516 / filter 11655).
- * Sprint-only JQL hid assignee-owned To Do / Dev Review tickets with no sprint (e.g. Roy's queue).
+ * NOVA board scope: active sprint OR board issue types (matches the Kanban board filter).
+ * Sprint-only JQL hid assignee-owned To Do / Dev Review tickets with no sprint.
  */
 const NOVA_BOARD_SCOPE = `(sprint in openSprints() OR issuetype in (${NOVA_BOARD_ISSUE_TYPES}))`;
 
-/** NOVA base: team assignees within board 516 scope. */
+/** NOVA base: team assignees within the board scope. */
 const NOVA_BASE = `project = NOVA AND assignee IN (${NOVA_ASSIGNEES}) AND ${NOVA_BOARD_SCOPE}`;
 
 /**
- * Open/active items — mirrors the Case Management Data Team Board filter (V.3).
+ * Open/active items — mirrors the team board filter.
  *
  * CM:   not "New", not Done, dev components, no Epics
  * OPRD: (labels linked-to-CM, no Epics) OR (not New, not Done, dev components, no Epics)
- * NOVA: team assignees in board 516 scope (open sprint OR board issue types)
+ * NOVA: team assignees in the board scope (open sprint OR board issue types)
  */
 const BOARD_FILTER = [
   `( project = CM AND status != New AND statusCategory != Done AND ${CM_OPRD_BASE} )`,

@@ -45,7 +45,7 @@ function publicSnapshot(snapshot: GitHubDeployLaneSnapshot): GitHubDeployLaneSna
 export function toPublicDeployRow(row: GitHubDeployWorkflowStatus): GitHubDeployWorkflowStatus {
   if (row.isPlaceholder) return row;
 
-  // The GitHub Deployments diagnostic (HTTP status, count) is not sent (Kyle, 12/1/2026). What the screen did with it, an API ERR lane
+  // The GitHub Deployments diagnostic (HTTP status, count) is not sent. What the screen did with it, an API ERR lane
   // reading "Deployments API 403", is worked out below like every other lane and sent as a lane snapshot instead.
   const { deploymentsDiag: _diagNotSent, ...rowWithoutDiag } = row;
   void _diagNotSent;

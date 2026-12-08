@@ -8,7 +8,7 @@ import styles from './JackiesOfficeDashboard.module.css';
 
 /**
  * Jackie's Office dashboard – rotating background from
- * public/backgrounds/jackies-cute-backgrounds/. Floating corner card with name/title.
+ * public/backgrounds/office-florals/ (a new daily subset each day). Floating corner card with name/title.
  */
 export const JackiesOfficeDashboard = () => {
   const { cycleTheme } = useTheme();
@@ -21,6 +21,7 @@ export const JackiesOfficeDashboard = () => {
     <div className={styles.jackiesDashboardContent}>
       <BackgroundSlideshow
         slides={JACKIES_BACKGROUND_SLIDES}
+        dailyRotationKey="jackie"
         intervalMs={60000}
         transitionDurationMs={2500}
         transition="fade"

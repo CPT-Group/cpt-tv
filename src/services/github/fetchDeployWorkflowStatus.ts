@@ -86,8 +86,8 @@ interface RepoDeployment {
   createdAtMs: number;
   /**
    * Deployment `description`. A Deploy Version promotion self-identifies here
-   * (`"Deploy Version artifact <sha> to <env> (NOVA-6176)"`); probe/admin records do not.
-   * Used to accept a link-less NOVA-6176 record without admitting a probe.
+   * (`"Deploy Version artifact <sha> to <env> (<ticket>)"`); probe/admin records do not.
+   * Used to accept a link-less record-deployment record without admitting a probe.
    */
   description: string | null;
 }
@@ -340,7 +340,7 @@ export function isDeployVersionWorkflowId(repo: string, workflowId: number): boo
  */
 /**
  * A Deploy Version promotion self-identifies in its DEPLOYMENT `description`
- * (`"Deploy Version artifact <sha> to <env> (NOVA-6176)"`). Measured across EF + AZF stg/prd:
+ * (`"Deploy Version artifact <sha> to <env> (<ticket>)"`). Measured across EF + AZF stg/prd:
  * only Deploy Version records carry this prefix — auto-minted env-pin and Feature-Flag-Admin/probe
  * records have `null` or other descriptions — so it is a safe fallback discriminator when a record
  * has no run link to check.
@@ -367,7 +367,7 @@ export function isAcceptableDeploymentForLane(
     if (!entry) return false;
     return deployVersionIds.includes(entry.workflowId);
   }
-  // No run link — NOVA-6176's explicit record-deployment writes the status without `log_url`.
+  // No run link — the explicit record-deployment step writes the status without `log_url`.
   // Accept only when the DEPLOYMENT record self-identifies as a Deploy Version promotion; a probe
   // never carries that prefix, so the probe filter the run-link check provides is preserved.
   return isDeployVersionDeploymentRecord(deploymentDescription);
@@ -717,7 +717,7 @@ function latestRunForWorkflowIds(
  * promotion. A COMPLETED promoter run (success OR failure) NEVER overrides the authoritative run: a
  * promoter that merely times out on its required-checks poll — or is a zombie left behind after the
  * PR was merged by another actor — must not paint the lane as a failed RELEASE when the build itself
- * succeeded (NOVA-3208: a failed TST Auto-Merge at 22:20 was outranking a successful TST Build at
+ * succeeded (a failed TST Auto-Merge at 22:20 was outranking a successful TST Build at
  * 22:04, reddening the nuget Release lane for a promotion that in fact shipped to test/stg/prod).
  * Only when the authoritative workflow has NO run at all do we fall back to the promoter's latest run.
  *

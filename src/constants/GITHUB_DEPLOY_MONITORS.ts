@@ -56,7 +56,7 @@ export const GITHUB_DEPLOY_WORKFLOW_MONITORS: readonly GitHubDeployWorkflowMonit
   {
     owner: 'CPT-Group',
     repo: 'cpt-nuget-libraries',
-    /** Dev Fast + TST Build + TST Auto-Merge (NOVA-3118); Deploy Version is report-only. */
+    /** Dev Fast + TST Build + TST Auto-Merge; Deploy Version is report-only. */
     workflowId: 288752702,
     workflowIds: getMonitorWorkflowIds('cpt-nuget-libraries') ?? undefined,
   },
@@ -70,7 +70,7 @@ export const GITHUB_DEPLOY_WORKFLOW_MONITORS: readonly GitHubDeployWorkflowMonit
   {
     owner: 'CPT-Group',
     repo: 'cpt-group-p2p-go-service',
-    /** Dev Fast Deploy + TST Build + Deploy Version (NOVA-3126). */
+    /** Dev Fast Deploy + TST Build + Deploy Version. */
     workflowId: 301145195,
     workflowIds: getMonitorWorkflowIds('cpt-group-p2p-go-service') ?? undefined,
   },

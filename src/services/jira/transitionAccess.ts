@@ -5,7 +5,7 @@ import { JIRA_NAMED_SEARCH_MAX_RESULTS_CAP, resolveJiraNamedSearch } from '@/ser
 export { TRANSITIONS_MAX_KEYS_PER_REQUEST };
 
 /**
- * Who may ask `/api/jira/transitions` about which ticket (Kyle, 12/1/2026: on-screen data may stay public; nothing a caller can widen).
+ * Who may ask `/api/jira/transitions` about which ticket (on-screen data may stay public; nothing a caller can widen).
  *
  * The boards ask for the date each CM / OPRD ticket first left "New" for the tickets THEY show: the open ones, the ones that landed in
  * the last 14 days, and the ones closed today (stores/operationalJiraStore.ts). So the server does not take the caller's word for which
