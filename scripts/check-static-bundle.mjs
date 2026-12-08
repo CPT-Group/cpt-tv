@@ -18,7 +18,8 @@ import path from 'node:path';
 
 const ACCOUNT_ID_SHAPES = [
   /\b\d{5,6}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/,
-  /['"`][0-9a-f]{24}['"`]/,
+  // Quoted or not: a bundle can carry an ID inside a longer string or a template. \b still lets longer hex runs (hashes) through.
+  /\b[0-9a-f]{24}\b/,
 ];
 /** Display names shorter than this are too likely to appear by accident (e.g. "Al" inside code). */
 const MIN_NAME_LENGTH = 4;
@@ -50,7 +51,7 @@ export function rosterNeedles(raw) {
     add(m?.accountId);
     add(m?.displayName);
   }
-  for (const key of ['coreOrder', 'coreExcluded', 'excluded']) for (const v of Array.isArray(roster[key]) ? roster[key] : []) add(v);
+  for (const key of ['coreOrder', 'coreExcluded', 'excluded', 'aliases']) for (const v of Array.isArray(roster[key]) ? roster[key] : []) add(v);
   for (const v of Object.values(roster.offices ?? {})) add(v);
   return [...values];
 }
@@ -84,7 +85,7 @@ function selfTest() {
     for (const [file, text] of Object.entries(files)) writeFileSync(path.join(dir, file), text);
     return dir;
   };
-  const canary = JSON.stringify({ team: [{ accountId: 'canary-account-0001', displayName: 'Canary Roster Person' }] });
+  const canary = JSON.stringify({ team: [{ accountId: 'canary-account-0001', displayName: 'Canary Roster Person' }], aliases: ['canary nickname'] });
   const needles = rosterNeedles(canary);
   const cases = [
     ['clean chunk passes', fixture('clean', { 'a.js': 'export const x = "hello";' }), 0],
@@ -93,6 +94,9 @@ function selfTest() {
     // Built at runtime so this file does not itself hold an account-ID-shaped literal (check-data-guard.mjs would flag it).
     ['uuid-style account id fails', fixture('shape1', { 'a.js': `x="${'1'.repeat(6)}:${['0a1b2c3d', '0a1b', '0a1b', '0a1b', '0a1b2c3d4e5f'].join('-')}"` }), 1],
     ['24-hex account id fails', fixture('shape2', { 'a.js': `x='${'0a1b2c3d4e5f'.repeat(2)}'` }), 1],
+    ['unquoted 24-hex account id fails', fixture('shape3', { 'a.js': `x="assignee=${'0a1b2c3d4e5f'.repeat(2)}"` }), 1],
+    ['a longer hex run (a hash) passes', fixture('hash', { 'a.js': `x='${'0a1b2c3d'.repeat(5)}'` }), 0],
+    ['canary alias fails', fixture('alias', { 'a.js': 'const n="canary nickname";' }), 1],
     ['empty directory cannot be checked', fixture('empty', {}), 2],
   ];
   let failed = 0;
