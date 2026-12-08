@@ -425,6 +425,25 @@ async function main(): Promise<void> {
     assert.equal(last, 429);
   });
 
+  await test("rate-limit key: Netlify's client-IP header wins; a spoofed X-Forwarded-For cannot dodge or share a bucket", () => {
+    const keyOf = (headers: Record<string, string>): string => server.clientKey(new Request('http://localhost/', { headers }));
+    const nf = { 'x-nf-client-connection-ip': '203.0.113.40' };
+    assert.equal(keyOf({ ...nf, 'x-forwarded-for': '198.51.100.1' }), keyOf({ ...nf, 'x-forwarded-for': '198.51.100.2' }));
+    assert.equal(keyOf({ ...nf, 'x-forwarded-for': '198.51.100.1' }), keyOf(nf));
+    assert.notEqual(keyOf({ 'x-nf-client-connection-ip': '203.0.113.41', 'x-forwarded-for': '198.51.100.1' }), keyOf({ ...nf, 'x-forwarded-for': '198.51.100.1' }));
+    assert.equal(keyOf({ 'x-forwarded-for': '198.51.100.7, 10.0.0.1' }), keyOf({ 'x-forwarded-for': '198.51.100.7' }), 'fallback: first hop');
+  });
+
+  await test('approve: a code approves once; a second approve is 404 and enrols no second screen', async () => {
+    const admin = await adminCookie();
+    const started = await pairing.startPairing('dev-corner-one');
+    const first = await approvePOST(post('/api/tv-auth/admin/approve', { code: started.userCode }, { cookie: admin }));
+    assert.equal(first.status, 200);
+    const second = await approvePOST(post('/api/tv-auth/admin/approve', { code: started.userCode }, { cookie: admin }));
+    assert.equal(second.status, 404);
+    assert.equal((await pairing.listEnrolledScreens()).length, 1);
+  });
+
   // ── 5. the middleware ───────────────────────────────────────────────────────────────────────────────────────────────────
   await test('middleware: an anonymous data request is refused before any route runs (every /api path but the open set)', async () => {
     for (const p of [

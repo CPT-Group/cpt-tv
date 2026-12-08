@@ -59,7 +59,15 @@ dashboard itself without pairing.
 | `TV_ADMIN_KEY` | what an admin pastes at `/pair` | signs out every phone; TVs stay paired |
 
 Both must be at least 32 characters. Pending codes, paired TVs and rate limits live in the Netlify
-Blobs store `tv-auth`. Code: `src/lib/tvAccess.ts`, `src/lib/tvPairing.ts`; tests:
+Blobs store `tv-auth`.
+
+Known limits, by design:
+
+- Anyone can make a TV show a code, so **only approve a code you can see on a TV in front of you**.
+  A code read out by someone else (chat, phone, email) is how a stranger's browser would get paired.
+- Admin sign-in is capped at 5 attempts per network per 15 minutes and 50 per hour overall. A
+  few networks guessing keys can use up the overall cap and block new phone sign-ins for up to an
+  hour. Phones already signed in, and paired TVs, are not affected. Code: `src/lib/tvAccess.ts`, `src/lib/tvPairing.ts`; tests:
 `npm run test:tv-auth`.
 
 ## Branches and deploys
