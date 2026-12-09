@@ -7,12 +7,20 @@ if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' && !p
 }
 
 const nextConfig: NextConfig = {
-  // These dashboards are for office screens; no search engine should index them.
+  // These dashboards are for office screens: no search engine should index them, no other site may frame them (the
+  // /pair approve button), and the pages need no camera, microphone or location.
   async headers() {
     return [
       {
         source: '/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'same-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
       },
     ];
   },
