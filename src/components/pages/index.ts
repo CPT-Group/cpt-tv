@@ -4,6 +4,4 @@ export * from './DevCornerOneDashboard';
 export * from './DevCornerTwoDashboard';
 export * from './ConferenceRoomDashboard';
 export * from './TrevorDashboard';
-export * from './OperationalJiraDashboard';
 export * from './JuliesOfficeDashboard';
-export * from './CursorAnalyticsDashboard';

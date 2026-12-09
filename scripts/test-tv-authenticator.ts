@@ -95,7 +95,7 @@ async function main(): Promise<void> {
   const cookieFrom = (res: Response): string => (res.headers.get('set-cookie') ?? '').split(';')[0];
 
   const ROUTES: ReadonlyArray<{ name: string; call: (cookie?: string) => Promise<Response> }> = [
-    { name: 'search', call: (c) => jiraSearchGET(req('/api/jira/search?query=nova-open', c)) },
+    { name: 'search', call: (c) => jiraSearchGET(req('/api/jira/search?query=operational-open', c)) },
     { name: 'transitions', call: (c) => jiraTransitionsGET(req('/api/jira/transitions?keys=CM-1', c)) },
     { name: 'worklogs-today', call: (c) => jiraWorklogsTodayGET(req(`/api/jira/worklogs-today?accountIds=${TEST_ACCOUNT}`, c)) },
   ];
@@ -181,7 +181,7 @@ async function main(): Promise<void> {
       const res = await middleware(req(p, admin));
       assert.equal(res.headers.get('x-middleware-rewrite'), null, p);
     }
-    for (const p of ['/api/jira/search?query=nova-open', '/api/github/deploy-status']) {
+    for (const p of ['/api/jira/search?query=operational-open', '/api/github/deploy-status']) {
       assert.notEqual((await middleware(req(p, admin))).status, 401, p);
     }
   });
@@ -447,7 +447,7 @@ async function main(): Promise<void> {
   // ── 5. the middleware ───────────────────────────────────────────────────────────────────────────────────────────────────
   await test('middleware: an anonymous data request is refused before any route runs (every /api path but the open set)', async () => {
     for (const p of [
-      '/api/jira/search?query=nova-open',
+      '/api/jira/search?query=operational-open',
       '/api/jira/transitions?keys=CM-1',
       '/api/jira/a-route-added-next-year',
       '/api/jira/',
@@ -464,12 +464,12 @@ async function main(): Promise<void> {
 
   await test('middleware: a paired TV passes; unconfigured fails closed (503)', async () => {
     const { cookie } = await pairedCookie();
-    const ok = await middleware(req('/api/jira/search?query=nova-open', cookie));
+    const ok = await middleware(req('/api/jira/search?query=operational-open', cookie));
     assert.notEqual(ok.status, 401);
     assert.notEqual(ok.status, 503);
     assert.equal(ok.headers.get('x-middleware-rewrite'), null);
     unconfigure();
-    assert.equal((await middleware(req('/api/jira/search?query=nova-open', cookie))).status, 503);
+    assert.equal((await middleware(req('/api/jira/search?query=operational-open', cookie))).status, 503);
   });
 
   await test('middleware: an unpaired dashboard page (/, /tv, /tv/*) is rewritten to the pairing screen; a paired one is not', async () => {
@@ -484,8 +484,8 @@ async function main(): Promise<void> {
     assert.equal(paired.headers.get('x-middleware-rewrite'), null);
   });
 
-  await test('middleware: cursor-analytics, /pair and the tv-auth routes behave as before (not TV-gated)', async () => {
-    assert.equal((await middleware(req('/api/cursor-analytics'))).status, 503); // Entra not configured here: fail closed, unchanged
+  await test('middleware: /pair and the tv-auth routes are not TV-gated; a retired /api path is gated like any other', async () => {
+    assert.equal((await middleware(req('/api/cursor-analytics'))).status, 401); // the old Cursor analytics API is gone: no carve-out left
     for (const p of ['/pair', '/tv-pair?screen=x', '/api/tv-auth/start', '/api/tv-auth/admin/session', '/api/time']) {
       const res = await middleware(req(p));
       assert.notEqual(res.status, 401, p);
@@ -493,17 +493,17 @@ async function main(): Promise<void> {
     }
   });
 
-  await test('middleware matcher: it is invoked for every /api path, the dashboard pages and Cursor analytics', () => {
+  await test('middleware matcher: it is invoked for every /api path and the dashboard pages', () => {
     const matcher = middlewareConfig.matcher as string[];
-    for (const m of ['/', '/api/:path*', '/tv', '/tv/:path*', '/cursor-analytics/:path*']) {
+    for (const m of ['/', '/api/:path*', '/tv', '/tv/:path*']) {
       assert.ok(matcher.includes(m), m);
     }
   });
 
   // ── 6. nobody can add a Jira route that forgets the guard ──────────────────────────────────────────────────────────────
-  await test('every route.ts under src/app/api calls requireTvSession, except the open set and Cursor analytics (own Entra gate)', () => {
+  await test('every route.ts under src/app/api calls requireTvSession, except the open set', () => {
     const root = path.resolve(__dirname, '../src/app/api');
-    const exempt = (file: string): boolean => /[\\/]api[\\/](time|tv-auth|cursor-analytics)[\\/]/.test(file);
+    const exempt = (file: string): boolean => /[\\/]api[\\/](time|tv-auth)[\\/]/.test(file);
     const files: string[] = [];
     const walk = (dir: string): void => {
       for (const entry of readdirSync(dir)) {

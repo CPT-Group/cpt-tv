@@ -6,72 +6,12 @@
 
 import type { NovaAnalytics, OperationalAnalytics } from '@/types';
 import type {
-  OpenClosedAvgHoursByAssigneeRadarChartData,
-  OpenAndAvgDaysByAssigneeChartData,
   ByBoardByComponentChartData,
   OpenedClosedFlowChartData,
   HorizontalBarChartData,
   WorkloadByAssigneeChartData,
 } from '@/types/charts';
 import type { AgingHotspot } from '@/types';
-
-const HOURS_PER_DAY = 24;
-
-/** Ordered team: { accountId, displayName }[] so chart shows fixed order (e.g. Trevor's 4). */
-export interface OrderedTeamMember {
-  accountId: string;
-  displayName: string;
-}
-
-/**
- * Build radar chart data: Open, Closed, Avg hours (and avgDays for tooltip) per assignee.
- * Uses orderedTeam so all members appear in the same order (e.g. NOVA_TEAM_ORDERED).
- */
-export function toOpenClosedAvgHoursByAssigneeRadarChartData(
-  analytics: NovaAnalytics,
-  orderedTeam: OrderedTeamMember[]
-): OpenClosedAvgHoursByAssigneeRadarChartData {
-  const byMap = new Map(
-    analytics.byAssignee.map((a) => [a.assigneeId, a])
-  );
-  const labels = orderedTeam.map((m) => m.displayName);
-  const accountIds = orderedTeam.map((m) => m.accountId);
-  const open = accountIds.map((id) => byMap.get(id)?.openCount ?? 0);
-  const closed = accountIds.map((id) => byMap.get(id)?.doneCount ?? 0);
-  const avgDays = accountIds.map(
-    (id) => byMap.get(id)?.avgDaysToClose ?? 0
-  );
-  const avgHours = avgDays.map((d) =>
-    Math.round(d * HOURS_PER_DAY * 10) / 10
-  );
-  return { labels, open, closed, avgHours, avgDays };
-}
-
-/**
- * Build bar+line chart data: Open and Avg days per assignee.
- * If orderedTeam is provided, use that order; otherwise use analytics.byAssignee order.
- */
-export function toOpenAndAvgDaysByAssigneeChartData(
-  analytics: NovaAnalytics,
-  orderedTeam?: OrderedTeamMember[]
-): OpenAndAvgDaysByAssigneeChartData {
-  if (orderedTeam != null && orderedTeam.length > 0) {
-    const byMap = new Map(
-      analytics.byAssignee.map((a) => [a.assigneeId, a])
-    );
-    const labels = orderedTeam.map((m) => m.displayName);
-    const accountIds = orderedTeam.map((m) => m.accountId);
-    const open = accountIds.map((id) => byMap.get(id)?.openCount ?? 0);
-    const avgDays = accountIds.map(
-      (id) => byMap.get(id)?.avgDaysToClose ?? 0
-    );
-    return { labels, open, avgDays };
-  }
-  const labels = analytics.byAssignee.map((a) => a.displayName);
-  const open = analytics.byAssignee.map((a) => a.openCount);
-  const avgDays = analytics.byAssignee.map((a) => a.avgDaysToClose ?? 0);
-  return { labels, open, avgDays };
-}
 
 /**
  * Build stacked bar chart data: boards and by-board-by-component counts.
