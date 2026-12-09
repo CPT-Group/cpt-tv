@@ -9,6 +9,7 @@ import {
 } from '@/services/github/fetchDeployWorkflowStatus';
 import type { GitHubDeployWorkflowStatus } from '@/types/github/GitHubDeployStatus';
 import { toPublicDeployRow } from '@/utils/publicDeployStatus';
+import { requireTvSession } from '@/lib/tvAccessServer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -151,7 +152,11 @@ async function getFreshDeployStatus(nowMs: number): Promise<DeployStatusCacheEnt
   }
 }
 
-export async function GET(): Promise<Response> {
+// Needs a paired TV or admin (src/lib/tvAccessServer.ts): the rows name private repos.
+export async function GET(request: Request): Promise<Response> {
+  const denied = await requireTvSession(request);
+  if (denied) return denied;
+
   const nowMs = Date.now();
   if (!hasGitHubAppConfig()) {
     return Response.json(

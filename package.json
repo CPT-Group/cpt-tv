@@ -3,25 +3,21 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/cursor-analytics/summarize-cursor-exports.mjs --dir data/cursor-analytics/csv --out data/cursor-analytics/cursor-analytics-summary.json",
     "dev": "node scripts/generate-conference-slides.js && node scripts/generate-julies-background-slides.js && node scripts/generate-jackies-background-slides.js && next dev -p 3333",
-    "prebuild": "node scripts/cursor-analytics/summarize-cursor-exports.mjs --dir data/cursor-analytics/csv --out data/cursor-analytics/cursor-analytics-summary.json",
     "build": "node scripts/generate-conference-slides.js && node scripts/generate-julies-background-slides.js && node scripts/generate-jackies-background-slides.js && next build",
     "start": "next start",
     "lint": "eslint",
     "check:pii": "node scripts/check-no-pii.mjs",
     "typecheck": "tsc --noEmit",
-    "cursor-analytics:regen": "node scripts/cursor-analytics/summarize-cursor-exports.mjs --dir data/cursor-analytics/csv --out data/cursor-analytics/cursor-analytics-summary.json",
-    "check:data": "node scripts/check-data-guard.mjs"
+    "check:data": "node scripts/check-data-guard.mjs",
+    "test:tv-auth": "tsx scripts/test-tv-authenticator.ts"
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.15.0",
-    "@azure/msal-react": "^5.5.0",
+    "@netlify/blobs": "^11.1.12",
     "@tsparticles/engine": "^4.2.1",
     "@tsparticles/react": "^4.2.1",
     "@tsparticles/slim": "^4.2.1",
     "chart.js": "^4.5.1",
-    "chartjs-adapter-date-fns": "^3.0.0",
     "chartjs-plugin-datalabels": "^2.2.0",
     "date-fns": "^4.1.0",
     "jose": "^6.2.3",
@@ -43,6 +39,7 @@
     "eslint-config-next": "^16.2.3",
     "eslint-plugin-react-hooks": "^7.1.1",
     "sass": "^1.97.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "typescript-eslint": "^8.56.0"
   },

@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { TRANSITIONS_MAX_KEYS_PER_REQUEST } from '@/constants';
 import { getBoardTransitionDates } from '@/services/jira/transitionAccess';
 import { JIRA_ROUTE_ERROR_MESSAGE, logJiraRouteError } from '@/lib/jiraRouteError';
+import { requireTvSession } from '@/lib/tvAccessServer';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,9 @@ const JIRA_ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9_]*-[1-9]\d*$/;
  * transitioned FROM "New" status (first occurrence).
  */
 export async function GET(request: NextRequest) {
+  const denied = await requireTvSession(request);
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const keysParam = searchParams.get('keys');
