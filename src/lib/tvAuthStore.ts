@@ -3,10 +3,11 @@ import { getStore } from '@netlify/blobs';
 /**
  * Where the cpt-tv authenticator keeps its state: pending pairing codes, enrolled screens and rate-limit windows.
  *
- * Production uses one Netlify Blobs store, `tv-auth`, with the DEFAULT (eventual) consistency. `strong` hung every call in production
- * (12/8/2026: each store call ran into the 30 s function limit, so no TV could get a code); eventual reads catch up within seconds,
- * which the TV's 5 s poll absorbs. Every Blobs request has a short timeout and logs its status (never the token or URL query), so a
- * Blobs failure is a fast, logged error instead of a hang. Tests swap in {@link createMemoryTvAuthStore}.
+ * Production uses one Netlify Blobs store, `tv-auth`, with STRONG consistency, built per request. Pairing needs read-after-write:
+ * under eventual consistency a poll can see the device record but not its pending record and expire the pairing (measured on the
+ * PR #10 preview, 12/8/2026). The 12/8/2026 production hang most likely came from a store cached across invocations (its Blobs token went
+ * stale, every call failed and the client retried for the full 30 s), so the store is now built per request, every Blobs request
+ * has a short timeout, and each failure is logged by status (never the token or URL query). Tests swap in {@link createMemoryTvAuthStore}.
  * Server-only (node runtime).
  */
 export interface TvAuthStore {
@@ -27,7 +28,8 @@ const blobsFetch: typeof fetch = async (input, init) => {
   const where = `${init?.method ?? 'GET'} ${url.host}${url.pathname.replace(/\/[^/]+$/, '/…')}`;
   try {
     const res = await fetch(input, { ...init, signal: AbortSignal.timeout(BLOBS_REQUEST_TIMEOUT_MS) });
-    if (!res.ok) console.error(`tv-auth blobs: ${String(res.status)} ${where}`);
+    // A 404 on a read is the normal 'no such key' answer, not a failure.
+    if (!res.ok && !(res.status === 404 && (init?.method ?? 'GET') === 'GET')) console.error(`tv-auth blobs: ${String(res.status)} ${where}`);
     return res;
   } catch (err) {
     console.error(`tv-auth blobs: ${err instanceof Error ? err.name : 'error'} ${where}`);
@@ -54,7 +56,7 @@ export async function withDeadline<T>(what: string, work: Promise<T>, ms = BLOBS
 }
 
 function createNetlifyTvAuthStore(): TvAuthStore {
-  const store = getStore({ name: TV_AUTH_STORE_NAME, fetch: blobsFetch });
+  const store = getStore({ name: TV_AUTH_STORE_NAME, consistency: 'strong', fetch: blobsFetch });
   return {
     async get<T>(key: string): Promise<T | null> {
       return ((await withDeadline('get', store.get(key, { type: 'json' }))) as T | null) ?? null;
