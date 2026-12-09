@@ -34,7 +34,7 @@ export const DEPLOY_LANE_WORKFLOW_RULES: Readonly<Record<string, RepoLaneWorkflo
     prod: { primary: [285829489] },
   },
   /**
-   * Package repo: 2-lane Prerelease(Dev) + Release(Tst) only — NOVA-3118 auto-merge + TST dispatch
+   * Package repo: 2-lane Prerelease(Dev) + Release(Tst) only — auto-merge + TST dispatch
    * model. There is NO Stg/Prod deploy lane — staging/production never publish; the card renders a
    * 2-lane Prerelease/Release model (see PACKAGE_LIB_LANE_CONFIG). The former report-only Prod stub
    * (288752700) was removed so no run is mis-matched onto a non-existent Prod lane. IDs verified 2026-06-24.
@@ -43,7 +43,7 @@ export const DEPLOY_LANE_WORKFLOW_RULES: Readonly<Record<string, RepoLaneWorkflo
     dev: { primary: [288752702], active: [288752702] },
     tst: { primary: [288752705], active: [288752705, 301162091] },
   },
-  /** Dev Fast + TST Build + Deploy Version (NOVA-3126). IDs verified 2026-06-25. */
+  /** Dev Fast + TST Build + Deploy Version. IDs verified 2026-06-25. */
   'cpt-group-p2p-go-service': {
     dev: { primary: [301145195], active: [301145195] },
     tst: { primary: [301718895, 301718891], active: [301718895, 301718893, 301718891] },
@@ -66,7 +66,7 @@ export const DEPLOY_LANE_WORKFLOW_RULES: Readonly<Record<string, RepoLaneWorkflo
  * Tst/Release lane is `[TST Build Artifact, TST Auto-Merge]`: TST Build Artifact (the actual release
  * publish) is authoritative, and TST Auto-Merge (the dev→test merge that dispatches it) shows only
  * while a promotion is actively in flight. A COMPLETED auto-merge — success OR a required-checks-poll
- * timeout — never overrides the build's outcome (NOVA-3208: a failed/zombie TST Auto-Merge was
+ * timeout — never overrides the build's outcome (a failed/zombie TST Auto-Merge was
  * reddening the Release lane for a promotion that in fact shipped). P2P's TST Build is its single
  * dedicated tst workflow.
  */

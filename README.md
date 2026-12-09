@@ -80,6 +80,35 @@ Known limits, by design:
 Both branches are protected: changes arrive by pull request only, with one approving review and these
 required checks: `typecheck`, `lint`, `build`, `data-guard`, `pii-guard`. No force-push, no deletion.
 
+## Netlify
+
+The site is hosted on Netlify at https://cpt-tv.netlify.app.
+
+- **Runtime:** Netlify's Next.js runtime (`@netlify/plugin-nextjs` 5, Node 24), detected from the framework, so the repo
+  has no `netlify.toml`. The API routes and server pages run in one Netlify Function (the Next.js server handler), and
+  `src/middleware.ts` runs as an edge function.
+- **Deploys:** production deploys from the `production` branch (see the table above).
+- **Blobs:** one Netlify Blobs store, `tv-auth`, with strong consistency. It holds pending pairing codes, paired TVs and
+  rate limits (`src/lib/tvAuthStore.ts`).
+- **Environment variables** are set in the Netlify site settings and never in git. They are listed here by name only;
+  never print or paste their values.
+
+| variable | used for |
+|---|---|
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | GitHub App installation token for the deploy-status lanes |
+| `JIRA_BASE_URL`, `JIRA_SERVICE_EMAIL`, `JIRA_SERVICE_TOKEN` | Jira reads (falls back to `KYLE_EMAIL` / `KYLE_JIRA_TOKEN` until a Jira service account exists) |
+| `TV_SESSION_SECRET`, `TV_ADMIN_KEY` | TV and admin sign-in (see the authenticator section) |
+| `DASHBOARD_ROSTER` | team roster JSON. Server-only, read at runtime and served to paired screens by `/api/roster`. It replaces `NEXT_PUBLIC_DASHBOARD_ROSTER`, which is no longer read and can be deleted from Netlify |
+
+Netlify sets `NETLIFY` and `CONTEXT` itself.
+
+Documentation:
+
+- Netlify docs: https://docs.netlify.com/
+- Netlify CLI (for people): https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/
+- AI agents use the Netlify connector (MCP) instead of the CLI, to read the site, its deploys and its env var names.
+  They never print env values.
+
 ## Data never goes in this repo
 
 This repository is **public**. It holds code only.

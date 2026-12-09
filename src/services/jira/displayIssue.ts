@@ -1,6 +1,6 @@
 /**
  * What a Jira issue looks like once it leaves the server on a route anyone can call: EXACTLY the fields the screens use, built from an
- * explicit allowlist (Kyle, 12/1/2026: on-screen data may stay public; nothing else may).
+ * explicit allowlist (on-screen data may stay public; nothing else may).
  *
  * Jira answers with far more than the screens read: REST links (`self`) that name our Jira site and ids, icon and avatar URLs, the
  * `expand` string, the admin-written description text of statuses, issue types, components and project categories, and, whatever

@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      # Unit tests for the daily background rotation (Node runs the .ts file directly).
+      - run: node --experimental-strip-types --test scripts/test-daily-slide-subset.mjs
 
   lint:
     runs-on: ubuntu-latest

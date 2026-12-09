@@ -8,7 +8,7 @@ import styles from './JuliesOfficeDashboard.module.css';
 
 /**
  * Julie's Office dashboard – rotating unicorn-themed background from
- * public/backgrounds/julies-unicorns/. Floating corner card with name/title; widgetType supports weather/cpt later.
+ * public/backgrounds/office-unicorns/ (a new daily subset each day). Floating corner card with name/title; widgetType supports weather/cpt later.
  */
 export const JuliesOfficeDashboard = () => {
   const { cycleTheme } = useTheme();
@@ -21,6 +21,7 @@ export const JuliesOfficeDashboard = () => {
     <div className={styles.juliesDashboardContent}>
       <BackgroundSlideshow
         slides={JULIES_BACKGROUND_SLIDES}
+        dailyRotationKey="julie"
         intervalMs={60000}
         transitionDurationMs={2500}
         transition="fade"
