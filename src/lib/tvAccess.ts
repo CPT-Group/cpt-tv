@@ -1,6 +1,6 @@
 import { jwtVerify, SignJWT } from 'jose';
 
-import { readCookieValue } from '@/lib/cursorAnalyticsSession';
+import { readCookieValue } from '@/lib/cookies';
 
 /**
  * cpt-tv authenticator: the sign-in that lets an office TV (and nobody else) read the dashboard's Jira routes.

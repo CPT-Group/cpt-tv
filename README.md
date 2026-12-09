@@ -39,8 +39,6 @@ below are missing), no upstream call is made, and a dashboard page shows the pai
 |---|---|
 | `/api/time`, `/api/tv-auth/*`, `/pair`, `/tv-pair`, static assets | `/`, `/tv`, `/tv/*`, every other `/api/*` route |
 
-`/cursor-analytics` keeps its own Microsoft Entra sign-in.
-
 Pairing a TV, nothing typed on the TV:
 
 1. Open the TV's dashboard, e.g. `/tv/conference-room`. An unpaired TV shows a 6-character code such
@@ -85,9 +83,7 @@ required checks: `typecheck`, `lint`, `build`, `data-guard`, `pii-guard`. No for
 This repository is **public**. It holds code only.
 
 - Data exports, CSVs, SQL, audit files and analysis notes go in a `local_dev_private` folder **outside**
-  this repo (for example `C:\local_dev\local_dev_private\cpt-tv\`). `.gitignore` blocks the common types.
-- `data/cursor-analytics/csv/` is intentionally empty in git. Drop Cursor exports there locally to see
-  them in `npm run dev`; they are ignored and never committed.
+  this repo. `.gitignore` blocks the common types.
 - Two CI checks guard every pull request and push to `development` and `production`:
   - `data-guard` (`scripts/check-data-guard.mjs`): data and key file types, env files, JSON outside the
     config allowlist, secret-shaped strings and private-range IP addresses.
