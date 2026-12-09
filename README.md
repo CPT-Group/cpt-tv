@@ -29,6 +29,45 @@ The team roster and office-screen assignees (Jira account IDs and names) are con
 `NEXT_PUBLIC_DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`). Without it the Jira
 widgets show nobody, and a production Netlify build refuses to run.
 
+## cpt-tv authenticator (TV sign-in)
+
+The data routes run on server-side tokens (Jira, GitHub), so only a paired TV, or an admin phone
+signed in at `/pair`, may call them or open a dashboard. Anyone else gets 401 (503 when the settings
+below are missing), no upstream call is made, and a dashboard page shows the pairing screen instead.
+
+| open to everyone | gated |
+|---|---|
+| `/api/time`, `/api/tv-auth/*`, `/pair`, `/tv-pair`, static assets | `/`, `/tv`, `/tv/*`, every other `/api/*` route |
+
+Pairing a TV, nothing typed on the TV:
+
+1. Open the TV's dashboard, e.g. `/tv/conference-room`. An unpaired TV shows a 6-character code such
+   as `K7P-4QX` instead of the dashboard. Codes last 10 minutes and renew themselves.
+2. On a phone, open `/pair`. The first time, paste the admin key (it stays signed in for 90 days).
+3. Type the code, give the TV a name (e.g. `dev-corner-one`), tap **Approve**. The TV opens its
+   dashboard within seconds and stays paired for a year.
+
+`/pair` also lists every paired TV with its name, when it was last seen, and a **Revoke** button. A
+revoked TV goes back to showing a code within 5 minutes. A phone signed in at `/pair` can open any
+dashboard itself without pairing.
+
+| Netlify setting (secret) | what it does | rotating it |
+|---|---|---|
+| `TV_SESSION_SECRET` | signs the TV and admin cookies | unpairs every TV and signs out every phone |
+| `TV_ADMIN_KEY` | what an admin pastes at `/pair` | signs out every phone; TVs stay paired |
+
+Both must be at least 32 characters. Pending codes, paired TVs and rate limits live in the Netlify
+Blobs store `tv-auth`.
+
+Known limits, by design:
+
+- Anyone can make a TV show a code, so **only approve a code you can see on a TV in front of you**.
+  A code read out by someone else (chat, phone, email) is how a stranger's browser would get paired.
+- Admin sign-in is capped at 5 attempts per network per 15 minutes and 50 per hour overall. A
+  few networks guessing keys can use up the overall cap and block new phone sign-ins for up to an
+  hour. Phones already signed in, and paired TVs, are not affected. Code: `src/lib/tvAccess.ts`, `src/lib/tvPairing.ts`; tests:
+`npm run test:tv-auth`.
+
 ## Branches and deploys
 
 | branch | role | deploys |

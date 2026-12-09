@@ -9,9 +9,11 @@
     "lint": "eslint",
     "check:pii": "node scripts/check-no-pii.mjs",
     "typecheck": "tsc --noEmit",
-    "check:data": "node scripts/check-data-guard.mjs"
+    "check:data": "node scripts/check-data-guard.mjs",
+    "test:tv-auth": "tsx scripts/test-tv-authenticator.ts"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "@tsparticles/engine": "^4.2.1",
     "@tsparticles/react": "^4.2.1",
     "@tsparticles/slim": "^4.2.1",
@@ -37,6 +39,7 @@
     "eslint-config-next": "^16.2.3",
     "eslint-plugin-react-hooks": "^7.1.1",
     "sass": "^1.97.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "typescript-eslint": "^8.56.0"
   },
