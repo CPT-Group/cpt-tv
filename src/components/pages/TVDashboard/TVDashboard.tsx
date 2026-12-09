@@ -24,7 +24,7 @@ const DevCornerOneDashboard = dynamic(
   { ssr: false, loading: () => <div className="nova-dashboard-loading flex align-items-center justify-content-center min-h-screen" /> }
 );
 
-export const TVDashboard = ({ roomName, config, data }: DashboardProps) => {
+export const TVDashboard = ({ roomName }: DashboardProps) => {
   usePageAutoRefresh(getPageReloadInterval());
 
   if (roomName === 'dev-corner-one') {

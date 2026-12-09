@@ -131,7 +131,7 @@ export interface DeploymentLaneSnapshotInput {
   deploymentCreatedAt: string | null;
   /** Originating Actions run link from the status `log_url`, when present. */
   logUrl: string | null;
-  /** True when the accepted record carried no run link (NOVA-6176 explicit record-deployment). */
+  /** True when the accepted record carried no run link (explicit record-deployment step). */
   linkMissing?: boolean;
 }
 

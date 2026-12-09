@@ -3,6 +3,7 @@ import { JIRA_ROUTE_ERROR_MESSAGE, logJiraRouteError } from '@/lib/jiraRouteErro
 import { searchIssues } from '@/services/api/jiraService';
 import { resolveJiraNamedSearch } from '@/services/jira/namedQueries';
 import { toDisplayIssue } from '@/services/jira/displayIssue';
+import { requireTvSession } from '@/lib/tvAccessServer';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -15,6 +16,9 @@ export const runtime = 'nodejs';
  * Jira call is made.
  */
 export async function GET(request: NextRequest) {
+  const denied = await requireTvSession(request);
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const resolved = resolveJiraNamedSearch(searchParams);
   if (!resolved.ok) {

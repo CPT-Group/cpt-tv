@@ -3,7 +3,7 @@ export interface DashboardItem {
   description: string;
   route: string;
   icon: string;
-  /** Optional card variant for special styling (e.g. 'unicorn' for Julie's Office). */
+  /** Optional card variant for special styling (e.g. 'unicorn'). */
   variant?: 'unicorn';
   enabled: boolean;
 }
@@ -32,7 +32,7 @@ export const DASHBOARD_LIST: DashboardItem[] = [
   },
   {
     title: "Trevor's Screen",
-    description: 'Dev team totals & Gantt – mobile-friendly',
+    description: 'Dev team totals – mobile-friendly',
     route: '/tv/trevor',
     icon: 'pi pi-chart-bar',
     /** Hidden from home grid; `/tv/trevor` remains bookmarkable. */
@@ -40,24 +40,17 @@ export const DASHBOARD_LIST: DashboardItem[] = [
   },
   {
     title: "Jackie's Office",
-    description: 'Dashboard for case manager operations',
+    description: 'Office screen',
     route: '/tv/jackie',
     icon: 'pi pi-briefcase',
     enabled: true,
   },
   {
     title: "Julie's Office",
-    description: 'President’s dashboard',
+    description: 'Office screen',
     route: '/tv/julie',
     icon: 'pi pi-star',
     variant: 'unicorn',
-    enabled: true,
-  },
-  {
-    title: 'Cursor analytics',
-    description: 'Local CSV summary — month, repo, developer (no Cursor API calls)',
-    route: '/cursor-analytics',
-    icon: 'pi pi-chart-line',
     enabled: true,
   },
 ];

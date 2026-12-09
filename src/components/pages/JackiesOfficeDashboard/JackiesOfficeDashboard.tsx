@@ -1,26 +1,27 @@
 'use client';
 
 import { AssignedTicketsCornerCard, BackgroundSlideshow, CornerInfoCard } from '@/components/ui';
-import { JACKIES_BACKGROUND_SLIDES, JIRA_OFFICE_JACKIE_ACCOUNT_ID } from '@/constants';
+import { JACKIES_BACKGROUND_SLIDES, getOfficeAccountId } from '@/constants';
 import { useAssignedJiraTickets, useCompletedTodayCount, useSyncedClock } from '@/hooks';
 import { useTheme } from '@/providers/ThemeProvider';
 import styles from './JackiesOfficeDashboard.module.css';
 
 /**
  * Jackie's Office dashboard – rotating background from
- * public/backgrounds/jackies-cute-backgrounds/. Floating corner card with name/title.
+ * public/backgrounds/office-florals/ (a new daily subset each day). Floating corner card with name/title.
  */
 export const JackiesOfficeDashboard = () => {
   const { cycleTheme } = useTheme();
   const { completedToday, loading: completedTodayLoading } = useCompletedTodayCount();
   const { tickets: assignedTickets, loading: assignedTicketsLoading } =
-    useAssignedJiraTickets(JIRA_OFFICE_JACKIE_ACCOUNT_ID);
+    useAssignedJiraTickets(getOfficeAccountId('jackie'));
   const { timeLabel, dateLabel } = useSyncedClock();
 
   return (
     <div className={styles.jackiesDashboardContent}>
       <BackgroundSlideshow
         slides={JACKIES_BACKGROUND_SLIDES}
+        dailyRotationKey="jackie"
         intervalMs={60000}
         transitionDurationMs={2500}
         transition="fade"

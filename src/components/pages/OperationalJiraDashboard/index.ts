@@ -1,1 +1,0 @@
-export { OperationalJiraDashboard } from './OperationalJiraDashboard';

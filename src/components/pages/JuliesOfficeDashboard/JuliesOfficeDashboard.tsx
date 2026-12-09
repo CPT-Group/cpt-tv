@@ -1,26 +1,27 @@
 'use client';
 
 import { AssignedTicketsCornerCard, BackgroundSlideshow, CornerInfoCard } from '@/components/ui';
-import { JIRA_OFFICE_JULIE_ACCOUNT_ID, JULIES_BACKGROUND_SLIDES } from '@/constants';
+import { JULIES_BACKGROUND_SLIDES, getOfficeAccountId } from '@/constants';
 import { useAssignedJiraTickets, useCompletedTodayCount, useSyncedClock } from '@/hooks';
 import { useTheme } from '@/providers/ThemeProvider';
 import styles from './JuliesOfficeDashboard.module.css';
 
 /**
  * Julie's Office dashboard – rotating unicorn-themed background from
- * public/backgrounds/julies-unicorns/. Floating corner card with name/title; widgetType supports weather/cpt later.
+ * public/backgrounds/office-unicorns/ (a new daily subset each day). Floating corner card with name/title; widgetType supports weather/cpt later.
  */
 export const JuliesOfficeDashboard = () => {
   const { cycleTheme } = useTheme();
   const { completedToday, loading: completedTodayLoading } = useCompletedTodayCount();
   const { tickets: assignedTickets, loading: assignedTicketsLoading } =
-    useAssignedJiraTickets(JIRA_OFFICE_JULIE_ACCOUNT_ID);
+    useAssignedJiraTickets(getOfficeAccountId('julie'));
   const { timeLabel, dateLabel } = useSyncedClock();
 
   return (
     <div className={styles.juliesDashboardContent}>
       <BackgroundSlideshow
         slides={JULIES_BACKGROUND_SLIDES}
+        dailyRotationKey="julie"
         intervalMs={60000}
         transitionDurationMs={2500}
         transition="fade"
