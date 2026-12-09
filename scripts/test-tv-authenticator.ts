@@ -486,6 +486,14 @@ async function main(): Promise<void> {
     assert.equal((await pairing.listEnrolledScreens()).length, 1);
   });
 
+  await test('store: a Blobs call that never settles fails fast instead of hanging the function', async () => {
+    const started = Date.now();
+    await assert.rejects(store.withDeadline('get', new Promise(() => undefined), 50), /timed out/);
+    assert.ok(Date.now() - started < 1000);
+    assert.equal(await store.withDeadline('get', Promise.resolve(7), 50), 7);
+    assert.ok(store.BLOBS_OPERATION_TIMEOUT_MS < 30_000, 'gives up well inside the 30 s function limit');
+  });
+
   // ── 5. the middleware ───────────────────────────────────────────────────────────────────────────────────────────────────
   await test('middleware: an anonymous data request is refused before any route runs (every /api path but the open set)', async () => {
     for (const p of [
