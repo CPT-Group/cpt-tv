@@ -1459,6 +1459,7 @@ body {
 .p-tieredmenu .p-menuitem-icon,
 .p-menu .p-menuitem-icon {
   color: var(--text-color-secondary) !important;
+  margin-right: 0.5rem;
 }
 .p-tieredmenu .p-menuitem:not(.p-highlight):not(.p-disabled) > .p-menuitem-content:hover,
 .p-tieredmenu .p-menuitem-link:not(.p-disabled):hover,
