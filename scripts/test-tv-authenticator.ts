@@ -241,6 +241,15 @@ async function main(): Promise<void> {
     assert.equal(jiraCalls.length, 0);
   });
 
+  await test('a TV cookie that no longer verifies (forged, expired or old secret) gets 401 that clears it, on every data route', async () => {
+    const clears = new RegExp(`^${TV_SESSION_COOKIE}=;.*Max-Age=0`, 'i');
+    for (const route of [...ROUTES, ...OTHER_DATA_ROUTES]) {
+      const res = await route.call(`${TV_SESSION_COOKIE}=not-a-valid-token`);
+      assert.equal(res.status, 401, `${route.name} refuses`);
+      assert.match(res.headers.get('set-cookie') ?? '', clears, `${route.name} clears the bad cookie`);
+    }
+  });
+
   await test('a revoked TV gets 401 from EVERY data route and the 401 clears its cookie (no reload loop on /tv)', async () => {
     const admin = await adminCookie();
     const tv = await pairedCookie('conference-room');
