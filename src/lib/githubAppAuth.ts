@@ -72,8 +72,36 @@ export function buildInstallationTokenRequestBody(scope: GitHubAppTokenScope): I
   return { repositories, permissions };
 }
 
+/** What GitHub says the minted token covers. */
+export interface InstallationTokenGrant {
+  permissions?: Record<string, string>;
+  repository_selection?: string;
+  repositories?: { name?: string }[];
+}
+
+/**
+ * Throws unless the token GitHub minted is within the request: only requested permissions, all `read`,
+ * repository selection `selected`, and only requested repositories.
+ */
+export function assertGrantedWithinScope(grant: InstallationTokenGrant, requested: InstallationTokenRequestBody): void {
+  assertGrantedPermissionsWithinScope(grant.permissions, requested);
+  if (grant.repository_selection !== 'selected') {
+    throw new Error(
+      `GitHub App installation token is not limited to named repositories (${grant.repository_selection ?? 'missing'})`
+    );
+  }
+  if (!Array.isArray(grant.repositories) || grant.repositories.length === 0) {
+    throw new Error('GitHub App installation token response missing repositories');
+  }
+  for (const repo of grant.repositories) {
+    if (typeof repo?.name !== 'string' || !requested.repositories.includes(repo.name)) {
+      throw new Error(`GitHub App installation token covers a repository that was not requested (${repo?.name ?? '?'})`);
+    }
+  }
+}
+
 /** Throws unless every permission GitHub granted was requested, at `read`. */
-export function assertGrantedWithinScope(
+export function assertGrantedPermissionsWithinScope(
   granted: Record<string, string> | undefined,
   requested: InstallationTokenRequestBody
 ): void {
@@ -182,15 +210,11 @@ export async function getGitHubAppInstallationToken(scope: GitHubAppTokenScope):
     );
   }
 
-  const data = (await res.json()) as {
-    token?: string;
-    expires_at?: string;
-    permissions?: Record<string, string>;
-  };
+  const data = (await res.json()) as InstallationTokenGrant & { token?: string; expires_at?: string };
   if (typeof data.token !== 'string' || data.token.length === 0) {
     throw new Error('GitHub App installation token response missing token');
   }
-  assertGrantedWithinScope(data.permissions, requestBody);
+  assertGrantedWithinScope(data, requestBody);
 
   const expiresAtMs =
     typeof data.expires_at === 'string' && data.expires_at

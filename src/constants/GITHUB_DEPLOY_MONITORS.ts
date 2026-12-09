@@ -90,6 +90,10 @@ export const LIVE_DEPLOY_WORKFLOW_MONITORS: readonly GitHubDeployLiveWorkflowMon
 /**
  * The GitHub App token the deploy-status ticker mints: read-only, and only the live monitored repositories.
  * Actions (workflow runs, jobs, pending approvals) + Deployments (deployments and their statuses) + Metadata.
+ *
+ * ADDING A MONITORED REPO: also add that repo to the GitHub App's installation (org settings -> GitHub Apps ->
+ * the ticker's app -> Repository access). A token request naming a repo the installation cannot see is
+ * refused (422), and then the whole deploy board shows "Failed to fetch deploy status.", not just one card.
  */
 export const DEPLOY_STATUS_TOKEN_SCOPE: GitHubAppTokenScope = {
   repositories: LIVE_DEPLOY_WORKFLOW_MONITORS.map((monitor) => monitor.repo),
