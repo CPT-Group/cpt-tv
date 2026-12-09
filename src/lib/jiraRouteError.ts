@@ -1,3 +1,5 @@
+import { getJiraServiceToken } from '@/lib/jiraCredentials';
+
 /**
  * What a Jira route does when its request fails: the caller gets one fixed sentence, and Jira's own text stays
  * in the server log, with email addresses and token-shaped strings removed.
@@ -10,7 +12,7 @@ const TOKEN_SHAPED = /ATATT[A-Za-z0-9_=+/-]+|\b(?:Basic|Bearer)\s+[A-Za-z0-9_.=+
 const LOG_DETAIL_LIMIT = 500;
 
 function withoutSecrets(text: string): string {
-  const configured = process.env.KYLE_JIRA_TOKEN?.trim();
+  const configured = getJiraServiceToken();
   const known = configured ? text.split(configured).join('<token>') : text;
   return known.replace(TOKEN_SHAPED, '<token>').replace(EMAIL_ADDRESS, '<email>');
 }
