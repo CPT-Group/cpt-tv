@@ -11,17 +11,6 @@ import { DASHBOARD_ROSTER, onDashboardRosterChange } from '@/config/dashboardRos
  * typed `Record<JiraNamedQueryName, ...>`, so a name without JQL fails type-check).
  */
 export const JIRA_NAMED_QUERY_NAMES = [
-  // Dev Corner One (dev1JiraStore)
-  'dev1-list',
-  'dev1-open',
-  // Dev Corner Two (jiraNovaStore)
-  'nova-today',
-  'nova-open',
-  'nova-overdue',
-  'nova-done',
-  // Trevor's Screen (trevorJiraStore)
-  'trevor-list',
-  'trevor-open',
   // Operational board (operationalJiraStore - Dev Corner One / Two, Trevor)
   'operational-open',
   'operational-limbo',
@@ -34,16 +23,12 @@ export const JIRA_NAMED_QUERY_NAMES = [
   'impediment-link-carriers',
   // Office corner screens (useAssignedJiraTickets) - takes `accountId`
   'office-assigned-active',
-  // Fine-tuned widget calls (services/api/endpoints/jira)
-  'nova-transitioned-today',
-  'nova-created-today',
-  'nova-updated-since', // takes `since` (yyyy-MM-dd HH:mm)
 ] as const;
 
 export type JiraNamedQueryName = (typeof JIRA_NAMED_QUERY_NAMES)[number];
 
 /** Query-string parameters a named query may declare. Each has a strict server-side validator. */
-export const JIRA_NAMED_QUERY_PARAM_NAMES = ['accountId', 'since'] as const;
+export const JIRA_NAMED_QUERY_PARAM_NAMES = ['accountId'] as const;
 
 export type JiraNamedQueryParamName = (typeof JIRA_NAMED_QUERY_PARAM_NAMES)[number];
 
