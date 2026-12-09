@@ -8,7 +8,7 @@ import { NOVA_CORE_DEVS } from '@/constants';
 const POLL_MS = 10 * 60 * 1000;
 
 /**
- * Fetches work hours logged today (Pacific time) for NOVA_CORE_DEVS (Kyle, Roy, James, Brandon).
+ * Fetches work hours logged today (Pacific time) for NOVA_CORE_DEVS.
  * Returns author totals plus issue-level breakdown for those same worklogs.
  */
 export function useWorkHoursToday() {

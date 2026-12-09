@@ -9,6 +9,7 @@ export const ConferenceRoomDashboard = () => {
     <div className="conference-dashboard-content">
       <BackgroundSlideshow
         slides={CONFERENCE_BACKGROUND_SLIDES}
+        dailyRotationKey="conference-room"
         intervalMs={60000}
         transitionDurationMs={2500}
         transition="fade"

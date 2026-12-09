@@ -176,7 +176,7 @@ export function mapEnvironmentToLane(_repo: string, env: DeployEnvironmentKey): 
 /** Branches that belong to a swim lane for the given repo. */
 export function getBranchesForDeployLane(repo: string, lane: DeployLaneKey): readonly string[] {
   if (isPackageLibraryRepo(repo)) {
-    // 2-lane (Prerelease/Release). NOVA-3118: TST Build is dispatched from `development` after
+    // 2-lane (Prerelease/Release). TST Build is dispatched from `development` after
     // auto-merge, so head_branch is `development`, not `test`.
     if (lane === 'dev') return DEPLOY_ENV_BRANCHES.dev;
     if (lane === 'tst') return [...DEPLOY_ENV_BRANCHES.tst, ...DEPLOY_ENV_BRANCHES.dev];
