@@ -53,11 +53,4 @@ export const DASHBOARD_LIST: DashboardItem[] = [
     variant: 'unicorn',
     enabled: true,
   },
-  {
-    title: 'Cursor analytics',
-    description: 'Local CSV summary — month, repo, developer (no Cursor API calls)',
-    route: '/cursor-analytics',
-    icon: 'pi pi-chart-line',
-    enabled: true,
-  },
 ];

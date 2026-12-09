@@ -4,9 +4,7 @@
  * pages/stores are responsible for mapping analytics/API data into these types.
  */
 
-export * from './assigneeCharts';
 export * from './boardComponentCharts';
 export * from './flowCharts';
 export * from './horizontalBarCharts';
-export * from './ganttCharts';
 export * from './workloadCharts';
