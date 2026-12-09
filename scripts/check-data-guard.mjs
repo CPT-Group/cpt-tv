@@ -12,7 +12,7 @@
 //   3. JSON: only the allowlisted config files below. Any other .json fails (data exports are JSON too).
 //   4. Secret-shaped strings in any text file.
 //   5. Private-range IPv4 addresses in any text file (internal hosts do not belong in a public repo).
-//   6. Jira account IDs (people's identifiers): they come from NEXT_PUBLIC_DASHBOARD_ROSTER, not git.
+//   6. Jira account IDs (people's identifiers): they come from the server-only DASHBOARD_ROSTER, not git.
 //   7. Staff e-mail addresses at cptgroup.com, except the public role addresses in ROLE_MAILBOXES.
 //
 // usage: node scripts/check-data-guard.mjs              (scans every tracked file at HEAD)

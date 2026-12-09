@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
-// A production Netlify build must carry the roster (see src/config/dashboardRoster.ts): without it
+// A production Netlify build must have the server-only roster set (see src/config/dashboardRoster.ts): without it
 // every Jira widget would silently show nobody. Netlify sets NETLIFY=true and CONTEXT=production.
-if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' && !process.env.NEXT_PUBLIC_DASHBOARD_ROSTER?.trim()) {
-  throw new Error('NEXT_PUBLIC_DASHBOARD_ROSTER is not set on the Netlify site; refusing a production build.');
+if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' && !process.env.DASHBOARD_ROSTER?.trim()) {
+  throw new Error('DASHBOARD_ROSTER is not set on the Netlify site; refusing a production build.');
 }
 
 const nextConfig: NextConfig = {
