@@ -1,11 +1,12 @@
 /**
  * Jira REST API v3 client (server-side only).
- * Uses Basic auth with KYLE_EMAIL + KYLE_JIRA_TOKEN from env.
+ * Uses Basic auth with the Jira service account (see src/lib/jiraCredentials.ts).
  * Only import in API route handlers (app/api/jira/*).
  *
  * @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/#about
  */
 
+import { getJiraServiceEmail, getJiraServiceToken } from '@/lib/jiraCredentials';
 import type { JiraSearchParams, JiraSearchV3Raw, JiraSearchResponse } from '@/types';
 
 const JIRA_REST_PREFIX = '/rest/api/3';
@@ -29,14 +30,14 @@ export const DEFAULT_JIRA_FIELDS = [
 
 function getJiraConfig(): { baseUrl: string; authHeader: string } {
   const baseUrl = process.env.JIRA_BASE_URL;
-  const email = process.env.KYLE_EMAIL;
-  const token = process.env.KYLE_JIRA_TOKEN;
+  const email = getJiraServiceEmail();
+  const token = getJiraServiceToken();
 
   if (!baseUrl?.trim()) {
     throw new Error('JIRA_BASE_URL is not set');
   }
-  if (!email?.trim() || !token?.trim()) {
-    throw new Error('KYLE_EMAIL and KYLE_JIRA_TOKEN are required for Jira API');
+  if (!email || !token) {
+    throw new Error('JIRA_SERVICE_EMAIL and JIRA_SERVICE_TOKEN are required for Jira API');
   }
 
   const encoded = Buffer.from(`${email}:${token}`).toString('base64');
@@ -289,80 +290,4 @@ export async function getWorklogsToday(
     secondsByAuthor,
     secondsByIssueByAuthor,
   };
-}
-
-/**
- * Get current user (verify credentials, server-side only).
- */
-export async function getMyself(): Promise<{
-  accountId: string;
-  displayName: string;
-  emailAddress?: string;
-}> {
-  const data = await jiraFetch<{
-    accountId: string;
-    displayName: string;
-    emailAddress?: string;
-  }>('/myself');
-  return data;
-}
-
-interface JiraAdfTextNode {
-  type: 'text';
-  text: string;
-}
-
-interface JiraAdfParagraphNode {
-  type: 'paragraph';
-  content: JiraAdfTextNode[];
-}
-
-interface JiraAdfBulletListNode {
-  type: 'bulletList';
-  content: Array<{
-    type: 'listItem';
-    content: JiraAdfParagraphNode[];
-  }>;
-}
-
-export interface JiraAdfDoc {
-  type: 'doc';
-  version: 1;
-  content: Array<JiraAdfParagraphNode | JiraAdfBulletListNode>;
-}
-
-interface JiraCreateIssueResponse {
-  key: string;
-  self: string;
-}
-
-export interface CreateJiraIssueParams {
-  projectKey: string;
-  issueTypeName: string;
-  summary: string;
-  description: JiraAdfDoc;
-  labels?: string[];
-}
-
-/**
- * Create a Jira issue with project + issue type names.
- * Uses POST /rest/api/3/issue.
- */
-export async function createIssue(
-  params: CreateJiraIssueParams
-): Promise<JiraCreateIssueResponse> {
-  const body = {
-    fields: {
-      project: { key: params.projectKey },
-      issuetype: { name: params.issueTypeName },
-      summary: params.summary,
-      description: params.description,
-      labels: params.labels ?? [],
-    },
-  };
-
-  return jiraFetch<JiraCreateIssueResponse>('/issue', {
-    method: 'POST',
-    body: JSON.stringify(body),
-  });
 }
