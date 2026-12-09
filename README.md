@@ -10,6 +10,7 @@ The office TV dashboards for CPT Group, served by Netlify at https://cpt-tv.netl
 | Trevor | `/tv/trevor` |
 | Jackie's office | `/tv/jackie` |
 | Julie's office | `/tv/julie` |
+| Finance office | `/tv/finance` |
 
 Next.js 16, React 19 and PrimeReact. The server routes under `src/app/api/` read Jira and GitHub
 for the dashboard analytics.
@@ -26,7 +27,7 @@ Local settings go in `.env.local` (git-ignored). Production settings live only i
 environment. Never commit a secret.
 
 The team roster and office-screen assignees (Jira account IDs and names) are config, not code:
-`DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`). It is server-only: the browser
+`DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`; `officeCards` holds the menu label and name card of an office screen that has no name in code). It is server-only: the browser
 gets it from the session-checked `/api/roster`, and `scripts/check-static-bundle.mjs` fails CI if a
 roster value or a Jira account ID lands in `.next/static`. Without it the Jira widgets show nobody,
 and a production Netlify build refuses to run.

@@ -1443,6 +1443,65 @@ body {
   box-shadow: var(--focus-ring) !important;
 }
 
+// --- SplitButton dropdown overlay (PrimeReact TieredMenu) and Menu: themed from tokens, not the lara-dark-blue base --
+.p-tieredmenu,
+.p-menu {
+  background: var(--surface-overlay, var(--surface-card)) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--surface-border) !important;
+}
+.p-tieredmenu .p-menuitem-link,
+.p-tieredmenu .p-menuitem-text,
+.p-menu .p-menuitem-link,
+.p-menu .p-menuitem-text {
+  color: var(--text-color) !important;
+}
+.p-tieredmenu .p-menuitem-icon,
+.p-menu .p-menuitem-icon {
+  color: var(--text-color-secondary) !important;
+  margin-right: 0.5rem;
+}
+.p-tieredmenu .p-menuitem:not(.p-highlight):not(.p-disabled) > .p-menuitem-content:hover,
+.p-tieredmenu .p-menuitem-link:not(.p-disabled):hover,
+.p-menu .p-menuitem:not(.p-highlight):not(.p-disabled) > .p-menuitem-content:hover,
+.p-menu .p-menuitem-link:not(.p-disabled):hover {
+  background: var(--surface-hover) !important;
+}
+.p-tieredmenu .p-menuitem.p-highlight > .p-menuitem-content,
+.p-menu .p-menuitem.p-highlight > .p-menuitem-content {
+  background: var(--highlight-bg) !important;
+}
+.p-tieredmenu .p-menuitem.p-highlight > .p-menuitem-content .p-menuitem-link,
+.p-tieredmenu .p-menuitem.p-highlight > .p-menuitem-content .p-menuitem-text,
+.p-tieredmenu .p-menuitem.p-highlight > .p-menuitem-content .p-menuitem-icon,
+.p-menu .p-menuitem.p-highlight > .p-menuitem-content .p-menuitem-link,
+.p-menu .p-menuitem.p-highlight > .p-menuitem-content .p-menuitem-text,
+.p-menu .p-menuitem.p-highlight > .p-menuitem-content .p-menuitem-icon {
+  color: var(--highlight-text-color, var(--text-color)) !important;
+}
+// The first item gets .p-focus when the overlay opens (keyboard default): keep it on the themed hover background.
+.p-tieredmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content,
+.p-menu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content {
+  background: var(--surface-hover) !important;
+}
+.p-tieredmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content .p-menuitem-link,
+.p-tieredmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content .p-menuitem-text,
+.p-tieredmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content .p-menuitem-icon,
+.p-menu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content .p-menuitem-link,
+.p-menu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content .p-menuitem-text,
+.p-menu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content .p-menuitem-icon {
+  color: var(--text-color) !important;
+}
+.p-tieredmenu .p-submenu-list,
+.p-menu .p-submenu-list {
+  background: var(--surface-overlay, var(--surface-card)) !important;
+  border: 1px solid var(--surface-border) !important;
+}
+.p-tieredmenu .p-menuitem-separator,
+.p-menu .p-menuitem-separator {
+  border-top: 1px solid var(--surface-border) !important;
+}
+
 // --- ProgressSpinner dash keyframe (PrimeReact default; redefined in case
 // Lara theme CSS gets purged by a future upgrade) --------------------------
 @keyframes p-progress-spinner-dash {

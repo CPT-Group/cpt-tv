@@ -1,10 +1,26 @@
+export interface DashboardSplitOption {
+  /** Shown as is, or as the placeholder when `officeCard` has no label in the roster. */
+  label: string;
+  /** Take the label from the server-only roster (`officeCards.<key>.label`): this repo is public. */
+  officeCard?: 'finance';
+  route: string;
+  icon: string;
+}
+
 export interface DashboardItem {
   title: string;
   description: string;
   route: string;
   icon: string;
-  /** Optional card variant for special styling (e.g. 'unicorn'). */
-  variant?: 'unicorn';
+  /**
+   * Optional card variant for special styling/behavior:
+   * - 'unicorn': sparkle gradient tile.
+   * - 'splitGroup': renders as a PrimeReact SplitButton — clicking the face navigates to `route` (the default),
+   *   the dropdown arrow opens `splitOptions`.
+   */
+  variant?: 'unicorn' | 'splitGroup';
+  /** Required when variant is 'splitGroup': the destinations shown in the dropdown. */
+  splitOptions?: DashboardSplitOption[];
   enabled: boolean;
 }
 
@@ -39,18 +55,17 @@ export const DASHBOARD_LIST: DashboardItem[] = [
     enabled: false,
   },
   {
-    title: "Jackie's Office",
-    description: 'Office screen',
-    route: '/tv/jackie',
-    icon: 'pi pi-briefcase',
-    enabled: true,
-  },
-  {
-    title: "Julie's Office",
-    description: 'Office screen',
+    title: 'Executive Offices',
+    description: 'Office screens',
+    // Default face-click destination.
     route: '/tv/julie',
-    icon: 'pi pi-star',
-    variant: 'unicorn',
+    icon: 'pi pi-building',
+    variant: 'splitGroup',
+    splitOptions: [
+      { label: "Julie's Office", route: '/tv/julie', icon: 'pi pi-star' },
+      { label: "Jackie's Office", route: '/tv/jackie', icon: 'pi pi-briefcase' },
+      { label: 'Finance Office', officeCard: 'finance', route: '/tv/finance', icon: 'pi pi-dollar' },
+    ],
     enabled: true,
   },
 ];
