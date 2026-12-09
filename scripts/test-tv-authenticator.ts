@@ -26,7 +26,7 @@ const TEST_ACCOUNT = 'test-account-1';
 process.env.JIRA_BASE_URL = `https://${DUMMY_JIRA_HOST}`;
 process.env.KYLE_EMAIL = 'route-test@example.invalid';
 process.env.KYLE_JIRA_TOKEN = 'route-test-dummy-token';
-process.env.NEXT_PUBLIC_DASHBOARD_ROSTER = JSON.stringify({
+process.env.DASHBOARD_ROSTER = JSON.stringify({
   team: [{ accountId: TEST_ACCOUNT, displayName: 'Test Person' }],
   coreOrder: [TEST_ACCOUNT],
 });
@@ -51,6 +51,10 @@ async function main(): Promise<void> {
   const { GET: jiraTransitionsGET } = await import('../src/app/api/jira/transitions/route');
   const { GET: jiraWorklogsTodayGET } = await import('../src/app/api/jira/worklogs-today/route');
   const { GET: deployStatusGET } = await import('../src/app/api/github/deploy-status/route');
+  const { GET: rosterGET } = await import('../src/app/api/roster/route');
+  const rosterConfig = await import('../src/config/dashboardRoster');
+  const novaTeam = await import('../src/constants/NOVA_TEAM');
+  const namedQueryConstants = await import('../src/constants/JIRA_NAMED_QUERIES');
   const { POST: startPOST } = await import('../src/app/api/tv-auth/start/route');
   const { POST: pollPOST } = await import('../src/app/api/tv-auth/poll/route');
   const { GET: statusGET } = await import('../src/app/api/tv-auth/status/route');
@@ -102,6 +106,7 @@ async function main(): Promise<void> {
   /** Data routes that are not Jira: same guard, but nothing to count, so they are checked by status only. */
   const OTHER_DATA_ROUTES: ReadonlyArray<{ name: string; call: (cookie?: string) => Promise<Response> }> = [
     { name: 'github deploy-status', call: (c) => deployStatusGET(req('/api/github/deploy-status', c)) },
+    { name: 'roster', call: (c) => rosterGET(req('/api/roster', c)) },
   ];
 
   /** A paired TV's cookie, made the way production makes one: an enrolled screen plus a token naming it. */
@@ -423,6 +428,43 @@ async function main(): Promise<void> {
       last = (await pollPOST(post('/api/tv-auth/poll', { deviceCode: started.deviceCode }, { 'x-nf-client-connection-ip': '203.0.113.30' }))).status;
     }
     assert.equal(last, 429);
+  });
+
+  await test('roster: only a paired TV or admin gets it; anyone else gets no names or ids', async () => {
+    const anon = await rosterGET(req('/api/roster'));
+    assert.equal(anon.status, 401);
+    assert.ok(!(await anon.text()).includes(TEST_ACCOUNT));
+    const { cookie } = await pairedCookie();
+    for (const c of [cookie, await adminCookie()]) {
+      const res = await rosterGET(req('/api/roster', c));
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as { roster: { team: { accountId: string }[] } };
+      assert.deepEqual(body.roster.team.map((m) => m.accountId), [TEST_ACCOUNT]);
+      assert.match(res.headers.get('cache-control') ?? '', /no-store/);
+    }
+  });
+
+  await test('roster: applying a roster rebuilds the team and office collections IN PLACE (what the browser does)', () => {
+    const coreRef = novaTeam.NOVA_CORE_DEVS;
+    const idsRef = novaTeam.NOVA_TEAM_ACCOUNT_IDS;
+    const officeRef = namedQueryConstants.JIRA_OFFICE_ASSIGNEE_ACCOUNT_IDS;
+    const original = JSON.parse(JSON.stringify(rosterConfig.DASHBOARD_ROSTER)) as typeof rosterConfig.DASHBOARD_ROSTER;
+    rosterConfig.applyDashboardRoster({
+      ...rosterConfig.emptyDashboardRoster(),
+      team: [{ accountId: 'browser-a', displayName: 'Browser A' }, { accountId: 'browser-b', displayName: 'Browser B' }],
+      coreOrder: ['browser-b', 'browser-a'],
+      coreExcluded: ['browser-a'],
+      offices: { jackie: 'browser-a', julie: '' },
+    });
+    assert.equal(novaTeam.NOVA_CORE_DEVS, coreRef, 'same array object');
+    assert.deepEqual(coreRef.map((m) => m.accountId), ['browser-b']);
+    assert.ok(idsRef.has('browser-a') && !idsRef.has(TEST_ACCOUNT));
+    assert.deepEqual([...officeRef], ['browser-a']);
+    assert.equal(namedQueryConstants.getOfficeAccountId('jackie'), 'browser-a');
+    assert.equal(novaTeam.isNovaTeamMember('browser b'), true);
+    rosterConfig.applyDashboardRoster(original);
+    assert.deepEqual(coreRef.map((m) => m.accountId), [TEST_ACCOUNT]);
+    assert.deepEqual(rosterConfig.parseDashboardRoster(''), rosterConfig.emptyDashboardRoster(), 'an empty parse is not the live object');
   });
 
   await test("rate-limit key: Netlify's client-IP header wins; a spoofed X-Forwarded-For cannot dodge or share a bucket", () => {
