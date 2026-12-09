@@ -26,8 +26,10 @@ Local settings go in `.env.local` (git-ignored). Production settings live only i
 environment. Never commit a secret.
 
 The team roster and office-screen assignees (Jira account IDs and names) are config, not code:
-`NEXT_PUBLIC_DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`). Without it the Jira
-widgets show nobody, and a production Netlify build refuses to run.
+`DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`). It is server-only: the browser
+gets it from the session-checked `/api/roster`, and `scripts/check-static-bundle.mjs` fails CI if a
+roster value or a Jira account ID lands in `.next/static`. Without it the Jira widgets show nobody,
+and a production Netlify build refuses to run.
 
 ## cpt-tv authenticator (TV sign-in)
 
@@ -96,7 +98,7 @@ The site is hosted on Netlify at https://cpt-tv.netlify.app.
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | GitHub App installation token for the deploy-status lanes |
 | `JIRA_BASE_URL`, `JIRA_SERVICE_EMAIL`, `JIRA_SERVICE_TOKEN` | Jira reads (falls back to `KYLE_EMAIL` / `KYLE_JIRA_TOKEN` until a Jira service account exists) |
 | `TV_SESSION_SECRET`, `TV_ADMIN_KEY` | TV and admin sign-in (see the authenticator section) |
-| `NEXT_PUBLIC_DASHBOARD_ROSTER` | team roster JSON, read at build time |
+| `DASHBOARD_ROSTER` | team roster JSON. Server-only, read at runtime and served to paired screens by `/api/roster`. It replaces `NEXT_PUBLIC_DASHBOARD_ROSTER`, which is no longer read and can be deleted from Netlify |
 
 Netlify sets `NETLIFY` and `CONTEXT` itself.
 

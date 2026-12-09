@@ -1,7 +1,7 @@
 'use client';
 
 import { AssignedTicketsCornerCard, BackgroundSlideshow, CornerInfoCard } from '@/components/ui';
-import { JIRA_OFFICE_JULIE_ACCOUNT_ID, JULIES_BACKGROUND_SLIDES } from '@/constants';
+import { JULIES_BACKGROUND_SLIDES, getOfficeAccountId } from '@/constants';
 import { useAssignedJiraTickets, useCompletedTodayCount, useSyncedClock } from '@/hooks';
 import { useTheme } from '@/providers/ThemeProvider';
 import styles from './JuliesOfficeDashboard.module.css';
@@ -14,7 +14,7 @@ export const JuliesOfficeDashboard = () => {
   const { cycleTheme } = useTheme();
   const { completedToday, loading: completedTodayLoading } = useCompletedTodayCount();
   const { tickets: assignedTickets, loading: assignedTicketsLoading } =
-    useAssignedJiraTickets(JIRA_OFFICE_JULIE_ACCOUNT_ID);
+    useAssignedJiraTickets(getOfficeAccountId('julie'));
   const { timeLabel, dateLabel } = useSyncedClock();
 
   return (

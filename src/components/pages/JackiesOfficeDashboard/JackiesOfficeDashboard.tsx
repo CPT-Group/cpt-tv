@@ -1,7 +1,7 @@
 'use client';
 
 import { AssignedTicketsCornerCard, BackgroundSlideshow, CornerInfoCard } from '@/components/ui';
-import { JACKIES_BACKGROUND_SLIDES, JIRA_OFFICE_JACKIE_ACCOUNT_ID } from '@/constants';
+import { JACKIES_BACKGROUND_SLIDES, getOfficeAccountId } from '@/constants';
 import { useAssignedJiraTickets, useCompletedTodayCount, useSyncedClock } from '@/hooks';
 import { useTheme } from '@/providers/ThemeProvider';
 import styles from './JackiesOfficeDashboard.module.css';
@@ -14,7 +14,7 @@ export const JackiesOfficeDashboard = () => {
   const { cycleTheme } = useTheme();
   const { completedToday, loading: completedTodayLoading } = useCompletedTodayCount();
   const { tickets: assignedTickets, loading: assignedTicketsLoading } =
-    useAssignedJiraTickets(JIRA_OFFICE_JACKIE_ACCOUNT_ID);
+    useAssignedJiraTickets(getOfficeAccountId('jackie'));
   const { timeLabel, dateLabel } = useSyncedClock();
 
   return (

@@ -1,10 +1,12 @@
 /**
  * Who the dashboards count: the team roster and the office-screen assignees.
  *
- * This repo is public, so people's Jira account IDs and names are NOT committed. They come from
- * one build-time setting, `NEXT_PUBLIC_DASHBOARD_ROSTER` (set on the Netlify site; put it in
- * `.env.local` for `npm run dev`). Next inlines it into the bundle at build, the same way the
- * screens already show these names.
+ * This repo is public, so people's Jira account IDs and names are NOT committed, and they are NOT in
+ * the browser bundle either. They come from one SERVER-ONLY setting, `DASHBOARD_ROSTER` (set on the
+ * Netlify site; put it in `.env.local` for `npm run dev`). The server reads it at runtime (it is not a
+ * `NEXT_PUBLIC_` variable, so Next never inlines it). A paired TV gets it from the session-checked
+ * `GET /api/roster`, and `RosterGate` applies it with {@link applyDashboardRoster} before any dashboard
+ * renders. `scripts/check-static-bundle.mjs` fails CI if a roster value reaches `.next/static`.
  *
  * Shape (JSON):
  * {
@@ -34,20 +36,16 @@ export interface DashboardRoster {
   offices: { jackie: string; julie: string };
 }
 
-const EMPTY: DashboardRoster = {
-  team: [],
-  coreOrder: [],
-  coreExcluded: [],
-  excluded: [],
-  aliases: [],
-  offices: { jackie: '', julie: '' },
-};
+/** A fresh empty roster every call: the live roster is mutated in place, so it must never share an object with anything else. */
+export function emptyDashboardRoster(): DashboardRoster {
+  return { team: [], coreOrder: [], coreExcluded: [], excluded: [], aliases: [], offices: { jackie: '', julie: '' } };
+}
 
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : [];
 
 export function parseDashboardRoster(raw: string | undefined): DashboardRoster {
-  if (!raw?.trim()) return EMPTY;
+  if (!raw?.trim()) return emptyDashboardRoster();
   try {
     const o = JSON.parse(raw) as Record<string, unknown>;
     const team = Array.isArray(o.team)
@@ -71,10 +69,34 @@ export function parseDashboardRoster(raw: string | undefined): DashboardRoster {
       },
     };
   } catch {
-    console.error('[dashboardRoster] NEXT_PUBLIC_DASHBOARD_ROSTER is not valid JSON; using an empty roster.');
-    return EMPTY;
+    console.error('[dashboardRoster] DASHBOARD_ROSTER is not valid JSON; using an empty roster.');
+    return emptyDashboardRoster();
   }
 }
 
-/** The roster for this build. Must read the literal `process.env.NEXT_PUBLIC_...` so Next inlines it. */
-export const DASHBOARD_ROSTER: DashboardRoster = parseDashboardRoster(process.env.NEXT_PUBLIC_DASHBOARD_ROSTER);
+export const DASHBOARD_ROSTER_ENV = 'DASHBOARD_ROSTER';
+
+/**
+ * The live roster. On the server it is read from `DASHBOARD_ROSTER` at startup. In the browser it starts EMPTY (the env var does not
+ * exist there) and is filled by {@link applyDashboardRoster} once `/api/roster` answers. Mutated in place, never reassigned, so every
+ * module holding a reference sees the update.
+ */
+export const DASHBOARD_ROSTER: DashboardRoster = parseDashboardRoster(process.env.DASHBOARD_ROSTER);
+
+const listeners: Array<() => void> = [];
+
+/** Lets a module that derives state from the roster (NOVA_TEAM, the office allowlist) rebuild it when the roster is applied. */
+export function onDashboardRosterChange(listener: () => void): void {
+  listeners.push(listener);
+}
+
+/** Replaces the live roster (browser: with what /api/roster returned) and rebuilds everything derived from it. */
+export function applyDashboardRoster(next: DashboardRoster): void {
+  DASHBOARD_ROSTER.team = next.team;
+  DASHBOARD_ROSTER.coreOrder = next.coreOrder;
+  DASHBOARD_ROSTER.coreExcluded = next.coreExcluded;
+  DASHBOARD_ROSTER.excluded = next.excluded;
+  DASHBOARD_ROSTER.aliases = next.aliases;
+  DASHBOARD_ROSTER.offices = { ...next.offices };
+  for (const listener of listeners) listener();
+}

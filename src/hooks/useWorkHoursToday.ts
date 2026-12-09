@@ -4,8 +4,6 @@ import { useEffect, useState, useCallback } from 'react';
 import { fetchWorkHoursToday } from '@/services/api/jiraSearchClient';
 import { NOVA_CORE_DEVS } from '@/constants';
 
-const CORE_DEV_IDS = NOVA_CORE_DEVS.map((d) => d.accountId);
-
 /** Poll every 10 minutes — worklogs change as devs log time. */
 const POLL_MS = 10 * 60 * 1000;
 
@@ -22,7 +20,7 @@ export function useWorkHoursToday() {
 
   const refresh = useCallback(async () => {
     try {
-      const result = await fetchWorkHoursToday(CORE_DEV_IDS);
+      const result = await fetchWorkHoursToday(NOVA_CORE_DEVS.map((d) => d.accountId));
       setHours(result.byAuthorSeconds);
       setHoursByIssue(result.byIssueByAuthorSeconds);
     } catch (err) {

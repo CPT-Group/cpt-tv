@@ -1,0 +1,51 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+import { applyDashboardRoster, type DashboardRoster } from '@/config/dashboardRoster';
+
+const RETRY_MS = 30_000;
+
+let loaded = false;
+
+/**
+ * Loads the team roster from the session-checked `/api/roster` and applies it before any dashboard renders. The roster is not in
+ * the browser bundle (this repo and its build output are public), so the dashboards wait for it. A 401 means the TV was unpaired:
+ * reload, and the middleware shows the pairing screen.
+ */
+export function RosterGate({ children }: { children: React.ReactNode }): React.JSX.Element | null {
+  const [ready, setReady] = useState(loaded);
+
+  useEffect(() => {
+    if (loaded) return undefined;
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const load = async (): Promise<void> => {
+      try {
+        const res = await fetch('/api/roster', { cache: 'no-store' });
+        if (res.status === 401) {
+          window.location.reload();
+          return;
+        }
+        const body = (await res.json()) as { ok?: boolean; roster?: DashboardRoster };
+        if (!res.ok || !body.roster) throw new Error(`roster ${String(res.status)}`);
+        if (cancelled) return;
+        applyDashboardRoster(body.roster);
+        loaded = true;
+        setReady(true);
+      } catch (error) {
+        console.error('[RosterGate] could not load the roster; retrying', error instanceof Error ? error.message : 'unknown');
+        if (!cancelled) timer = window.setTimeout(() => void load(), RETRY_MS);
+      }
+    };
+
+    void load();
+    return (): void => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
+
+  return ready ? <>{children}</> : null;
+}
