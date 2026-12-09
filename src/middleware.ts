@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+import { SECURITY_HEADERS } from '@/lib/securityHeaders';
 import { canViewBySignature, requireTvSessionSignature, screenFromTvPath } from '@/lib/tvAccess';
 
 /**
@@ -22,7 +23,9 @@ export async function middleware(request: NextRequest) {
   // session. The route handlers call the full guard (signature + still enrolled); this is the net for a route nobody remembered.
   if ((pathname === '/api' || pathname.startsWith('/api/')) && !isOpenApi(pathname)) {
     const denied = await requireTvSessionSignature(request);
-    return denied ?? NextResponse.next();
+    if (!denied) return NextResponse.next();
+    for (const { key, value } of SECURITY_HEADERS) denied.headers.set(key, value);
+    return denied;
   }
 
   // A TV that is not paired yet sees the pairing screen in place of the dashboard, at the same URL, so it reloads into the dashboard

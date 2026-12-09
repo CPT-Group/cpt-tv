@@ -380,6 +380,39 @@ async function main(): Promise<void> {
     assert.equal(other.status, 200, 'another caller is not blocked');
   });
 
+  await test("admin login: the limit is per caller, so other callers' attempts do not affect the right key", async () => {
+    for (let i = 0; i < 60; i += 1) {
+      const wrong = await loginPOST(post('/api/tv-auth/admin/login', { key: 'wrong' }, { 'x-nf-client-connection-ip': `198.51.100.${String(i)}` }));
+      assert.equal(wrong.status, 401, `attempt ${String(i)}`);
+    }
+    const ok = await loginPOST(post('/api/tv-auth/admin/login', { key: ADMIN_KEY }, { 'x-nf-client-connection-ip': '203.0.113.20' }));
+    assert.equal(ok.status, 200);
+  });
+
+  await test('headers: every path refuses framing by other sites and limits referrer and device access', async () => {
+    const { default: nextConfig } = await import('../next.config');
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const all = new Map(rules.filter((r) => r.source === '/:path*').flatMap((r) => r.headers).map((h) => [h.key.toLowerCase(), h.value]));
+    assert.equal(all.get('content-security-policy'), "frame-ancestors 'self'");
+    assert.equal(all.get('x-frame-options'), 'SAMEORIGIN');
+    assert.equal(all.get('referrer-policy'), 'same-origin');
+    assert.equal(all.get('permissions-policy'), 'camera=(), microphone=(), geolocation=()');
+    assert.equal(all.get('x-content-type-options'), 'nosniff');
+    assert.match(all.get('x-robots-tag') ?? '', /noindex/);
+  });
+
+  await test("headers: the middleware's own refusals (401 and 503) carry the same headers as every page", async () => {
+    const { default: nextConfig } = await import('../next.config');
+    const wanted = ((await nextConfig.headers?.()) ?? []).filter((r) => r.source === '/:path*').flatMap((r) => r.headers);
+    assert.ok(wanted.length >= 6, 'the config still declares the headers');
+    const refused = [await middleware(req('/api/jira/search')), await middleware(req('/api/roster'))];
+    unconfigure();
+    refused.push(await middleware(req('/api/jira/search')));
+    configure();
+    assert.deepEqual(refused.map((r) => r.status), [401, 401, 503]);
+    for (const res of refused) for (const h of wanted) assert.equal(res.headers.get(h.key), h.value, `${String(res.status)} ${h.key}`);
+  });
+
   await test('start: rate limited per caller', async () => {
     let last = 0;
     for (let i = 0; i < server.RATE_LIMITS.start.limit + 1; i += 1) {
