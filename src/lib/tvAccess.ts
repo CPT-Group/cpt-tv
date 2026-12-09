@@ -130,6 +130,24 @@ export function signInRequiredResponse(): Response {
 }
 
 /**
+ * 401 for a TV whose session is over (its screen was revoked at /pair, or its cookie no longer verifies). It also clears the TV cookie:
+ * the edge middleware checks the signature only, so without this a revoked TV reloads into the same dashboard and the same refusal
+ * for ever (found by [Z] on 15acbaa).
+ */
+export function tvSessionEndedResponse(): Response {
+  const secure = tvSessionCookieOptions().secure ? '; Secure' : '';
+  return Response.json(
+    { ok: false, message: 'Sign-in required.' },
+    { status: 401, headers: { ...NO_STORE, 'Set-Cookie': `${TV_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure}` } },
+  );
+}
+
+/** 503 when the enrolment check itself failed (e.g. Blobs unreachable). Refuses (fail closed) but keeps the cookie: a blip must not unpair every TV. */
+export function enrolmentUnavailableResponse(): Response {
+  return Response.json({ ok: false, message: 'Could not check this TV right now; try again shortly.' }, { status: 503, headers: NO_STORE });
+}
+
+/**
  * True when the caller may VIEW the dashboards: a validly signed TV cookie, or a signed-in admin phone (an admin never has to pair the
  * phone itself to look at a screen). Signature only (edge-safe); route handlers also check the TV is still enrolled.
  */
