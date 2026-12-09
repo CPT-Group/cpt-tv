@@ -3,8 +3,11 @@ import { getStore } from '@netlify/blobs';
 /**
  * Where the cpt-tv authenticator keeps its state: pending pairing codes, enrolled screens and rate-limit windows.
  *
- * Production uses one Netlify Blobs store, `tv-auth`, with STRONG consistency: an approval written on the phone must be visible
- * to the TV's very next poll, and a revoke must take effect on the next Jira call. Tests swap in {@link createMemoryTvAuthStore}.
+ * Production uses one Netlify Blobs store, `tv-auth`, with STRONG consistency, built per request. Pairing needs read-after-write:
+ * under eventual consistency a poll can see the device record but not its pending record and expire the pairing (measured on the
+ * PR #10 preview, 12/8/2026). The 12/8/2026 production hang most likely came from a store cached across invocations (its Blobs token went
+ * stale, every call failed and the client retried for the full 30 s), so the store is now built per request, every Blobs request
+ * has a short timeout, and each failure is logged by status (never the token or URL query). Tests swap in {@link createMemoryTvAuthStore}.
  * Server-only (node runtime).
  */
 export interface TvAuthStore {
@@ -16,20 +19,56 @@ export interface TvAuthStore {
 
 export const TV_AUTH_STORE_NAME = 'tv-auth';
 
+/** Per-request Blobs timeout. The client retries 5xx/429/403 five times, 5 s apart, which alone outlasts the 30 s function limit. */
+export const BLOBS_REQUEST_TIMEOUT_MS = 4000;
+
+/** fetch for the Blobs client: aborts after {@link BLOBS_REQUEST_TIMEOUT_MS} and logs non-2xx statuses (host and path only). */
+const blobsFetch: typeof fetch = async (input, init) => {
+  const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+  const where = `${init?.method ?? 'GET'} ${url.host}${url.pathname.replace(/\/[^/]+$/, '/…')}`;
+  try {
+    const res = await fetch(input, { ...init, signal: AbortSignal.timeout(BLOBS_REQUEST_TIMEOUT_MS) });
+    // A 404 on a read is the normal 'no such key' answer, not a failure.
+    if (!res.ok && !(res.status === 404 && (init?.method ?? 'GET') === 'GET')) console.error(`tv-auth blobs: ${String(res.status)} ${where}`);
+    return res;
+  } catch (err) {
+    console.error(`tv-auth blobs: ${err instanceof Error ? err.name : 'error'} ${where}`);
+    throw err;
+  }
+};
+
+/** Whole-operation deadline: the client's own retries swallow per-request aborts, so the operation itself must also give up. */
+export const BLOBS_OPERATION_TIMEOUT_MS = 8000;
+
+export async function withDeadline<T>(what: string, work: Promise<T>, ms = BLOBS_OPERATION_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      console.error(`tv-auth blobs: ${what} gave up after ${String(ms)} ms`);
+      reject(new Error(`tv-auth store ${what} timed out`));
+    }, ms);
+  });
+  try {
+    return await Promise.race([work, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function createNetlifyTvAuthStore(): TvAuthStore {
-  const store = getStore({ name: TV_AUTH_STORE_NAME, consistency: 'strong' });
+  const store = getStore({ name: TV_AUTH_STORE_NAME, consistency: 'strong', fetch: blobsFetch });
   return {
     async get<T>(key: string): Promise<T | null> {
-      return ((await store.get(key, { type: 'json' })) as T | null) ?? null;
+      return ((await withDeadline('get', store.get(key, { type: 'json' }))) as T | null) ?? null;
     },
     async set(key: string, value: unknown): Promise<void> {
-      await store.setJSON(key, value);
+      await withDeadline('set', store.setJSON(key, value));
     },
     async delete(key: string): Promise<void> {
-      await store.delete(key);
+      await withDeadline('delete', store.delete(key));
     },
     async list(prefix: string): Promise<string[]> {
-      const { blobs } = await store.list({ prefix });
+      const { blobs } = await withDeadline('list', store.list({ prefix }));
       return blobs.map((b) => b.key);
     },
   };
@@ -56,12 +95,11 @@ export function createMemoryTvAuthStore(): TvAuthStore & { size(): number } {
 }
 
 let override: TvAuthStore | null = null;
-let netlify: TvAuthStore | null = null;
 
 export function getTvAuthStore(): TvAuthStore {
   if (override) return override;
-  netlify ??= createNetlifyTvAuthStore();
-  return netlify;
+  // Built per call: the runtime injects the Blobs context per request, so a store cached across invocations can hold a stale one.
+  return createNetlifyTvAuthStore();
 }
 
 /** Tests only: route every read and write to the given store (null restores the Netlify store). */
