@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { SECURITY_HEADERS } from "./src/lib/securityHeaders";
+
 // A production Netlify build must have the server-only roster set (see src/config/dashboardRoster.ts): without it
 // every Jira widget would silently show nobody. Netlify sets NETLIFY=true and CONTEXT=production.
 if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' && !process.env.DASHBOARD_ROSTER?.trim()) {
@@ -7,22 +9,9 @@ if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' && !p
 }
 
 const nextConfig: NextConfig = {
-  // These dashboards are for office screens: no search engine should index them, no other site may frame them (the
-  // /pair approve button), and the pages need no camera, microphone or location.
+  // The list, and why each header is there, is in src/lib/securityHeaders.ts.
   async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Referrer-Policy', value: 'same-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-        ],
-      },
-    ];
+    return [{ source: '/:path*', headers: SECURITY_HEADERS }];
   },
   // Work around a known Next.js 16 + React 19 framework bug where the built-in
   // `/_global-error` and `/_not-found` pages fail static prerender with

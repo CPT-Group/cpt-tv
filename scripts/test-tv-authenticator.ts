@@ -401,6 +401,18 @@ async function main(): Promise<void> {
     assert.match(all.get('x-robots-tag') ?? '', /noindex/);
   });
 
+  await test("headers: the middleware's own refusals (401 and 503) carry the same headers as every page", async () => {
+    const { default: nextConfig } = await import('../next.config');
+    const wanted = ((await nextConfig.headers?.()) ?? []).filter((r) => r.source === '/:path*').flatMap((r) => r.headers);
+    assert.ok(wanted.length >= 6, 'the config still declares the headers');
+    const refused = [await middleware(req('/api/jira/search')), await middleware(req('/api/roster'))];
+    unconfigure();
+    refused.push(await middleware(req('/api/jira/search')));
+    configure();
+    assert.deepEqual(refused.map((r) => r.status), [401, 401, 503]);
+    for (const res of refused) for (const h of wanted) assert.equal(res.headers.get(h.key), h.value, `${String(res.status)} ${h.key}`);
+  });
+
   await test('start: rate limited per caller', async () => {
     let last = 0;
     for (let i = 0; i < server.RATE_LIMITS.start.limit + 1; i += 1) {
