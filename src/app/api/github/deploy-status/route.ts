@@ -1,4 +1,4 @@
-import { LIVE_DEPLOY_WORKFLOW_MONITORS } from '@/constants/GITHUB_DEPLOY_MONITORS';
+import { DEPLOY_STATUS_TOKEN_SCOPE, LIVE_DEPLOY_WORKFLOW_MONITORS } from '@/constants/GITHUB_DEPLOY_MONITORS';
 import {
   getGitHubAppInstallationToken,
   hasGitHubAppConfig,
@@ -102,7 +102,7 @@ function toSuccessResponse(
 }
 
 async function fetchDeployStatusWithGitHubApp(): Promise<DeployStatusCacheEntry> {
-  const token = await getGitHubAppInstallationToken();
+  const token = await getGitHubAppInstallationToken(DEPLOY_STATUS_TOKEN_SCOPE);
   const liveRepos = await fetchAllDeployWorkflowStatuses(token, LIVE_DEPLOY_WORKFLOW_MONITORS);
   const repos = mergeDeployStatusesInMonitorOrder(liveRepos);
 

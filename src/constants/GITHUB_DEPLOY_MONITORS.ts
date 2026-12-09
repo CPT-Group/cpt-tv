@@ -3,6 +3,7 @@
  * Each live entry is the primary deploy pipeline for that repository.
  */
 import { getMonitorWorkflowIds } from '@/constants/GITHUB_DEPLOY_LANE_WORKFLOWS';
+import type { GitHubAppTokenScope } from '@/lib/githubAppAuth';
 
 export interface GitHubDeployLiveWorkflowMonitor {
   owner: string;
@@ -85,3 +86,12 @@ export const GITHUB_DEPLOY_WORKFLOW_MONITORS: readonly GitHubDeployWorkflowMonit
 /** Monitors that call the GitHub Actions API (excludes TV placeholder slots). */
 export const LIVE_DEPLOY_WORKFLOW_MONITORS: readonly GitHubDeployLiveWorkflowMonitor[] =
   GITHUB_DEPLOY_WORKFLOW_MONITORS.filter(isLiveDeployMonitor);
+
+/**
+ * The GitHub App token the deploy-status ticker mints: read-only, and only the live monitored repositories.
+ * Actions (workflow runs, jobs, pending approvals) + Deployments (deployments and their statuses) + Metadata.
+ */
+export const DEPLOY_STATUS_TOKEN_SCOPE: GitHubAppTokenScope = {
+  repositories: LIVE_DEPLOY_WORKFLOW_MONITORS.map((monitor) => monitor.repo),
+  permissions: { actions: 'read', deployments: 'read', metadata: 'read' },
+};
