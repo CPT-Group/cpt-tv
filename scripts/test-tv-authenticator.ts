@@ -226,7 +226,7 @@ async function main(): Promise<void> {
     assert.equal((await ROUTES[0].call()).status, 503);
   });
 
-  await test('the enrolment store failing refuses the TV (fail closed), it does not wave it through', async () => {
+  await test('the enrolment store failing refuses the TV (fail closed, 503) but KEEPS its cookie, so a Blobs blip does not unpair it', async () => {
     const { cookie } = await pairedCookie();
     store.setTvAuthStoreForTest({
       get: () => Promise.reject(new Error('blobs down')),
@@ -234,8 +234,32 @@ async function main(): Promise<void> {
       delete: () => Promise.reject(new Error('blobs down')),
       list: () => Promise.reject(new Error('blobs down')),
     });
-    assert.equal((await ROUTES[0].call(cookie)).status, 401);
+    const res = await ROUTES[0].call(cookie);
+    assert.equal(res.status, 503);
+    assert.equal(res.headers.get('set-cookie'), null, 'cookie kept');
+    assert.equal((await statusGET(req('/api/tv-auth/status', cookie))).status, 503, 'the watcher does not reload on a 503');
     assert.equal(jiraCalls.length, 0);
+  });
+
+  await test('a TV cookie that no longer verifies (forged, expired or old secret) gets 401 that clears it, on every data route', async () => {
+    const clears = new RegExp(`^${TV_SESSION_COOKIE}=;.*Max-Age=0`, 'i');
+    for (const route of [...ROUTES, ...OTHER_DATA_ROUTES]) {
+      const res = await route.call(`${TV_SESSION_COOKIE}=not-a-valid-token`);
+      assert.equal(res.status, 401, `${route.name} refuses`);
+      assert.match(res.headers.get('set-cookie') ?? '', clears, `${route.name} clears the bad cookie`);
+    }
+  });
+
+  await test('a revoked TV gets 401 from EVERY data route and the 401 clears its cookie (no reload loop on /tv)', async () => {
+    const admin = await adminCookie();
+    const tv = await pairedCookie('conference-room');
+    assert.equal((await revokePOST(post('/api/tv-auth/admin/revoke', { id: tv.screenId }, { cookie: admin }))).status, 200);
+    const clears = new RegExp(`^${TV_SESSION_COOKIE}=;.*Max-Age=0`, 'i');
+    for (const route of [...ROUTES, ...OTHER_DATA_ROUTES]) {
+      const res = await route.call(tv.cookie);
+      assert.equal(res.status, 401, `${route.name} refuses`);
+      assert.match(res.headers.get('set-cookie') ?? '', clears, `${route.name} clears the TV cookie`);
+    }
   });
 
   // ── 3. pairing: the TV side ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -484,6 +508,14 @@ async function main(): Promise<void> {
     const second = await approvePOST(post('/api/tv-auth/admin/approve', { code: started.userCode }, { cookie: admin }));
     assert.equal(second.status, 404);
     assert.equal((await pairing.listEnrolledScreens()).length, 1);
+  });
+
+  await test('store: a Blobs call that never settles fails fast instead of hanging the function', async () => {
+    const started = Date.now();
+    await assert.rejects(store.withDeadline('get', new Promise(() => undefined), 50), /timed out/);
+    assert.ok(Date.now() - started < 1000);
+    assert.equal(await store.withDeadline('get', Promise.resolve(7), 50), 7);
+    assert.ok(store.BLOBS_OPERATION_TIMEOUT_MS < 30_000, 'gives up well inside the 30 s function limit');
   });
 
   // ── 5. the middleware ───────────────────────────────────────────────────────────────────────────────────────────────────
