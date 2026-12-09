@@ -3,6 +3,7 @@
 ## Unreleased
 
 - cpt-tv authenticator (NOVA-7415): every Jira route needs a paired TV. TVs pair by showing a short code that an admin approves at `/pair`; paired TVs can be listed and revoked there.
+- Miami Vice Light theme in the theme cycle, next to Miami Vice (NOVA-3699).
 
 ## 1.0.0 - 2026-12-08
 
