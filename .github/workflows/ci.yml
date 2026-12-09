@@ -55,10 +55,10 @@ jobs:
       - run: npm run build
         env:
           # A CANARY roster (made-up names and ids), so the next step can prove no roster value reaches the public bundle.
-          DASHBOARD_ROSTER: '{"team":[{"accountId":"canary-account-0001","displayName":"Canary Roster Person"}],"coreOrder":["canary-account-0001"],"offices":{"jackie":"canary-account-0001","julie":""},"aliases":["canary nickname"]}'
+          DASHBOARD_ROSTER: '{"team":[{"accountId":"canary-account-0001","displayName":"Canary Roster Person"}],"coreOrder":["canary-account-0001"],"offices":{"jackie":"canary-account-0001","julie":""},"officeCards":{"finance":{"label":"Canary Office Label","name":"Canary Office Holder","title":"Canary Office Title"}},"aliases":["canary nickname"]}'
       - run: node scripts/check-static-bundle.mjs
         env:
-          DASHBOARD_ROSTER: '{"team":[{"accountId":"canary-account-0001","displayName":"Canary Roster Person"}],"coreOrder":["canary-account-0001"],"offices":{"jackie":"canary-account-0001","julie":""},"aliases":["canary nickname"]}'
+          DASHBOARD_ROSTER: '{"team":[{"accountId":"canary-account-0001","displayName":"Canary Roster Person"}],"coreOrder":["canary-account-0001"],"offices":{"jackie":"canary-account-0001","julie":""},"officeCards":{"finance":{"label":"Canary Office Label","name":"Canary Office Holder","title":"Canary Office Title"}},"aliases":["canary nickname"]}'
 
   test:
     runs-on: ubuntu-latest

@@ -53,6 +53,11 @@ export function rosterNeedles(raw) {
   }
   for (const key of ['coreOrder', 'coreExcluded', 'excluded', 'aliases']) for (const v of Array.isArray(roster[key]) ? roster[key] : []) add(v);
   for (const v of Object.values(roster.offices ?? {})) add(v);
+  for (const card of Object.values(roster.officeCards ?? {})) {
+    add(card?.label);
+    add(card?.name);
+    add(card?.title);
+  }
   return [...values];
 }
 
@@ -85,7 +90,7 @@ function selfTest() {
     for (const [file, text] of Object.entries(files)) writeFileSync(path.join(dir, file), text);
     return dir;
   };
-  const canary = JSON.stringify({ team: [{ accountId: 'canary-account-0001', displayName: 'Canary Roster Person' }], aliases: ['canary nickname'] });
+  const canary = JSON.stringify({ team: [{ accountId: 'canary-account-0001', displayName: 'Canary Roster Person' }], aliases: ['canary nickname'], officeCards: { finance: { label: 'Canary Office Label', name: 'Canary Office Holder', title: 'Canary Office Title' } } });
   const needles = rosterNeedles(canary);
   const cases = [
     ['clean chunk passes', fixture('clean', { 'a.js': 'export const x = "hello";' }), 0],
@@ -96,6 +101,9 @@ function selfTest() {
     ['24-hex account id fails', fixture('shape2', { 'a.js': `x='${'0a1b2c3d4e5f'.repeat(2)}'` }), 1],
     ['unquoted 24-hex account id fails', fixture('shape3', { 'a.js': `x="assignee=${'0a1b2c3d4e5f'.repeat(2)}"` }), 1],
     ['a longer hex run (a hash) passes', fixture('hash', { 'a.js': `x='${'0a1b2c3d'.repeat(5)}'` }), 0],
+    ['canary office menu label fails', fixture('cardLabel', { 'a.js': 'const n="Canary Office Label";' }), 1],
+    ['canary office card name fails', fixture('card', { 'a.js': 'const n="Canary Office Holder";' }), 1],
+    ['canary office card title fails', fixture('cardTitle', { 'a.js': 'const n="Canary Office Title";' }), 1],
     ['canary alias fails', fixture('alias', { 'a.js': 'const n="canary nickname";' }), 1],
     ['empty directory cannot be checked', fixture('empty', {}), 2],
   ];

@@ -7,6 +7,7 @@ import { getPageReloadInterval, CODE_FREEZE_ENABLED } from '@/constants';
 import { ConferenceRoomDashboard } from '@/components/pages/ConferenceRoomDashboard';
 import { JackiesOfficeDashboard } from '@/components/pages/JackiesOfficeDashboard';
 import { JuliesOfficeDashboard } from '@/components/pages/JuliesOfficeDashboard';
+import { FinanceOfficeDashboard } from '@/components/pages/FinanceOfficeDashboard';
 import { CodeFreezeOverlay } from '@/components/ui/CodeFreezeOverlay';
 
 const TrevorDashboard = dynamic(
@@ -58,6 +59,9 @@ export const TVDashboard = ({ roomName }: DashboardProps) => {
   }
   if (roomName === 'julie') {
     return <JuliesOfficeDashboard />;
+  }
+  if (roomName === 'finance') {
+    return <FinanceOfficeDashboard />;
   }
   return null;
 };

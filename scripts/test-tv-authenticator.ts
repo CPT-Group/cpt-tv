@@ -29,6 +29,7 @@ process.env.KYLE_JIRA_TOKEN = 'route-test-dummy-token';
 process.env.DASHBOARD_ROSTER = JSON.stringify({
   team: [{ accountId: TEST_ACCOUNT, displayName: 'Test Person' }],
   coreOrder: [TEST_ACCOUNT],
+  officeCards: { finance: { label: 'Test Office Label', name: 'Test Office Holder', title: 'Test Office Title' } },
 });
 delete process.env.JIRA_IMPEDIMENTS_TEAMS_WEBHOOK_URL;
 
@@ -490,12 +491,14 @@ async function main(): Promise<void> {
   await test('roster: only a paired TV or admin gets it; anyone else gets no names or ids', async () => {
     const anon = await rosterGET(req('/api/roster'));
     assert.equal(anon.status, 401);
-    assert.ok(!(await anon.text()).includes(TEST_ACCOUNT));
+    const refused = await anon.text();
+    assert.ok(!refused.includes(TEST_ACCOUNT) && !refused.includes('Test Office'));
     const { cookie } = await pairedCookie();
     for (const c of [cookie, await adminCookie()]) {
       const res = await rosterGET(req('/api/roster', c));
       assert.equal(res.status, 200);
-      const body = (await res.json()) as { roster: { team: { accountId: string }[] } };
+      const body = (await res.json()) as { roster: { team: { accountId: string }[]; officeCards?: unknown } };
+      assert.deepEqual(body.roster.officeCards, { finance: { label: 'Test Office Label', name: 'Test Office Holder', title: 'Test Office Title' } });
       assert.deepEqual(body.roster.team.map((m) => m.accountId), [TEST_ACCOUNT]);
       assert.match(res.headers.get('cache-control') ?? '', /no-store/);
     }
@@ -512,7 +515,9 @@ async function main(): Promise<void> {
       coreOrder: ['browser-b', 'browser-a'],
       coreExcluded: ['browser-a'],
       offices: { jackie: 'browser-a', julie: '' },
+      officeCards: { finance: { label: 'Browser Label', name: 'Browser Holder', title: 'Browser Title' } },
     });
+    assert.deepEqual(rosterConfig.DASHBOARD_ROSTER.officeCards.finance, { label: 'Browser Label', name: 'Browser Holder', title: 'Browser Title' });
     assert.equal(novaTeam.NOVA_CORE_DEVS, coreRef, 'same array object');
     assert.deepEqual(coreRef.map((m) => m.accountId), ['browser-b']);
     assert.ok(idsRef.has('browser-a') && !idsRef.has(TEST_ACCOUNT));
@@ -521,6 +526,8 @@ async function main(): Promise<void> {
     assert.equal(novaTeam.isNovaTeamMember('browser b'), true);
     rosterConfig.applyDashboardRoster(original);
     assert.deepEqual(coreRef.map((m) => m.accountId), [TEST_ACCOUNT]);
+    assert.equal(rosterConfig.DASHBOARD_ROSTER.officeCards.finance.name, 'Test Office Holder');
+    assert.deepEqual(rosterConfig.parseDashboardRoster('{"officeCards":{"finance":{"name":7}}}').officeCards.finance, { label: '', name: '', title: '' });
     assert.deepEqual(rosterConfig.parseDashboardRoster(''), rosterConfig.emptyDashboardRoster(), 'an empty parse is not the live object');
   });
 
