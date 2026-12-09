@@ -22,7 +22,7 @@ export const TV_AUTH_STORE_NAME = 'tv-auth';
 const NON_PRODUCTION_CONTEXTS = new Set(['deploy-preview', 'branch-deploy', 'dev']);
 
 /**
- * Which Blobs store a build uses. A named store is shared by every deploy of the site, so preview, branch and local builds get their
+ * Which Blobs store a build uses. A named store is shared by every deploy of the site, so preview, branch and `netlify dev` builds get their
  * own and cannot see or revoke the live screens. Anything else, including an unknown context, keeps the live store: a wrong guess
  * there would unpair every TV.
  */
