@@ -49,6 +49,8 @@ export const HomePage = () => {
             return (
               <SplitButton
                 key={d.route}
+                // A stable id: PrimeReact's counter differs between server and client render (hydration mismatch).
+                id={`split-${d.route.replace(/\W+/g, '-')}`}
                 label={d.title}
                 icon={d.icon}
                 model={model}
