@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- NOVA-7415 hardening: preview and branch deploys keep their own pairing store.
 - Docs: AI agents may run Netlify CLI steps themselves, including token rotation on request (Kyle, 12/9/2026); env changes need a new build; Jira reads JIRA_SERVICE_* before KYLE_*.
 - NOVA-7415 hardening: security response headers on every path; the admin sign-in limit is per caller.
 - Finance office screen at `/tv/finance` with its own rotating backgrounds. Its menu label and name card come from `DASHBOARD_ROSTER.officeCards.finance`; without it both read "Finance Office" (NOVA-7415).

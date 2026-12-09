@@ -9,6 +9,8 @@ if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' && !p
 }
 
 const nextConfig: NextConfig = {
+  // Netlify sets CONTEXT only while building; the server needs it to pick its pairing store (src/lib/tvAuthStore.ts).
+  env: { TV_DEPLOY_CONTEXT: process.env.CONTEXT ?? '' },
   // The list, and why each header is there, is in src/lib/securityHeaders.ts.
   async headers() {
     return [{ source: '/:path*', headers: SECURITY_HEADERS }];

@@ -414,6 +414,15 @@ async function main(): Promise<void> {
     for (const res of refused) for (const h of wanted) assert.equal(res.headers.get(h.key), h.value, `${String(res.status)} ${h.key}`);
   });
 
+  await test('store: only preview, branch and local builds leave the live store; anything else keeps it, so paired TVs stay paired', async () => {
+    for (const live of ['production', '', undefined, 'something-new']) assert.equal(store.tvAuthStoreName(live), 'tv-auth', String(live));
+    for (const other of ['deploy-preview', 'branch-deploy', 'dev']) assert.equal(store.tvAuthStoreName(other), 'tv-auth-preview', other);
+    const { default: nextConfig } = await import('../next.config');
+    assert.equal(typeof nextConfig.env?.TV_DEPLOY_CONTEXT, 'string', 'the build context reaches the server bundle');
+    const source = readFileSync(path.join(process.cwd(), 'src', 'lib', 'tvAuthStore.ts'), 'utf8');
+    assert.ok(source.includes('getStore({ name: tvAuthStoreName(process.env.TV_DEPLOY_CONTEXT),'), 'the real store is opened with the chosen name');
+  });
+
   await test('start: rate limited per caller', async () => {
     let last = 0;
     for (let i = 0; i < server.RATE_LIMITS.start.limit + 1; i += 1) {
