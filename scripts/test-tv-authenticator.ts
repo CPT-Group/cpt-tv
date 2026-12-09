@@ -226,7 +226,7 @@ async function main(): Promise<void> {
     assert.equal((await ROUTES[0].call()).status, 503);
   });
 
-  await test('the enrolment store failing refuses the TV (fail closed), it does not wave it through', async () => {
+  await test('the enrolment store failing refuses the TV (fail closed, 503) but KEEPS its cookie, so a Blobs blip does not unpair it', async () => {
     const { cookie } = await pairedCookie();
     store.setTvAuthStoreForTest({
       get: () => Promise.reject(new Error('blobs down')),
@@ -234,8 +234,23 @@ async function main(): Promise<void> {
       delete: () => Promise.reject(new Error('blobs down')),
       list: () => Promise.reject(new Error('blobs down')),
     });
-    assert.equal((await ROUTES[0].call(cookie)).status, 401);
+    const res = await ROUTES[0].call(cookie);
+    assert.equal(res.status, 503);
+    assert.equal(res.headers.get('set-cookie'), null, 'cookie kept');
+    assert.equal((await statusGET(req('/api/tv-auth/status', cookie))).status, 503, 'the watcher does not reload on a 503');
     assert.equal(jiraCalls.length, 0);
+  });
+
+  await test('a revoked TV gets 401 from EVERY data route and the 401 clears its cookie (no reload loop on /tv)', async () => {
+    const admin = await adminCookie();
+    const tv = await pairedCookie('conference-room');
+    assert.equal((await revokePOST(post('/api/tv-auth/admin/revoke', { id: tv.screenId }, { cookie: admin }))).status, 200);
+    const clears = new RegExp(`^${TV_SESSION_COOKIE}=;.*Max-Age=0`, 'i');
+    for (const route of [...ROUTES, ...OTHER_DATA_ROUTES]) {
+      const res = await route.call(tv.cookie);
+      assert.equal(res.status, 401, `${route.name} refuses`);
+      assert.match(res.headers.get('set-cookie') ?? '', clears, `${route.name} clears the TV cookie`);
+    }
   });
 
   // ── 3. pairing: the TV side ─────────────────────────────────────────────────────────────────────────────────────────────

@@ -5,8 +5,10 @@ import {
   hasValidAdminSession,
   isTvAccessConfigured,
   notConfiguredResponse,
+  enrolmentUnavailableResponse,
   readTvSession,
   signInRequiredResponse,
+  tvSessionEndedResponse,
 } from '@/lib/tvAccess';
 import { getTvAuthStore } from '@/lib/tvAuthStore';
 import { touchEnrolledScreen } from '@/lib/tvPairing';
@@ -17,20 +19,23 @@ import { touchEnrolledScreen } from '@/lib/tvPairing';
 
 /**
  * Guard for every data route handler (Jira, GitHub): the refusal to send, or null when the caller is a paired TV whose screen is still
- * enrolled (not revoked at /pair), or a signed-in admin phone. 503 when not configured, 401 otherwise. Call it FIRST, before any
+ * enrolled (not revoked at /pair), or a signed-in admin phone. 503 when not configured or when the enrolment check fails (the cookie is
+ * kept, so a Blobs blip does not unpair the TV); 401 otherwise, and that 401 clears the TV cookie. Call it FIRST, before any
  * upstream call is made.
  */
 export async function requireTvSession(request: Request): Promise<Response | null> {
   if (!isTvAccessConfigured()) return notConfiguredResponse();
   const cookieHeader = request.headers.get('cookie');
   const session = await readTvSession(cookieHeader);
-  if (!session) return (await hasValidAdminSession(cookieHeader)) ? null : signInRequiredResponse();
+  if (!session) return (await hasValidAdminSession(cookieHeader)) ? null : tvSessionEndedResponse();
+  let enrolled: boolean;
   try {
-    if (await touchEnrolledScreen(session.screenId)) return null;
+    enrolled = await touchEnrolledScreen(session.screenId);
   } catch (error) {
-    console.error('[tv-auth] enrolment lookup failed; refusing (fail closed)', error instanceof Error ? error.message : 'unknown');
+    console.error('[tv-auth] enrolment lookup failed; refusing (fail closed, 503, cookie kept)', error instanceof Error ? error.message : 'unknown');
+    return enrolmentUnavailableResponse();
   }
-  return signInRequiredResponse();
+  return enrolled ? null : tvSessionEndedResponse();
 }
 
 /**
