@@ -3,7 +3,7 @@ import { getStore } from '@netlify/blobs';
 /**
  * Where the cpt-tv authenticator keeps its state: pending pairing codes, enrolled screens and rate-limit windows.
  *
- * Production uses one Netlify Blobs store, `tv-auth`, with STRONG consistency, built per request. Pairing needs read-after-write:
+ * Production uses one Netlify Blobs store, `tv-auth` (other builds use their own, see {@link tvAuthStoreName}), with STRONG consistency, built per request. Pairing needs read-after-write:
  * under eventual consistency a poll can see the device record but not its pending record and expire the pairing (measured on the
  * PR #10 preview, 12/8/2026). The 12/8/2026 production hang most likely came from a store cached across invocations (its Blobs token went
  * stale, every call failed and the client retried for the full 30 s), so the store is now built per request, every Blobs request
@@ -18,6 +18,17 @@ export interface TvAuthStore {
 }
 
 export const TV_AUTH_STORE_NAME = 'tv-auth';
+
+const NON_PRODUCTION_CONTEXTS = new Set(['deploy-preview', 'branch-deploy', 'dev']);
+
+/**
+ * Which Blobs store a build uses. A named store is shared by every deploy of the site, so preview, branch and local builds get their
+ * own and cannot see or revoke the live screens. Anything else, including an unknown context, keeps the live store: a wrong guess
+ * there would unpair every TV.
+ */
+export function tvAuthStoreName(context: string | undefined): string {
+  return context && NON_PRODUCTION_CONTEXTS.has(context) ? `${TV_AUTH_STORE_NAME}-preview` : TV_AUTH_STORE_NAME;
+}
 
 /** Per-request Blobs timeout. The client retries 5xx/429/403 five times, 5 s apart, which alone outlasts the 30 s function limit. */
 export const BLOBS_REQUEST_TIMEOUT_MS = 4000;
@@ -56,7 +67,8 @@ export async function withDeadline<T>(what: string, work: Promise<T>, ms = BLOBS
 }
 
 function createNetlifyTvAuthStore(): TvAuthStore {
-  const store = getStore({ name: TV_AUTH_STORE_NAME, consistency: 'strong', fetch: blobsFetch });
+  // TV_DEPLOY_CONTEXT is Netlify's build CONTEXT, written into the bundle by next.config.ts.
+  const store = getStore({ name: tvAuthStoreName(process.env.TV_DEPLOY_CONTEXT), consistency: 'strong', fetch: blobsFetch });
   return {
     async get<T>(key: string): Promise<T | null> {
       return ((await withDeadline('get', store.get(key, { type: 'json' }))) as T | null) ?? null;
