@@ -39,6 +39,9 @@ const RELEASE_EVIDENCE_TTL_MS = 5 * 60_000;
 
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
+/** How many manifest-publish commits to look back through for the newest deployed record. */
+const MANIFEST_COMMITS_WINDOW = 10;
+
 export type ReleaseEvidenceByRepo = Record<string, Partial<Record<DeployLaneKey, LaneReleaseEvidence>>>;
 
 /**
@@ -77,22 +80,7 @@ function headers(token: string): HeadersInit {
   };
 }
 
-async function fetchLaneEvidence(
-  token: string,
-  repo: string,
-  component: string,
-  envDir: string
-): Promise<LaneReleaseEvidence | null> {
-  const dir = `manifests/${component}/${envDir}`;
-  const commitsUrl =
-    `https://api.github.com/repos/${ARTIFACTS_OWNER}/${ARTIFACTS_REPO}/commits` +
-    `?path=${encodeURIComponent(dir)}&per_page=1`;
-  const commitsRes = await fetch(commitsUrl, { headers: headers(token), cache: 'no-store' });
-  if (!commitsRes.ok) return null;
-  const commits = (await commitsRes.json()) as Array<{ commit?: { message?: string } }>;
-  const sha = manifestShaFromCommitMessage(commits?.[0]?.commit?.message, repo);
-  if (!sha) return null;
-
+async function readManifest(token: string, dir: string, repo: string, sha: string): Promise<LaneReleaseEvidence | null> {
   const fileUrl =
     `https://api.github.com/repos/${ARTIFACTS_OWNER}/${ARTIFACTS_REPO}/contents/` +
     `${dir}/${repo}-${sha}.json`;
@@ -102,6 +90,39 @@ async function fetchLaneEvidence(
   });
   if (!fileRes.ok) return null;
   return evidenceFromManifest(await fileRes.json(), sha);
+}
+
+async function fetchLaneEvidence(
+  token: string,
+  repo: string,
+  component: string,
+  envDir: string
+): Promise<LaneReleaseEvidence | null> {
+  const dir = `manifests/${component}/${envDir}`;
+  const commitsUrl =
+    `https://api.github.com/repos/${ARTIFACTS_OWNER}/${ARTIFACTS_REPO}/commits` +
+    `?path=${encodeURIComponent(dir)}&per_page=${MANIFEST_COMMITS_WINDOW}`;
+  const commitsRes = await fetch(commitsUrl, { headers: headers(token), cache: 'no-store' });
+  if (!commitsRes.ok) return null;
+  const commits = (await commitsRes.json()) as Array<{ commit?: { message?: string } }>;
+  if (!Array.isArray(commits)) return null;
+  const shas = commits.map((c) => manifestShaFromCommitMessage(c?.commit?.message, repo));
+  const newestSha = shas[0];
+  if (!newestSha) return null;
+
+  const newest = await readManifest(token, dir, repo, newestSha);
+  if (!newest || newest.state === 'deployed') return newest;
+
+  // The newest RECORD is build-only: TST Build Artifact writes it before Deploy Version runs, so the environment is
+  // still on the newest DEPLOYED record. Walk back to it so the card does not hide what is running.
+  const seen = new Set<string>([newestSha]);
+  for (const sha of shas.slice(1)) {
+    if (!sha || seen.has(sha)) continue;
+    seen.add(sha);
+    const older = await readManifest(token, dir, repo, sha);
+    if (older?.state === 'deployed') return { ...newest, deployedShaShort: older.artifactShaShort };
+  }
+  return newest;
 }
 
 /** Read every lane with a manifest. A lane that cannot be read is left out; it never throws per lane. */

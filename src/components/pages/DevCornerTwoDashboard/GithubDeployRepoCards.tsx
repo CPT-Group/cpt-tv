@@ -298,6 +298,9 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
                           : 'Artifact this environment runs (cpt-artifacts manifest)'
                       }
                     >
+                      {releaseEvidence[env.key]?.deployedShaShort
+                        ? `${releaseEvidence[env.key]?.deployedShaShort} deployed · `
+                        : ''}
                       {releaseEvidence[env.key]?.artifactShaShort}
                       {releaseEvidence[env.key]?.state === 'built' ? ' built' : ''}
                     </span>

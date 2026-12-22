@@ -65,10 +65,10 @@ function stubFetch(): void {
   }) as typeof fetch;
 }
 
-function commits(component: string, env: string, message: string): void {
-  routes.set(`/repos/CPT-Group/cpt-artifacts/commits?path=manifests/${component}/${env}&per_page=1`, {
+function commits(component: string, env: string, ...messages: string[]): void {
+  routes.set(`/repos/CPT-Group/cpt-artifacts/commits?path=manifests/${component}/${env}&per_page=10`, {
     status: 200,
-    body: [{ commit: { message } }],
+    body: messages.map((message) => ({ commit: { message } })),
   });
 }
 
@@ -101,6 +101,45 @@ describe('fetchReleaseEvidence', () => {
       },
     });
     assert.ok(calls.every((url) => url.includes('/repos/CPT-Group/cpt-artifacts/')), 'only cpt-artifacts is read');
+  });
+
+  it('a build-only newest record also names the newest DEPLOYED artifact, which is what the env runs', async () => {
+    const THIRD = 'e78a9db8e1efd82baf9b4b1014d1ea60ffc20d1c';
+    commits(
+      'ui',
+      'tst',
+      `ui(tst): publish manifest for cpt-internal-tools-${SHA}`,
+      `ui(tst): publish manifest for cpt-internal-tools-${OTHER}`,
+      `ui(tst): publish manifest for cpt-internal-tools-${THIRD}`
+    );
+    manifest('ui', 'tst', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: {} });
+    manifest('ui', 'tst', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    manifest('ui', 'tst', 'cpt-internal-tools', THIRD, { git_sha: THIRD, metadata: { promotedByWorkflow: 'Deploy Version' } });
+
+    const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
+    assert.deepEqual(evidence['cpt-internal-tools']?.tst, {
+      artifactShaShort: '4729871',
+      state: 'built',
+      deployedShaShort: 'ad75c7f',
+    });
+    assert.ok(!calls.some((url) => url.includes(THIRD)), 'stops at the first deployed record');
+  });
+
+  it('a build-only newest record with no deployed record in the window names none', async () => {
+    commits('ui', 'tst', `ui(tst): publish manifest for cpt-internal-tools-${SHA}`, `ui(tst): publish manifest for cpt-internal-tools-${OTHER}`);
+    manifest('ui', 'tst', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: {} });
+    manifest('ui', 'tst', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: {} });
+    const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
+    assert.deepEqual(evidence['cpt-internal-tools']?.tst, { artifactShaShort: '4729871', state: 'built' });
+  });
+
+  it('a deployed newest record reads no older manifest', async () => {
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${SHA}`, `ui(stg): publish manifest for cpt-internal-tools-${OTHER}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    manifest('ui', 'stg', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
+    assert.deepEqual(evidence['cpt-internal-tools']?.stg, { artifactShaShort: '4729871', state: 'deployed' });
+    assert.ok(!calls.some((url) => url.includes(OTHER)), 'no older manifest read');
   });
 
   it('a lane whose manifest cannot be read is left out, not guessed', async () => {
