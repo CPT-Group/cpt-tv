@@ -58,6 +58,23 @@ export interface GitHubDeployWorkflowStatus {
    * means the read token cannot see this repo's Deployments API.
    */
   deploymentsDiag?: { ok: boolean; status: number; count: number };
+  /**
+   * NOVA-6801 AC4: per lane, the release evidence read from the cpt-artifacts manifest (the canonical record of what
+   * an environment runs). Omitted for a lane with no manifest, or when the manifest could not be read: the card then
+   * shows nothing rather than a guess.
+   */
+  releaseEvidence?: Partial<Record<DeployLaneKey, LaneReleaseEvidence>>;
+}
+
+/**
+ * NOVA-6801 AC4: what the newest cpt-artifacts manifest for one component and environment records. Read off the
+ * manifest only; a workflow run's head SHA is the dispatch tip, not the artifact, so it is never used here.
+ */
+export interface LaneReleaseEvidence {
+  /** Manifest `git_sha`, first 7 characters: the artifact commit the environment runs. */
+  artifactShaShort: string;
+  /** `deployed` when the manifest records a deploy (`metadata.promotedByWorkflow`); `built` for a build-only record. */
+  state: 'deployed' | 'built';
 }
 
 /**

@@ -182,6 +182,8 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
   // Env-approval waiters are repo-wide and invisible to queuedCount (GitHub reports `waiting`
   // separately from `queued`), so they get their own chip rather than being folded into a lane.
   const approvalWaiting = isPlaceholder ? undefined : row.approvalWaiting;
+  // NOVA-6801 AC4: the artifact commit each lane runs, read from the cpt-artifacts manifest on the server.
+  const releaseEvidence = isPlaceholder ? undefined : row.releaseEvidence;
 
   const laneConfig = getDeployLaneConfig(row.repo);
   const envSnapshots = isPlaceholder
@@ -286,6 +288,19 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
                   <span className={styles.environmentLabelName}>{env.label}</span>
                   {env.deployVersionLabel ? (
                     <span className={styles.environmentVersion}>{env.deployVersionLabel}</span>
+                  ) : null}
+                  {releaseEvidence?.[env.key] ? (
+                    <span
+                      className={styles.environmentVersion}
+                      title={
+                        releaseEvidence[env.key]?.state === 'built'
+                          ? 'Artifact built for this environment, not yet recorded as deployed (cpt-artifacts manifest)'
+                          : 'Artifact this environment runs (cpt-artifacts manifest)'
+                      }
+                    >
+                      {releaseEvidence[env.key]?.artifactShaShort}
+                      {releaseEvidence[env.key]?.state === 'built' ? ' built' : ''}
+                    </span>
                   ) : null}
                 </span>
                 <span className={styles.environmentStatusWrap}>
