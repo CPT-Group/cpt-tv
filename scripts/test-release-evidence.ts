@@ -186,6 +186,38 @@ describe('getReleaseEvidence', () => {
   });
 });
 
+describe('getReleaseEvidence lane failures ([K2] finding)', () => {
+  beforeEach(() => {
+    routes = new Map();
+    calls = [];
+    stubFetch();
+    clearReleaseEvidenceCache();
+  });
+
+  it('a lane read that fails (403, rate limit) keeps that lane\'s last good evidence', async () => {
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    const good = await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 0);
+    assert.equal(good['cpt-internal-tools']?.stg?.artifactShaShort, '4729871');
+
+    // The token still mints, but every cpt-artifacts read is now refused.
+    routes = new Map();
+    const later = await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 10 * 60_000);
+    assert.equal(later['cpt-internal-tools']?.stg?.artifactShaShort, '4729871');
+  });
+
+  it('a lane that now reads newer evidence replaces the old one', async () => {
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 0);
+    routes = new Map();
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${OTHER}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    const later = await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 10 * 60_000);
+    assert.equal(later['cpt-internal-tools']?.stg?.artifactShaShort, 'ad75c7f');
+  });
+});
+
 describe('RELEASE_EVIDENCE_TOKEN_SCOPE', () => {
   it('asks for cpt-artifacts contents and metadata, read only', () => {
     assert.deepEqual([...RELEASE_EVIDENCE_TOKEN_SCOPE.repositories], ['cpt-artifacts']);

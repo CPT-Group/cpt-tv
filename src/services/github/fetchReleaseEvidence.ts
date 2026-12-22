@@ -157,8 +157,9 @@ export function clearReleaseEvidenceCache(): void {
 }
 
 /**
- * Cached read. `getToken` is only called when the cache is stale. On any failure (token refused because the
- * installation cannot see cpt-artifacts, rate limit, network) it returns the last good read, or nothing.
+ * Cached read. `getToken` is only called when the cache is stale. A refused token (the installation cannot see
+ * cpt-artifacts) returns the last good read, or nothing. A lane whose own read fails (403, rate limit, network) keeps
+ * that lane's last good evidence: manifests are never deleted, so a lane missing from a fresh read is a failed read.
  */
 export async function getReleaseEvidence(
   getToken: () => Promise<string>,
@@ -169,7 +170,11 @@ export async function getReleaseEvidence(
   if (inFlight) return inFlight;
   inFlight = (async (): Promise<ReleaseEvidenceByRepo> => {
     try {
-      const evidence = await fetchReleaseEvidence(await getToken(), repos);
+      const fresh = await fetchReleaseEvidence(await getToken(), repos);
+      const evidence: ReleaseEvidenceByRepo = {};
+      for (const repo of new Set([...Object.keys(cache?.evidence ?? {}), ...Object.keys(fresh)])) {
+        evidence[repo] = { ...cache?.evidence[repo], ...fresh[repo] };
+      }
       cache = { evidence, fetchedAtMs: nowMs };
       return evidence;
     } catch (error) {
