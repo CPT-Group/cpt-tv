@@ -37,6 +37,12 @@ export const MANIFEST_DIR_BY_LANE: Readonly<Partial<Record<DeployLaneKey, string
 /** Five minutes: manifests change once per deploy, and 9 lanes x 2 reads must stay well inside the hourly budget. */
 const RELEASE_EVIDENCE_TTL_MS = 5 * 60_000;
 
+/**
+ * A lane's last good evidence is kept through failed reads for at most this long, then dropped. A long read outage would
+ * otherwise show an old artifact as deployed after a newer one shipped.
+ */
+const RELEASE_EVIDENCE_MAX_STALE_MS = 30 * 60_000;
+
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
 /** How many manifest-publish commits to look back through for the newest deployed record. */
@@ -147,7 +153,41 @@ export async function fetchReleaseEvidence(token: string, repos: readonly string
   return out;
 }
 
-let cache: { evidence: ReleaseEvidenceByRepo; fetchedAtMs: number } | null = null;
+type LaneReadTimes = Record<string, Partial<Record<DeployLaneKey, number>>>;
+
+let cache: { evidence: ReleaseEvidenceByRepo; readAtMs: LaneReadTimes; fetchedAtMs: number } | null = null;
+
+/**
+ * Per lane: the fresh read where there is one, otherwise the last good read while it is younger than
+ * RELEASE_EVIDENCE_MAX_STALE_MS. Merged per lane, not per repo, so one refused lane never hides a sibling's fresh read.
+ */
+function mergeWithKept(
+  fresh: ReleaseEvidenceByRepo,
+  nowMs: number
+): { evidence: ReleaseEvidenceByRepo; readAtMs: LaneReadTimes } {
+  const evidence: ReleaseEvidenceByRepo = {};
+  const readAtMs: LaneReadTimes = {};
+  const repos = new Set([...Object.keys(cache?.evidence ?? {}), ...Object.keys(fresh)]);
+  for (const repo of repos) {
+    const lanes = new Set([
+      ...Object.keys(cache?.evidence[repo] ?? {}),
+      ...Object.keys(fresh[repo] ?? {}),
+    ]) as Set<DeployLaneKey>;
+    for (const lane of lanes) {
+      const read = fresh[repo]?.[lane];
+      const kept = cache?.evidence[repo]?.[lane];
+      const keptAt = cache?.readAtMs[repo]?.[lane];
+      if (read) {
+        (evidence[repo] ??= {})[lane] = read;
+        (readAtMs[repo] ??= {})[lane] = nowMs;
+      } else if (kept && keptAt !== undefined && nowMs - keptAt <= RELEASE_EVIDENCE_MAX_STALE_MS) {
+        (evidence[repo] ??= {})[lane] = kept;
+        (readAtMs[repo] ??= {})[lane] = keptAt;
+      }
+    }
+  }
+  return { evidence, readAtMs };
+}
 let inFlight: Promise<ReleaseEvidenceByRepo> | null = null;
 
 /** Test hook. */
@@ -158,8 +198,9 @@ export function clearReleaseEvidenceCache(): void {
 
 /**
  * Cached read. `getToken` is only called when the cache is stale. A refused token (the installation cannot see
- * cpt-artifacts) returns the last good read, or nothing. A lane whose own read fails (403, rate limit, network) keeps
- * that lane's last good evidence: manifests are never deleted, so a lane missing from a fresh read is a failed read.
+ * cpt-artifacts) or a lane whose own read fails (403, rate limit, network) keeps that lane's last good evidence for up to
+ * RELEASE_EVIDENCE_MAX_STALE_MS, then shows nothing. Manifests are never deleted, so a lane missing from a fresh read is
+ * a failed read.
  */
 export async function getReleaseEvidence(
   getToken: () => Promise<string>,
@@ -171,18 +212,14 @@ export async function getReleaseEvidence(
   inFlight = (async (): Promise<ReleaseEvidenceByRepo> => {
     try {
       const fresh = await fetchReleaseEvidence(await getToken(), repos);
-      const evidence: ReleaseEvidenceByRepo = {};
-      for (const repo of new Set([...Object.keys(cache?.evidence ?? {}), ...Object.keys(fresh)])) {
-        evidence[repo] = { ...cache?.evidence[repo], ...fresh[repo] };
-      }
-      cache = { evidence, fetchedAtMs: nowMs };
-      return evidence;
+      cache = { ...mergeWithKept(fresh, nowMs), fetchedAtMs: nowMs };
+      return cache.evidence;
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       console.error('[deploy-status] release evidence unavailable:', detail.slice(0, 200));
-      // Keep the last good evidence (or none) and retry only after the TTL, so a refused token is not re-minted on
-      // every 20 s board refresh. Never block the board on this.
-      cache = { evidence: cache?.evidence ?? {}, fetchedAtMs: nowMs };
+      // Keep the last good evidence within the stale limit (or none) and retry only after the TTL, so a refused token
+      // is not re-minted on every 20 s board refresh. Never block the board on this.
+      cache = { ...mergeWithKept({}, nowMs), fetchedAtMs: nowMs };
       return cache.evidence;
     } finally {
       inFlight = null;

@@ -60,8 +60,8 @@ export interface GitHubDeployWorkflowStatus {
   deploymentsDiag?: { ok: boolean; status: number; count: number };
   /**
    * NOVA-6801 AC4: per lane, the release evidence read from the cpt-artifacts manifest (the canonical record of what
-   * an environment runs). Omitted for a lane with no manifest, or when the manifest could not be read: the card then
-   * shows nothing rather than a guess.
+   * an environment runs). A failed read keeps the lane's last good read for up to 30 minutes, then the lane is omitted.
+   * Omitted too for a lane with no manifest: the card then shows nothing rather than a guess.
    */
   releaseEvidence?: Partial<Record<DeployLaneKey, LaneReleaseEvidence>>;
 }
