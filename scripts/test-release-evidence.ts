@@ -3,7 +3,7 @@
  * No network: global fetch is stubbed with a fake cpt-artifacts. Run: `npm run test:release-evidence`.
  */
 import assert from 'node:assert/strict';
-import { beforeEach, describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 import {
   RELEASE_EVIDENCE_TOKEN_SCOPE,
   clearReleaseEvidenceCache,
@@ -28,6 +28,7 @@ import {
   getJiraLaneCounts,
   jiraLaneJql,
 } from '@/services/jira/fetchJiraLaneCounts';
+import { countIssues } from '@/services/api/jiraService';
 import { toPublicDeployRow } from '@/utils/publicDeployStatus';
 import type { GitHubDeployWorkflowStatus } from '@/types/github/GitHubDeployStatus';
 
@@ -481,6 +482,18 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     routes.set(`/repos/CPT-Group/cpt-internal-tools/actions/runs/${RUN}/jobs?filter=latest&per_page=100`, { status: 403, body: {} });
     assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
   });
+
+  it('a lane with no Deployment yet is looked up again after 2 min, not on every refresh ([K] LOW)', async () => {
+    const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
+    assert.ok(calls.length > 0);
+    calls = [];
+    assert.equal((await attachLaneSmoke('token', evidence, 60_000))['cpt-internal-tools']?.stg?.smoke, undefined);
+    assert.equal(calls.length, 0, 'within 2 min the missing Deployment is not looked up again');
+    deployment('cpt-internal-tools', 'stg', SHA, 9, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
+    assert.equal((await attachLaneSmoke('token', evidence, 3 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
+  });
 });
 
 describe('lane chip text (NOVA-6801 AC4)', () => {
@@ -601,6 +614,17 @@ describe('team-wide Jira lane counts (NOVA-6801 AC4 field 9)', () => {
 });
 
 describe('second lane chip (NOVA-6801 AC4 fields 8 and 9)', () => {
+  it('a zero count is shown, not hidden ([K] C8)', () => {
+    assert.equal(
+      evidenceFromManifest({ git_sha: SHA, declared_flag_keys: [], metadata: { promotedByWorkflow: 'Deploy Version' } }, SHA)
+        ?.declaredFlagCount,
+      0
+    );
+    const zero = { artifactShaShort: '4729871', state: 'deployed' as const, declaredFlagCount: 0, teamLane: { status: 'QA', count: 0 } };
+    assert.equal(releaseReadinessText(zero), '0 flags declared in build · 0 in QA team-wide');
+    assert.match(releaseReadinessDescription(zero) ?? '', /declares 0 feature flags/);
+  });
+
   it('labels the flag count as declared and the Jira count as team-wide', () => {
     const e = { artifactShaShort: '4729871', state: 'deployed' as const, declaredFlagCount: 64, teamLane: { status: 'QA', count: 21 } };
     assert.equal(releaseReadinessText(e), '64 flags declared in build · 21 in QA team-wide');
@@ -625,5 +649,41 @@ describe('second lane chip (NOVA-6801 AC4 fields 8 and 9)', () => {
       declaredFlagCount: 64,
       teamLane: { status: 'UAT', count: 55 },
     });
+  });
+});
+
+describe('countIssues ([K] C7)', () => {
+  const saved = { ...process.env };
+  let bodies: unknown[];
+  let seen: Array<{ url: string; body: string }>;
+  beforeEach(() => {
+    process.env.JIRA_BASE_URL = 'https://jira.test';
+    process.env.JIRA_SERVICE_EMAIL = 'svc@example.test';
+    process.env.JIRA_SERVICE_TOKEN = 'test-token';
+    seen = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (new URL(url).host !== 'jira.test') throw new Error(`Unexpected network call in test: ${url}`);
+      seen.push({ url, body: String(init?.body ?? '') });
+      return new Response(JSON.stringify(bodies.shift()), { status: 200 });
+    }) as typeof fetch;
+  });
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+
+  it('posts the JQL to approximate-count and returns the count', async () => {
+    bodies = [{ count: 21 }, { count: 0 }];
+    assert.equal(await countIssues('project = NOVA AND status = "QA"'), 21);
+    assert.equal(seen[0]?.url, 'https://jira.test/rest/api/3/search/approximate-count');
+    assert.deepEqual(JSON.parse(seen[0]?.body ?? '{}'), { jql: 'project = NOVA AND status = "QA"' });
+    assert.equal(await countIssues('x'), 0, 'zero is a count');
+  });
+
+  it('refuses a missing, non-integer, negative or non-number count', async () => {
+    bodies = [{}, { count: 1.5 }, { count: -1 }, { count: '3' }, null];
+    for (let i = 0; i < 5; i += 1) {
+      await assert.rejects(countIssues('x'), /no count/);
+    }
   });
 });
