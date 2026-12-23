@@ -216,6 +216,46 @@ describe('getReleaseEvidence lane failures ([K2] finding)', () => {
     const later = await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 10 * 60_000);
     assert.equal(later['cpt-internal-tools']?.stg?.artifactShaShort, 'ad75c7f');
   });
+
+  it('one lane failing keeps only THAT lane; a sibling lane of the same repo still updates ([K2] M4)', async () => {
+    commits('ui', 'tst', `ui(tst): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'tst', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 0);
+
+    // Same refresh: tst is refused, stg has moved on.
+    routes = new Map();
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${OTHER}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    const later = await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 10 * 60_000);
+    assert.equal(later['cpt-internal-tools']?.tst?.artifactShaShort, '4729871', 'tst keeps its last good value');
+    assert.equal(later['cpt-internal-tools']?.stg?.artifactShaShort, 'ad75c7f', 'stg shows the fresh read');
+  });
+
+  it('a kept value older than the stale limit is dropped, not shown as current ([K2] LOW 1)', async () => {
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 0);
+    routes = new Map();
+    const at25 = await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 25 * 60_000);
+    assert.equal(at25['cpt-internal-tools']?.stg?.artifactShaShort, '4729871', 'still within 30 min of the last good read');
+    const at35 = await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 35 * 60_000);
+    assert.equal(at35['cpt-internal-tools']?.stg, undefined, 'over 30 min since the last good read: show nothing');
+  });
+
+  it('a refused TOKEN keeps the last good read within the stale limit, then shows nothing', async () => {
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    await getReleaseEvidence(async () => 'token', ['cpt-internal-tools'], 0);
+    const refused = async (): Promise<string> => {
+      throw new Error('installation cannot see cpt-artifacts');
+    };
+    const at25 = await getReleaseEvidence(refused, ['cpt-internal-tools'], 25 * 60_000);
+    assert.equal(at25['cpt-internal-tools']?.stg?.artifactShaShort, '4729871');
+    const at35 = await getReleaseEvidence(refused, ['cpt-internal-tools'], 35 * 60_000);
+    assert.equal(at35['cpt-internal-tools']?.stg, undefined);
+  });
 });
 
 describe('RELEASE_EVIDENCE_TOKEN_SCOPE', () => {
