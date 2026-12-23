@@ -17,7 +17,7 @@ export const runtime = 'nodejs';
 /**
  * POST /api/tv-auth/admin/login  { key }
  * Signs a phone in to /pair with TV_ADMIN_KEY (pasted once from a password manager). Sets an HttpOnly, SameSite=Strict admin cookie
- * for 90 days. Rate limited per caller and in total, so the key cannot be guessed online.
+ * for 90 days. Rate limited per caller; the key must be at least MIN_SECRET_LENGTH characters, so it cannot be guessed online.
  */
 export async function POST(request: NextRequest): Promise<Response> {
   const expected = getTvAdminKey();
@@ -26,7 +26,6 @@ export async function POST(request: NextRequest): Promise<Response> {
     return NextResponse.json({ ok: false, message: 'Cross-site request refused.' }, { status: 403, headers: NO_STORE });
   }
   if (await isRateLimited(RATE_LIMITS.adminLogin, clientKey(request))) return tooManyRequestsResponse(RATE_LIMITS.adminLogin);
-  if (await isRateLimited(RATE_LIMITS.adminLoginGlobal, 'all')) return tooManyRequestsResponse(RATE_LIMITS.adminLoginGlobal);
 
   const body = await readJsonBody(request);
   const provided = typeof body?.key === 'string' ? body.key.trim() : null;

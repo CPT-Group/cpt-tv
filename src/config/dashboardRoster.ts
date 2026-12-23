@@ -15,7 +15,8 @@
  *   "coreExcluded": ["accountId", ...],      // on the team, but off those two panels
  *   "excluded":     ["accountId", ...],      // ignored in every metric (e.g. people who left)
  *   "aliases":      ["name", ...],           // extra display-name spellings of team members
- *   "offices":      { "jackie": "accountId", "julie": "accountId" }
+ *   "offices":      { "jackie": "accountId", "julie": "accountId" },
+ *   "officeCards":  { "finance": { "label": "...", "name": "...", "title": "..." } }   // menu label + name card
  * }
  *
  * Missing or malformed: every list is empty and the Jira widgets show no people. A production
@@ -27,6 +28,13 @@ export interface DashboardRosterMember {
   displayName: string;
 }
 
+/** An office screen's home-menu label and name card. Empty strings: the neutral placeholder is shown. */
+export interface DashboardOfficeCard {
+  label: string;
+  name: string;
+  title: string;
+}
+
 export interface DashboardRoster {
   team: DashboardRosterMember[];
   coreOrder: string[];
@@ -34,15 +42,23 @@ export interface DashboardRoster {
   excluded: string[];
   aliases: string[];
   offices: { jackie: string; julie: string };
+  officeCards: { finance: DashboardOfficeCard };
 }
 
 /** A fresh empty roster every call: the live roster is mutated in place, so it must never share an object with anything else. */
 export function emptyDashboardRoster(): DashboardRoster {
-  return { team: [], coreOrder: [], coreExcluded: [], excluded: [], aliases: [], offices: { jackie: '', julie: '' } };
+  return { team: [], coreOrder: [], coreExcluded: [], excluded: [], aliases: [], offices: { jackie: '', julie: '' }, officeCards: { finance: { label: '', name: '', title: '' } } };
 }
 
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : [];
+
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+const officeCard = (v: unknown): DashboardOfficeCard => {
+  const r = (v ?? {}) as Record<string, unknown>;
+  return { label: text(r.label), name: text(r.name), title: text(r.title) };
+};
 
 export function parseDashboardRoster(raw: string | undefined): DashboardRoster {
   if (!raw?.trim()) return emptyDashboardRoster();
@@ -57,6 +73,7 @@ export function parseDashboardRoster(raw: string | undefined): DashboardRoster {
         })
       : [];
     const offices = (o.offices ?? {}) as Record<string, unknown>;
+    const officeCards = (o.officeCards ?? {}) as Record<string, unknown>;
     return {
       team,
       coreOrder: strings(o.coreOrder),
@@ -67,6 +84,7 @@ export function parseDashboardRoster(raw: string | undefined): DashboardRoster {
         jackie: typeof offices.jackie === 'string' ? offices.jackie : '',
         julie: typeof offices.julie === 'string' ? offices.julie : '',
       },
+      officeCards: { finance: officeCard(officeCards.finance) },
     };
   } catch {
     console.error('[dashboardRoster] DASHBOARD_ROSTER is not valid JSON; using an empty roster.');
@@ -98,5 +116,6 @@ export function applyDashboardRoster(next: DashboardRoster): void {
   DASHBOARD_ROSTER.excluded = next.excluded;
   DASHBOARD_ROSTER.aliases = next.aliases;
   DASHBOARD_ROSTER.offices = { ...next.offices };
+  DASHBOARD_ROSTER.officeCards = { ...next.officeCards };
   for (const listener of listeners) listener();
 }

@@ -58,7 +58,62 @@ export interface GitHubDeployWorkflowStatus {
    * means the read token cannot see this repo's Deployments API.
    */
   deploymentsDiag?: { ok: boolean; status: number; count: number };
+  /**
+   * NOVA-6801 AC4: per lane, the release evidence read from the cpt-artifacts manifest (the canonical record of what
+   * an environment runs). A failed read keeps the lane's last good read for up to 30 minutes, then the lane is omitted.
+   * Omitted too for a lane with no manifest: the card then shows nothing rather than a guess.
+   */
+  releaseEvidence?: Partial<Record<DeployLaneKey, LaneReleaseEvidence>>;
 }
+
+/**
+ * NOVA-6801 AC4: what the newest cpt-artifacts manifest for one component and environment records. Read off the
+ * manifest only; a workflow run's head SHA is the dispatch tip, not the artifact, so it is never used here.
+ */
+export interface LaneReleaseEvidence {
+  /** Manifest `git_sha`, first 7 characters: the artifact commit the environment runs. */
+  artifactShaShort: string;
+  /** `deployed` when the manifest records a deploy (`metadata.promotedByWorkflow`); `built` for a build-only record. */
+  state: 'deployed' | 'built';
+  /**
+   * Only on a `built` record: the newest DEPLOYED artifact in the same environment, first 7 characters. A build-only
+   * record lands before Deploy Version runs, so this is what the environment is still running. Absent when no
+   * deployed record is in the look-back window.
+   */
+  deployedShaShort?: string;
+  /**
+   * Server only, never sent to the browser: the full 40-character SHA of the artifact the environment runs (the
+   * deployed record's; absent when the lane names no deployed artifact). Used to look up the version and the smoke.
+   */
+  runningSha?: string;
+  /**
+   * The ATLAS release (`1.0.58`) whose `manifests/atlas-releases/v<version>.json` names this component at the artifact
+   * the environment runs. Absent when no recent release names it: releases are minted at prd, so a lower lane shows a
+   * version only when it runs a released artifact.
+   */
+  atlasVersion?: string;
+  /** The smoke and health-check jobs of the Deploy Version run that deployed the running artifact. */
+  smoke?: LaneSmokeResult;
+  /**
+   * How many feature-flag keys the running artifact DECLARES (the manifest's `declared_flag_keys`, UI only). Declared in
+   * the build, not enabled: which flags are on in an environment is runtime state this board cannot read.
+   */
+  declaredFlagCount?: number;
+  /** Team-wide (whole NOVA project) Jira count for the lane's status; the same on every card. */
+  teamLane?: TeamLaneCount;
+}
+
+/** JIRA LANES: Dev Review = verified on tst, QA = verified on stg, UAT = verified on stg and released to prd. */
+export interface TeamLaneCount {
+  status: string;
+  count: number;
+}
+
+/**
+ * `passed`: every smoke/health job that ran succeeded. `failed`: one failed, timed out or was cancelled. `running`: one
+ * has not finished. `none`: the run has no smoke or health job (EF), or one was skipped.
+ */
+export type LaneSmokeResult = 'passed' | 'failed' | 'running' | 'none';
 
 /**
  * Snapshot of a single deploy lane's last-known state, computed server-side from the

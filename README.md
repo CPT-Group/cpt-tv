@@ -10,6 +10,7 @@ The office TV dashboards for CPT Group, served by Netlify at https://cpt-tv.netl
 | Trevor | `/tv/trevor` |
 | Jackie's office | `/tv/jackie` |
 | Julie's office | `/tv/julie` |
+| Finance office | `/tv/finance` |
 
 Next.js 16, React 19 and PrimeReact. The server routes under `src/app/api/` read Jira and GitHub
 for the dashboard analytics.
@@ -26,7 +27,7 @@ Local settings go in `.env.local` (git-ignored). Production settings live only i
 environment. Never commit a secret.
 
 The team roster and office-screen assignees (Jira account IDs and names) are config, not code:
-`DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`). It is server-only: the browser
+`DASHBOARD_ROSTER` (JSON, shape in `src/config/dashboardRoster.ts`; `officeCards` holds the menu label and name card of an office screen that has no name in code). It is server-only: the browser
 gets it from the session-checked `/api/roster`, and `scripts/check-static-bundle.mjs` fails CI if a
 roster value or a Jira account ID lands in `.next/static`. Without it the Jira widgets show nobody,
 and a production Netlify build refuses to run.
@@ -105,9 +106,20 @@ Netlify sets `NETLIFY` and `CONTEXT` itself.
 Documentation:
 
 - Netlify docs: https://docs.netlify.com/
-- Netlify CLI (for people): https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/
-- AI agents use the Netlify connector (MCP) instead of the CLI, to read the site, its deploys and its env var names.
-  They never print env values.
+- Netlify CLI: https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/
+
+### Netlify CLI for AI agents (allowed)
+
+Kyle, 12/9/2026: *"netlify cli commands for agents are allowed and nothing is blocked including token rotations
+and is encouraged when asked as this is to be more secure"*.
+
+- Agents run Netlify steps themselves (`npx -y netlify-cli ...`, or the Netlify connector) instead of handing
+  them to a person: `env:list`, `env:set`, `env:unset`, `link`, deploys.
+- Token rotation is encouraged when asked. Read values from local env files; never print, commit or paste a
+  secret value.
+- After an env change, trigger a **new build**. Republishing an older deploy keeps the env it was built with.
+- Jira credentials: the code reads `JIRA_SERVICE_TOKEN` / `JIRA_SERVICE_EMAIL` **before** `KYLE_JIRA_TOKEN` /
+  `KYLE_EMAIL` (`src/lib/jiraCredentials.ts`), so rotate whichever is set, and set values without quote marks.
 
 ## Data never goes in this repo
 

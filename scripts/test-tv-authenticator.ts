@@ -29,6 +29,7 @@ process.env.KYLE_JIRA_TOKEN = 'route-test-dummy-token';
 process.env.DASHBOARD_ROSTER = JSON.stringify({
   team: [{ accountId: TEST_ACCOUNT, displayName: 'Test Person' }],
   coreOrder: [TEST_ACCOUNT],
+  officeCards: { finance: { label: 'Test Office Label', name: 'Test Office Holder', title: 'Test Office Title' } },
 });
 delete process.env.JIRA_IMPEDIMENTS_TEAMS_WEBHOOK_URL;
 
@@ -380,6 +381,48 @@ async function main(): Promise<void> {
     assert.equal(other.status, 200, 'another caller is not blocked');
   });
 
+  await test("admin login: the limit is per caller, so other callers' attempts do not affect the right key", async () => {
+    for (let i = 0; i < 60; i += 1) {
+      const wrong = await loginPOST(post('/api/tv-auth/admin/login', { key: 'wrong' }, { 'x-nf-client-connection-ip': `198.51.100.${String(i)}` }));
+      assert.equal(wrong.status, 401, `attempt ${String(i)}`);
+    }
+    const ok = await loginPOST(post('/api/tv-auth/admin/login', { key: ADMIN_KEY }, { 'x-nf-client-connection-ip': '203.0.113.20' }));
+    assert.equal(ok.status, 200);
+  });
+
+  await test('headers: every path refuses framing by other sites and limits referrer and device access', async () => {
+    const { default: nextConfig } = await import('../next.config');
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const all = new Map(rules.filter((r) => r.source === '/:path*').flatMap((r) => r.headers).map((h) => [h.key.toLowerCase(), h.value]));
+    assert.equal(all.get('content-security-policy'), "frame-ancestors 'self'");
+    assert.equal(all.get('x-frame-options'), 'SAMEORIGIN');
+    assert.equal(all.get('referrer-policy'), 'same-origin');
+    assert.equal(all.get('permissions-policy'), 'camera=(), microphone=(), geolocation=()');
+    assert.equal(all.get('x-content-type-options'), 'nosniff');
+    assert.match(all.get('x-robots-tag') ?? '', /noindex/);
+  });
+
+  await test("headers: the middleware's own refusals (401 and 503) carry the same headers as every page", async () => {
+    const { default: nextConfig } = await import('../next.config');
+    const wanted = ((await nextConfig.headers?.()) ?? []).filter((r) => r.source === '/:path*').flatMap((r) => r.headers);
+    assert.ok(wanted.length >= 6, 'the config still declares the headers');
+    const refused = [await middleware(req('/api/jira/search')), await middleware(req('/api/roster'))];
+    unconfigure();
+    refused.push(await middleware(req('/api/jira/search')));
+    configure();
+    assert.deepEqual(refused.map((r) => r.status), [401, 401, 503]);
+    for (const res of refused) for (const h of wanted) assert.equal(res.headers.get(h.key), h.value, `${String(res.status)} ${h.key}`);
+  });
+
+  await test('store: only preview, branch and local builds leave the live store; anything else keeps it, so paired TVs stay paired', async () => {
+    for (const live of ['production', '', undefined, 'something-new']) assert.equal(store.tvAuthStoreName(live), 'tv-auth', String(live));
+    for (const other of ['deploy-preview', 'branch-deploy', 'dev']) assert.equal(store.tvAuthStoreName(other), 'tv-auth-preview', other);
+    const { default: nextConfig } = await import('../next.config');
+    assert.equal(typeof nextConfig.env?.TV_DEPLOY_CONTEXT, 'string', 'the build context reaches the server bundle');
+    const source = readFileSync(path.join(process.cwd(), 'src', 'lib', 'tvAuthStore.ts'), 'utf8');
+    assert.ok(source.includes('getStore({ name: tvAuthStoreName(process.env.TV_DEPLOY_CONTEXT),'), 'the real store is opened with the chosen name');
+  });
+
   await test('start: rate limited per caller', async () => {
     let last = 0;
     for (let i = 0; i < server.RATE_LIMITS.start.limit + 1; i += 1) {
@@ -457,12 +500,14 @@ async function main(): Promise<void> {
   await test('roster: only a paired TV or admin gets it; anyone else gets no names or ids', async () => {
     const anon = await rosterGET(req('/api/roster'));
     assert.equal(anon.status, 401);
-    assert.ok(!(await anon.text()).includes(TEST_ACCOUNT));
+    const refused = await anon.text();
+    assert.ok(!refused.includes(TEST_ACCOUNT) && !refused.includes('Test Office'));
     const { cookie } = await pairedCookie();
     for (const c of [cookie, await adminCookie()]) {
       const res = await rosterGET(req('/api/roster', c));
       assert.equal(res.status, 200);
-      const body = (await res.json()) as { roster: { team: { accountId: string }[] } };
+      const body = (await res.json()) as { roster: { team: { accountId: string }[]; officeCards?: unknown } };
+      assert.deepEqual(body.roster.officeCards, { finance: { label: 'Test Office Label', name: 'Test Office Holder', title: 'Test Office Title' } });
       assert.deepEqual(body.roster.team.map((m) => m.accountId), [TEST_ACCOUNT]);
       assert.match(res.headers.get('cache-control') ?? '', /no-store/);
     }
@@ -479,7 +524,9 @@ async function main(): Promise<void> {
       coreOrder: ['browser-b', 'browser-a'],
       coreExcluded: ['browser-a'],
       offices: { jackie: 'browser-a', julie: '' },
+      officeCards: { finance: { label: 'Browser Label', name: 'Browser Holder', title: 'Browser Title' } },
     });
+    assert.deepEqual(rosterConfig.DASHBOARD_ROSTER.officeCards.finance, { label: 'Browser Label', name: 'Browser Holder', title: 'Browser Title' });
     assert.equal(novaTeam.NOVA_CORE_DEVS, coreRef, 'same array object');
     assert.deepEqual(coreRef.map((m) => m.accountId), ['browser-b']);
     assert.ok(idsRef.has('browser-a') && !idsRef.has(TEST_ACCOUNT));
@@ -488,6 +535,8 @@ async function main(): Promise<void> {
     assert.equal(novaTeam.isNovaTeamMember('browser b'), true);
     rosterConfig.applyDashboardRoster(original);
     assert.deepEqual(coreRef.map((m) => m.accountId), [TEST_ACCOUNT]);
+    assert.equal(rosterConfig.DASHBOARD_ROSTER.officeCards.finance.name, 'Test Office Holder');
+    assert.deepEqual(rosterConfig.parseDashboardRoster('{"officeCards":{"finance":{"name":7}}}').officeCards.finance, { label: '', name: '', title: '' });
     assert.deepEqual(rosterConfig.parseDashboardRoster(''), rosterConfig.emptyDashboardRoster(), 'an empty parse is not the live object');
   });
 

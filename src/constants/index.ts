@@ -11,6 +11,7 @@ export * from './JIRA_IMPEDIMENT';
 export * from './JIRA_NAMED_QUERIES';
 export * from './JULIES_BACKGROUND';
 export * from './JACKIES_BACKGROUND';
+export * from './FINANCE_BACKGROUND';
 export * from './DEV1_CONFIG';
 export * from './GITHUB_DEPLOY_POLL';
 export * from './GITHUB_DEPLOY_MONITORS';

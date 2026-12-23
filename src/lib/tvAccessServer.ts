@@ -84,8 +84,8 @@ export const RATE_LIMITS = {
   start: { bucket: 'start', limit: 30, windowMs: 10 * 60 * 1000 },
   // 6 TVs polling every 5 s is 72 a minute; 200 leaves room for more screens and reloads.
   poll: { bucket: 'poll', limit: 200, windowMs: 60 * 1000 },
+  // Per caller only: the key is at least 32 characters, so no limit shared by all callers is needed against online guessing.
   adminLogin: { bucket: 'admin-login', limit: 5, windowMs: 15 * 60 * 1000 },
-  adminLoginGlobal: { bucket: 'admin-login-all', limit: 50, windowMs: 60 * 60 * 1000 },
   approve: { bucket: 'approve', limit: 30, windowMs: 10 * 60 * 1000 },
 } as const satisfies Record<string, RateLimit>;
 

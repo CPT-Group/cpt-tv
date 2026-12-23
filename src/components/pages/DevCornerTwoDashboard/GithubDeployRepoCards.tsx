@@ -24,6 +24,13 @@ import {
 } from '@/utils/deriveDeployEnvironmentSnapshots';
 import styles from './GithubDeployRepoCards.module.scss';
 import { deployTickerText } from '@/utils/publicDeployStatus';
+import {
+  releaseEvidenceDescription,
+  releaseEvidenceText,
+  releaseReadinessDescription,
+  releaseReadinessText,
+} from '@/utils/releaseEvidenceText';
+import type { LaneReleaseEvidence } from '@/types/github/GitHubDeployStatus';
 
 export type { EnvironmentRunState, EnvironmentSnapshot } from '@/utils/deriveDeployEnvironmentSnapshots';
 export { deriveEnvironmentSnapshots } from '@/utils/deriveDeployEnvironmentSnapshots';
@@ -182,6 +189,8 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
   // Env-approval waiters are repo-wide and invisible to queuedCount (GitHub reports `waiting`
   // separately from `queued`), so they get their own chip rather than being folded into a lane.
   const approvalWaiting = isPlaceholder ? undefined : row.approvalWaiting;
+  // NOVA-6801 AC4: the artifact commit each lane runs, read from the cpt-artifacts manifest on the server.
+  const releaseEvidence = isPlaceholder ? undefined : row.releaseEvidence;
 
   const laneConfig = getDeployLaneConfig(row.repo);
   const envSnapshots = isPlaceholder
@@ -286,6 +295,35 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
                   <span className={styles.environmentLabelName}>{env.label}</span>
                   {env.deployVersionLabel ? (
                     <span className={styles.environmentVersion}>{env.deployVersionLabel}</span>
+                  ) : null}
+                  {releaseEvidence?.[env.key] ? (
+                    <>
+                      {/* aria-label on a role-less span is not announced ([K2] L4): screen readers get the words below. */}
+                      <span
+                        className={styles.environmentVersion}
+                        title={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                        aria-hidden="true"
+                      >
+                        {releaseEvidenceText(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                      </span>
+                      <span className="sr-only">
+                        {releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                      </span>
+                      {releaseReadinessText(releaseEvidence[env.key] as LaneReleaseEvidence) ? (
+                        <>
+                          <span
+                            className={styles.environmentVersion}
+                            title={releaseReadinessDescription(releaseEvidence[env.key] as LaneReleaseEvidence) ?? undefined}
+                            aria-hidden="true"
+                          >
+                            {releaseReadinessText(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                          </span>
+                          <span className="sr-only">
+                            {releaseReadinessDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                          </span>
+                        </>
+                      ) : null}
+                    </>
                   ) : null}
                 </span>
                 <span className={styles.environmentStatusWrap}>
