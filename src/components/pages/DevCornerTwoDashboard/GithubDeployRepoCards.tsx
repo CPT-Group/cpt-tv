@@ -24,7 +24,12 @@ import {
 } from '@/utils/deriveDeployEnvironmentSnapshots';
 import styles from './GithubDeployRepoCards.module.scss';
 import { deployTickerText } from '@/utils/publicDeployStatus';
-import { releaseEvidenceDescription, releaseEvidenceText } from '@/utils/releaseEvidenceText';
+import {
+  releaseEvidenceDescription,
+  releaseEvidenceText,
+  releaseReadinessDescription,
+  releaseReadinessText,
+} from '@/utils/releaseEvidenceText';
 import type { LaneReleaseEvidence } from '@/types/github/GitHubDeployStatus';
 
 export type { EnvironmentRunState, EnvironmentSnapshot } from '@/utils/deriveDeployEnvironmentSnapshots';
@@ -304,6 +309,20 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
                       <span className="sr-only">
                         {releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
                       </span>
+                      {releaseReadinessText(releaseEvidence[env.key] as LaneReleaseEvidence) ? (
+                        <>
+                          <span
+                            className={styles.environmentVersion}
+                            title={releaseReadinessDescription(releaseEvidence[env.key] as LaneReleaseEvidence) ?? undefined}
+                            aria-hidden="true"
+                          >
+                            {releaseReadinessText(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                          </span>
+                          <span className="sr-only">
+                            {releaseReadinessDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                          </span>
+                        </>
+                      ) : null}
                     </>
                   ) : null}
                 </span>

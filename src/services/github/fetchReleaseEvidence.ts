@@ -67,16 +67,26 @@ export function manifestShaFromCommitMessage(message: string | null | undefined,
  */
 export function evidenceFromManifest(manifest: unknown, expectedSha: string): LaneReleaseEvidence | null {
   if (!manifest || typeof manifest !== 'object') return null;
-  const record = manifest as { git_sha?: unknown; metadata?: { promotedByWorkflow?: unknown } | null };
+  const record = manifest as {
+    git_sha?: unknown;
+    metadata?: { promotedByWorkflow?: unknown } | null;
+    declared_flag_keys?: unknown;
+  };
   const gitSha = typeof record.git_sha === 'string' ? record.git_sha.trim().toLowerCase() : '';
   if (!FULL_SHA.test(gitSha) || gitSha !== expectedSha.toLowerCase()) return null;
   const promotedBy = record.metadata?.promotedByWorkflow;
   // Only metadata.promotedByWorkflow tells a deploy record from a build-only one; promoted_envs and source_workflow
   // read the same on both (deploy-and-release-flow.md, PROOF 2).
   const deployed = typeof promotedBy === 'string' && promotedBy.trim().length > 0;
-  return deployed
-    ? { artifactShaShort: gitSha.slice(0, 7), state: 'deployed', runningSha: gitSha }
-    : { artifactShaShort: gitSha.slice(0, 7), state: 'built' };
+  if (!deployed) return { artifactShaShort: gitSha.slice(0, 7), state: 'built' };
+  // The flag count describes the artifact the environment RUNS, so only a deployed record carries it.
+  const flags = record.declared_flag_keys;
+  return {
+    artifactShaShort: gitSha.slice(0, 7),
+    state: 'deployed',
+    runningSha: gitSha,
+    ...(Array.isArray(flags) ? { declaredFlagCount: flags.length } : {}),
+  };
 }
 
 /** Where `atlas-release` writes one stack manifest per release, `v<major>.<minor>.<patch>.json`. */
@@ -172,7 +182,12 @@ async function fetchLaneEvidence(
     seen.add(sha);
     const older = await readManifest(token, dir, repo, sha);
     if (older?.state === 'deployed') {
-      return { ...newest, deployedShaShort: older.artifactShaShort, runningSha: older.runningSha };
+      return {
+        ...newest,
+        deployedShaShort: older.artifactShaShort,
+        runningSha: older.runningSha,
+        ...(older.declaredFlagCount !== undefined ? { declaredFlagCount: older.declaredFlagCount } : {}),
+      };
     }
   }
   return newest;

@@ -11,6 +11,7 @@ import type { GitHubDeployWorkflowStatus } from '@/types/github/GitHubDeployStat
 import { toPublicDeployRow } from '@/utils/publicDeployStatus';
 import { getReleaseEvidence, RELEASE_EVIDENCE_TOKEN_SCOPE } from '@/services/github/fetchReleaseEvidence';
 import { attachLaneSmoke } from '@/services/github/fetchLaneSmoke';
+import { attachTeamLaneCounts, getJiraLaneCounts } from '@/services/jira/fetchJiraLaneCounts';
 import { requireTvSession } from '@/lib/tvAccessServer';
 
 export const runtime = 'nodejs';
@@ -117,7 +118,10 @@ async function fetchDeployStatusWithGitHubApp(): Promise<DeployStatusCacheEntry>
   // The smoke result for each lane's running artifact, read with the deploy-status token (deployments + actions read).
   // A finished result is kept per artifact, so this costs reads only after a deploy. A failure leaves smoke out.
   const withSmoke = await attachLaneSmoke(token, evidence).catch(() => evidence);
-  const repos = merged.map((row) => (withSmoke[row.repo] ? { ...row, releaseEvidence: withSmoke[row.repo] } : row));
+  // Team-wide Jira counts for the status each lane feeds (Dev Review / QA / UAT), on their own 5 min clock.
+  const laneCounts = await getJiraLaneCounts().catch(() => ({}));
+  const withCounts = attachTeamLaneCounts(withSmoke, laneCounts);
+  const repos = merged.map((row) => (withCounts[row.repo] ? { ...row, releaseEvidence: withCounts[row.repo] } : row));
 
   // Throw so GET can serve the stale cache, instead of publishing "API rate limit exceeded" on every card.
   if (hasTokenFailure(repos)) {

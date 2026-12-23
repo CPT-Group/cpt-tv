@@ -94,6 +94,19 @@ export interface LaneReleaseEvidence {
   atlasVersion?: string;
   /** The smoke and health-check jobs of the Deploy Version run that deployed the running artifact. */
   smoke?: LaneSmokeResult;
+  /**
+   * How many feature-flag keys the running artifact DECLARES (the manifest's `declared_flag_keys`, UI only). Declared in
+   * the build, not enabled: which flags are on in an environment is runtime state this board cannot read.
+   */
+  declaredFlagCount?: number;
+  /** Team-wide (whole NOVA project) Jira count for the lane's status; the same on every card. */
+  teamLane?: TeamLaneCount;
+}
+
+/** JIRA LANES: Dev Review = verified on tst, QA = verified on stg, UAT = verified on stg and released to prd. */
+export interface TeamLaneCount {
+  status: string;
+  count: number;
 }
 
 /**

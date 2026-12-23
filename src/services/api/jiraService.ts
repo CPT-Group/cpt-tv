@@ -145,6 +145,21 @@ export async function searchIssues(
 }
 
 /** Single changelog history entry from Jira. */
+/**
+ * Number of issues matching `jql` (POST /rest/api/3/search/approximate-count). NOTE: Jira answers 0, not an error, for
+ * a status name that does not exist, so callers must pin the names they count.
+ */
+export async function countIssues(jql: string): Promise<number> {
+  const raw = await jiraFetch<{ count?: unknown }>('/search/approximate-count', {
+    method: 'POST',
+    body: JSON.stringify({ jql }),
+  });
+  if (typeof raw?.count !== 'number' || !Number.isInteger(raw.count) || raw.count < 0) {
+    throw new Error('Jira approximate-count returned no count');
+  }
+  return raw.count;
+}
+
 export interface JiraChangelogItem {
   field: string;
   fromString: string | null;
