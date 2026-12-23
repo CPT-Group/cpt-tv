@@ -27,6 +27,8 @@ const SMOKE_RECHECK_MS = 2 * 60_000;
 
 /** How long the Deployment found for (repo, env, SHA) is trusted before looking again for a newer one (a re-deploy). */
 const DEPLOYMENT_RECHECK_MS = 5 * 60_000;
+/** A lane with no Deployment record yet is looked up again after this long, not on every 20 s board refresh ([K] LOW). */
+const NO_DEPLOYMENT_RECHECK_MS = 2 * 60_000;
 
 /**
  * The result from a run's jobs. Decided by `status` first: an unfinished job's `conclusion` is null or empty. While the
@@ -115,7 +117,7 @@ async function laneRunId(token: string, repo: string, envDir: string, sha: strin
   const key = `${repo}|${envDir}|${sha}`;
   const kept = runCache.get(key);
   const entry =
-    kept && kept.runId !== null && nowMs - kept.readAtMs <= DEPLOYMENT_RECHECK_MS
+    kept && nowMs - kept.readAtMs <= (kept.runId !== null ? DEPLOYMENT_RECHECK_MS : NO_DEPLOYMENT_RECHECK_MS)
       ? kept
       : {
           runId: await fetchDeployRunId(token, repo, envDir, sha).catch(() => (kept ? kept.runId : null)),
