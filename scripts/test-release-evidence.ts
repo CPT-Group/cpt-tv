@@ -358,7 +358,8 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     });
   }
 
-  function jobs(repo: string, runId: number, list: unknown[]): void {
+  function jobs(repo: string, runId: number, list: unknown[], runStatus: string = 'completed'): void {
+    routes.set(`/repos/CPT-Group/${repo}/actions/runs/${runId}`, { status: 200, body: { id: runId, status: runStatus } });
     routes.set(`/repos/CPT-Group/${repo}/actions/runs/${runId}/jobs?filter=latest&per_page=100`, { status: 200, body: { jobs: list } });
   }
 
@@ -402,9 +403,9 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     assert.ok(!calls.some((url) => url.includes(OTHER)));
   });
 
-  it('a finished result is kept per artifact; a running one is read again after the recheck interval', async () => {
+  it('a completed run\'s result is kept; a running one is read again after the recheck interval', async () => {
     deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
-    jobs('cpt-internal-tools', RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'in_progress', conclusion: null }]);
+    jobs('cpt-internal-tools', RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'in_progress', conclusion: null }], 'in_progress');
     const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
     assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, 'running');
     jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
@@ -413,8 +414,47 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     assert.equal(calls.length, 0);
     assert.equal((await attachLaneSmoke('token', evidence, 3 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
     calls = [];
+    assert.equal((await attachLaneSmoke('token', evidence, 4 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    assert.equal(calls.length, 0, 'within the Deployment recheck, a completed run is not read again');
     assert.equal((await attachLaneSmoke('token', evidence, 60 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
-    assert.equal(calls.length, 0, 'a finished result is never read again');
+    assert.ok(!calls.some((url) => url.includes('/actions/')), 'the same run is never read again once completed');
+  });
+
+  it('an in-progress run is not final even when every job that exists has passed ([K2] L2)', async () => {
+    deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    // The reusable smoke workflow's jobs do not exist yet; only its setup job has run.
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / Resolve Environment'), ok('Deploy (stg)')], 'in_progress');
+    const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, 'running');
+    jobs('cpt-internal-tools', RUN, [
+      ok('API HTTP Smoke (stg) / Resolve Environment'),
+      { name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' },
+    ]);
+    assert.equal((await attachLaneSmoke('token', evidence, 3 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'failed');
+    assert.equal(smokeFromJobs([ok('Deploy (stg)')], false), 'running');
+    assert.equal(smokeFromJobs([{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' }], false), 'failed');
+  });
+
+  it('a lane that moves to a new artifact shows that artifact\'s smoke at once ([K2] L3)', async () => {
+    const OTHER_RUN = RUN + 1;
+    deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
+    deployment('cpt-internal-tools', 'stg', OTHER, 9, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${OTHER_RUN}`);
+    jobs('cpt-internal-tools', OTHER_RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' }]);
+    const at = (sha: string) => ({ 'cpt-internal-tools': { stg: { artifactShaShort: sha.slice(0, 7), state: 'deployed' as const, runningSha: sha } } });
+    assert.equal((await attachLaneSmoke('token', at(SHA), 0))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    assert.equal((await attachLaneSmoke('token', at(OTHER), 10_000))['cpt-internal-tools']?.stg?.smoke, 'failed');
+  });
+
+  it('a re-deploy of the same artifact is seen once the Deployment is looked up again ([K2] L1)', async () => {
+    const REDEPLOY_RUN = RUN + 2;
+    deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
+    const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    deployment('cpt-internal-tools', 'stg', SHA, 10, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${REDEPLOY_RUN}`);
+    jobs('cpt-internal-tools', REDEPLOY_RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' }]);
+    assert.equal((await attachLaneSmoke('token', evidence, 6 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'failed');
   });
 
   it('a missing Deployment, a status with no run link, or a 403 leaves smoke out', async () => {
@@ -425,6 +465,7 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
     clearLaneSmokeCache();
     deployment('cpt-internal-tools', 'stg', SHA, 9, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    routes.set(`/repos/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`, { status: 200, body: { status: 'completed' } });
     routes.set(`/repos/CPT-Group/cpt-internal-tools/actions/runs/${RUN}/jobs?filter=latest&per_page=100`, { status: 403, body: {} });
     assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
   });

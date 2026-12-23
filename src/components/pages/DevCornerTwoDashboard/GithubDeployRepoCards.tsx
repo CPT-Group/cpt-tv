@@ -292,13 +292,19 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
                     <span className={styles.environmentVersion}>{env.deployVersionLabel}</span>
                   ) : null}
                   {releaseEvidence?.[env.key] ? (
-                    <span
-                      className={styles.environmentVersion}
-                      title={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
-                      aria-label={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
-                    >
-                      {releaseEvidenceText(releaseEvidence[env.key] as LaneReleaseEvidence)}
-                    </span>
+                    <>
+                      {/* aria-label on a role-less span is not announced ([K2] L4): screen readers get the words below. */}
+                      <span
+                        className={styles.environmentVersion}
+                        title={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                        aria-hidden="true"
+                      >
+                        {releaseEvidenceText(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                      </span>
+                      <span className="sr-only">
+                        {releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                      </span>
+                    </>
                   ) : null}
                 </span>
                 <span className={styles.environmentStatusWrap}>
