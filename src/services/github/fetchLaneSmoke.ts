@@ -5,8 +5,10 @@
  * tip): the GitHub Deployment recorded at the artifact SHA for that environment (record-deployment, NOVA-6176) carries
  * the Deploy Version run as its status `log_url`, and that run's smoke and health-check jobs give the result.
  *
- * A finished result never changes, so it is kept per artifact; only a running or unreadable one is read again. Any read
- * failure leaves the smoke out. Nothing here can fail the board.
+ * Two caches, so a re-deploy of the same artifact is seen ([K2] L1): the Deployment lookup for (repo, env, SHA) is read
+ * again every few minutes, and the smoke result is kept per Deploy Version RUN. A result is final only once that run
+ * has completed ([K2] L2: a reusable workflow's jobs can be created after the Deployment record, so an in-progress run
+ * can look passed or empty). Any read failure leaves the smoke out. Nothing here can fail the board.
  */
 import type { LaneSmokeResult } from '@/types/github/GitHubDeployStatus';
 import type { DeployLaneKey } from '@/utils/githubDeployEnvironment';
@@ -20,11 +22,22 @@ const SMOKE_JOB = /\b(smoke|health check)\b/i;
 /** Conclusions that mean the check did not pass. */
 const NOT_PASSED = new Set(['failure', 'timed_out', 'cancelled', 'startup_failure', 'action_required']);
 
-/** A running or unreadable result is read again after this long; a finished one is kept. */
+/** A running or unreadable result is read again after this long; the result of a completed run is kept. */
 const SMOKE_RECHECK_MS = 2 * 60_000;
 
-/** The result from a run's jobs. Decided by `status` first: an unfinished job's `conclusion` is null or empty. */
-export function smokeFromJobs(jobs: unknown): LaneSmokeResult {
+/** How long the Deployment found for (repo, env, SHA) is trusted before looking again for a newer one (a re-deploy). */
+const DEPLOYMENT_RECHECK_MS = 5 * 60_000;
+
+/**
+ * The result from a run's jobs. Decided by `status` first: an unfinished job's `conclusion` is null or empty. While the
+ * run itself is not completed, a pass or an empty set reads `running`: a smoke job may not have been created yet.
+ */
+export function smokeFromJobs(jobs: unknown, runCompleted: boolean = true): LaneSmokeResult {
+  const result = smokeFromJobList(jobs);
+  return !runCompleted && (result === 'passed' || result === 'none') ? 'running' : result;
+}
+
+function smokeFromJobList(jobs: unknown): LaneSmokeResult {
   if (!Array.isArray(jobs)) return 'none';
   const checks = jobs.filter(
     (job): job is { name: string; status?: unknown; conclusion?: unknown } =>
@@ -61,8 +74,8 @@ async function readJson(token: string, url: string): Promise<unknown> {
   return res.json();
 }
 
-/** Deployment at the artifact SHA -> its run -> the run's smoke jobs. Null when any link is missing or unreadable. */
-export async function fetchLaneSmoke(token: string, repo: string, envDir: string, sha: string): Promise<LaneSmokeResult | null> {
+/** The Deploy Version run of the newest Deployment at the artifact SHA. Null when any link is missing. */
+export async function fetchDeployRunId(token: string, repo: string, envDir: string, sha: string): Promise<number | null> {
   const api = `https://api.github.com/repos/${OWNER}/${repo}`;
   const deployments = await readJson(
     token,
@@ -74,30 +87,68 @@ export async function fetchLaneSmoke(token: string, repo: string, envDir: string
   const statuses = await readJson(token, `${api}/deployments/${deploymentId}/statuses?per_page=10`);
   if (!Array.isArray(statuses)) return null;
   const status = statuses.find((s) => (s as { state?: unknown })?.state !== 'inactive') as { log_url?: unknown } | undefined;
-  const runId = runIdFromLogUrl(status?.log_url, repo);
-  if (runId === null) return null;
-
-  const jobs = await readJson(token, `${api}/actions/runs/${runId}/jobs?filter=latest&per_page=100`);
-  return smokeFromJobs((jobs as { jobs?: unknown } | null)?.jobs);
+  return runIdFromLogUrl(status?.log_url, repo);
 }
 
-let cache = new Map<string, { result: LaneSmokeResult | null; readAtMs: number }>();
+/** The smoke result of one Deploy Version run, and whether the run has completed (only then is the result final). */
+export async function fetchRunSmoke(token: string, repo: string, runId: number): Promise<{ result: LaneSmokeResult; final: boolean }> {
+  const api = `https://api.github.com/repos/${OWNER}/${repo}/actions/runs/${runId}`;
+  const run = await readJson(token, api);
+  const completed = (run as { status?: unknown } | null)?.status === 'completed';
+  const jobs = await readJson(token, `${api}/jobs?filter=latest&per_page=100`);
+  return { result: smokeFromJobs((jobs as { jobs?: unknown } | null)?.jobs, completed), final: completed };
+}
+
+type RunEntry = { runId: number | null; readAtMs: number };
+type SmokeEntry = { result: LaneSmokeResult | null; final: boolean; readAtMs: number };
+
+let runCache = new Map<string, RunEntry>();
+let smokeCache = new Map<string, SmokeEntry>();
 
 /** Test hook. */
 export function clearLaneSmokeCache(): void {
-  cache = new Map();
+  runCache = new Map();
+  smokeCache = new Map();
+}
+
+async function laneRunId(token: string, repo: string, envDir: string, sha: string, nowMs: number, next: Map<string, RunEntry>): Promise<number | null> {
+  const key = `${repo}|${envDir}|${sha}`;
+  const kept = runCache.get(key);
+  const entry =
+    kept && kept.runId !== null && nowMs - kept.readAtMs <= DEPLOYMENT_RECHECK_MS
+      ? kept
+      : {
+          runId: await fetchDeployRunId(token, repo, envDir, sha).catch(() => (kept ? kept.runId : null)),
+          readAtMs: nowMs,
+        };
+  next.set(key, entry);
+  return entry.runId;
+}
+
+async function runSmoke(token: string, repo: string, runId: number, nowMs: number, next: Map<string, SmokeEntry>): Promise<LaneSmokeResult | null> {
+  const key = `${repo}|${runId}`;
+  const kept = smokeCache.get(key);
+  const entry =
+    kept && (kept.final || nowMs - kept.readAtMs <= SMOKE_RECHECK_MS)
+      ? kept
+      : await fetchRunSmoke(token, repo, runId)
+          .then((read): SmokeEntry => ({ ...read, readAtMs: nowMs }))
+          .catch((): SmokeEntry => ({ result: null, final: false, readAtMs: nowMs }));
+  next.set(key, entry);
+  return entry.result;
 }
 
 /**
  * The evidence with each lane's smoke added. The input is not modified. Only lanes that name the artifact the
- * environment runs are looked up; the cache keeps only the current lanes, so it never grows.
+ * environment runs are looked up; the caches keep only what the current lanes use, so they never grow.
  */
 export async function attachLaneSmoke(
   token: string,
   evidence: ReleaseEvidenceByRepo,
   nowMs: number = Date.now()
 ): Promise<ReleaseEvidenceByRepo> {
-  const next = new Map<string, { result: LaneSmokeResult | null; readAtMs: number }>();
+  const nextRuns = new Map<string, RunEntry>();
+  const nextSmoke = new Map<string, SmokeEntry>();
   const out: ReleaseEvidenceByRepo = {};
   const jobs: Array<Promise<void>> = [];
   for (const [repo, lanes] of Object.entries(evidence)) {
@@ -106,26 +157,17 @@ export async function attachLaneSmoke(
       const envDir = MANIFEST_DIR_BY_LANE[lane];
       const sha = laneEvidence?.runningSha;
       if (!envDir || !sha) continue;
-      const key = `${repo}|${lane}|${sha}`;
-      const kept = cache.get(key);
-      const settled = kept && kept.result !== null && kept.result !== 'running';
-      const fresh = kept && nowMs - kept.readAtMs <= SMOKE_RECHECK_MS;
-      const apply = (entry: { result: LaneSmokeResult | null; readAtMs: number }): void => {
-        next.set(key, entry);
-        if (entry.result) (out[repo] as Record<string, unknown>)[lane] = { ...laneEvidence, smoke: entry.result };
-      };
-      if (kept && (settled || fresh)) {
-        apply(kept);
-        continue;
-      }
       jobs.push(
-        fetchLaneSmoke(token, repo, envDir, sha)
-          .catch(() => null)
-          .then((result) => apply({ result, readAtMs: nowMs }))
+        (async (): Promise<void> => {
+          const runId = await laneRunId(token, repo, envDir, sha, nowMs, nextRuns);
+          const result = runId === null ? null : await runSmoke(token, repo, runId, nowMs, nextSmoke);
+          if (result) (out[repo] as Record<string, unknown>)[lane] = { ...laneEvidence, smoke: result };
+        })()
       );
     }
   }
   await Promise.all(jobs);
-  cache = next;
+  runCache = nextRuns;
+  smokeCache = nextSmoke;
   return out;
 }

@@ -49,3 +49,30 @@ export function releaseEvidenceDescription(evidence: LaneReleaseEvidence): strin
   if (smoke) parts.push(smoke);
   return `${parts.join('; ')} (cpt-artifacts manifest).`;
 }
+
+/**
+ * The second lane chip, for the build's declared flags and the team-wide Jira lane count:
+ * `[<n> flags declared in build][ · <n> in <status> team-wide]`, or null when the lane has neither.
+ */
+export function releaseReadinessText(evidence: LaneReleaseEvidence): string | null {
+  const parts: string[] = [];
+  if (evidence.declaredFlagCount !== undefined) parts.push(`${evidence.declaredFlagCount} flags declared in build`);
+  if (evidence.teamLane) parts.push(`${evidence.teamLane.count} in ${evidence.teamLane.status} team-wide`);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+/** The second chip in words, for the tooltip and for screen readers. Null when the lane has neither field. */
+export function releaseReadinessDescription(evidence: LaneReleaseEvidence): string | null {
+  const parts: string[] = [];
+  if (evidence.declaredFlagCount !== undefined) {
+    parts.push(
+      `The running build declares ${evidence.declaredFlagCount} feature flags; declared in build, not a count of flags enabled here`
+    );
+  }
+  if (evidence.teamLane) {
+    parts.push(
+      `team-wide, ${evidence.teamLane.count} NOVA tickets are in ${evidence.teamLane.status} (all repos, the same on every card)`
+    );
+  }
+  return parts.length > 0 ? `${parts.join('; ')}.` : null;
+}

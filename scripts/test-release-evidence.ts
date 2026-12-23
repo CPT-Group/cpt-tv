@@ -15,7 +15,19 @@ import {
   releaseVersionEntries,
 } from '@/services/github/fetchReleaseEvidence';
 import { attachLaneSmoke, clearLaneSmokeCache, runIdFromLogUrl, smokeFromJobs } from '@/services/github/fetchLaneSmoke';
-import { releaseEvidenceDescription, releaseEvidenceText } from '@/utils/releaseEvidenceText';
+import {
+  releaseEvidenceDescription,
+  releaseEvidenceText,
+  releaseReadinessDescription,
+  releaseReadinessText,
+} from '@/utils/releaseEvidenceText';
+import {
+  JIRA_LANE_STATUS,
+  attachTeamLaneCounts,
+  clearJiraLaneCountsCache,
+  getJiraLaneCounts,
+  jiraLaneJql,
+} from '@/services/jira/fetchJiraLaneCounts';
 import { toPublicDeployRow } from '@/utils/publicDeployStatus';
 import type { GitHubDeployWorkflowStatus } from '@/types/github/GitHubDeployStatus';
 
@@ -358,7 +370,8 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     });
   }
 
-  function jobs(repo: string, runId: number, list: unknown[]): void {
+  function jobs(repo: string, runId: number, list: unknown[], runStatus: string = 'completed'): void {
+    routes.set(`/repos/CPT-Group/${repo}/actions/runs/${runId}`, { status: 200, body: { id: runId, status: runStatus } });
     routes.set(`/repos/CPT-Group/${repo}/actions/runs/${runId}/jobs?filter=latest&per_page=100`, { status: 200, body: { jobs: list } });
   }
 
@@ -402,9 +415,9 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     assert.ok(!calls.some((url) => url.includes(OTHER)));
   });
 
-  it('a finished result is kept per artifact; a running one is read again after the recheck interval', async () => {
+  it('a completed run\'s result is kept; a running one is read again after the recheck interval', async () => {
     deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
-    jobs('cpt-internal-tools', RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'in_progress', conclusion: null }]);
+    jobs('cpt-internal-tools', RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'in_progress', conclusion: null }], 'in_progress');
     const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
     assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, 'running');
     jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
@@ -413,8 +426,47 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     assert.equal(calls.length, 0);
     assert.equal((await attachLaneSmoke('token', evidence, 3 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
     calls = [];
+    assert.equal((await attachLaneSmoke('token', evidence, 4 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    assert.equal(calls.length, 0, 'within the Deployment recheck, a completed run is not read again');
     assert.equal((await attachLaneSmoke('token', evidence, 60 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
-    assert.equal(calls.length, 0, 'a finished result is never read again');
+    assert.ok(!calls.some((url) => url.includes('/actions/')), 'the same run is never read again once completed');
+  });
+
+  it('an in-progress run is not final even when every job that exists has passed ([K2] L2)', async () => {
+    deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    // The reusable smoke workflow's jobs do not exist yet; only its setup job has run.
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / Resolve Environment'), ok('Deploy (stg)')], 'in_progress');
+    const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, 'running');
+    jobs('cpt-internal-tools', RUN, [
+      ok('API HTTP Smoke (stg) / Resolve Environment'),
+      { name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' },
+    ]);
+    assert.equal((await attachLaneSmoke('token', evidence, 3 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'failed');
+    assert.equal(smokeFromJobs([ok('Deploy (stg)')], false), 'running');
+    assert.equal(smokeFromJobs([{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' }], false), 'failed');
+  });
+
+  it('a lane that moves to a new artifact shows that artifact\'s smoke at once ([K2] L3)', async () => {
+    const OTHER_RUN = RUN + 1;
+    deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
+    deployment('cpt-internal-tools', 'stg', OTHER, 9, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${OTHER_RUN}`);
+    jobs('cpt-internal-tools', OTHER_RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' }]);
+    const at = (sha: string) => ({ 'cpt-internal-tools': { stg: { artifactShaShort: sha.slice(0, 7), state: 'deployed' as const, runningSha: sha } } });
+    assert.equal((await attachLaneSmoke('token', at(SHA), 0))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    assert.equal((await attachLaneSmoke('token', at(OTHER), 10_000))['cpt-internal-tools']?.stg?.smoke, 'failed');
+  });
+
+  it('a re-deploy of the same artifact is seen once the Deployment is looked up again ([K2] L1)', async () => {
+    const REDEPLOY_RUN = RUN + 2;
+    deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
+    const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    deployment('cpt-internal-tools', 'stg', SHA, 10, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${REDEPLOY_RUN}`);
+    jobs('cpt-internal-tools', REDEPLOY_RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'failure' }]);
+    assert.equal((await attachLaneSmoke('token', evidence, 6 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'failed');
   });
 
   it('a missing Deployment, a status with no run link, or a 403 leaves smoke out', async () => {
@@ -425,6 +477,7 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
     clearLaneSmokeCache();
     deployment('cpt-internal-tools', 'stg', SHA, 9, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    routes.set(`/repos/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`, { status: 200, body: { status: 'completed' } });
     routes.set(`/repos/CPT-Group/cpt-internal-tools/actions/runs/${RUN}/jobs?filter=latest&per_page=100`, { status: 403, body: {} });
     assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
   });
@@ -461,5 +514,116 @@ describe('public feed', () => {
     const out = toPublicDeployRow(row);
     assert.deepEqual(out.releaseEvidence, { stg: { artifactShaShort: '4729871', state: 'deployed', atlasVersion: '1.0.58', smoke: 'passed' } });
     assert.ok(!JSON.stringify(out).includes(SHA));
+  });
+});
+
+describe('declared flags (NOVA-6801 AC4 field 8)', () => {
+  beforeEach(() => {
+    routes = new Map();
+    calls = [];
+    stubFetch();
+    clearReleaseEvidenceCache();
+  });
+
+  it('counts declared_flag_keys on a deployed record only', () => {
+    const keys = ['a', 'b', 'c'];
+    assert.equal(
+      evidenceFromManifest({ git_sha: SHA, declared_flag_keys: keys, metadata: { promotedByWorkflow: 'Deploy Version' } }, SHA)
+        ?.declaredFlagCount,
+      3
+    );
+    assert.equal(evidenceFromManifest({ git_sha: SHA, declared_flag_keys: keys, metadata: {} }, SHA)?.declaredFlagCount, undefined);
+    assert.equal(
+      evidenceFromManifest({ git_sha: SHA, declared_flag_keys: 'a,b', metadata: { promotedByWorkflow: 'Deploy Version' } }, SHA)
+        ?.declaredFlagCount,
+      undefined
+    );
+  });
+
+  it('a build-only lane shows the count of the artifact it runs', async () => {
+    commits('ui', 'tst', `ui(tst): publish manifest for cpt-internal-tools-${SHA}`, `ui(tst): publish manifest for cpt-internal-tools-${OTHER}`);
+    manifest('ui', 'tst', 'cpt-internal-tools', SHA, { git_sha: SHA, declared_flag_keys: ['a', 'b', 'c', 'd'], metadata: {} });
+    manifest('ui', 'tst', 'cpt-internal-tools', OTHER, {
+      git_sha: OTHER,
+      declared_flag_keys: ['a', 'b'],
+      metadata: { promotedByWorkflow: 'Deploy Version' },
+    });
+    const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
+    assert.equal(evidence['cpt-internal-tools']?.tst?.declaredFlagCount, 2);
+  });
+});
+
+describe('team-wide Jira lane counts (NOVA-6801 AC4 field 9)', () => {
+  beforeEach(() => clearJiraLaneCountsCache());
+
+  it('pins the JIRA LANES statuses and their JQL', () => {
+    assert.deepEqual(JIRA_LANE_STATUS, { tst: 'Dev Review', stg: 'QA', prod: 'UAT' });
+    assert.equal(jiraLaneJql('QA'), 'project = NOVA AND status = "QA"');
+  });
+
+  it('reads each lane once per 5 min, keeps a failed lane for at most 30 min', async () => {
+    const asked: string[] = [];
+    let fail = false;
+    const counter = async (jql: string): Promise<number> => {
+      asked.push(jql);
+      if (fail && jql.includes('"QA"')) throw new Error('jira down');
+      return jql.includes('Dev Review') ? 2 : jql.includes('"QA"') ? 21 : 55;
+    };
+    assert.deepEqual(await getJiraLaneCounts(counter, 0), {
+      tst: { status: 'Dev Review', count: 2 },
+      stg: { status: 'QA', count: 21 },
+      prod: { status: 'UAT', count: 55 },
+    });
+    assert.equal(asked.length, 3);
+    await getJiraLaneCounts(counter, 60_000);
+    assert.equal(asked.length, 3, 'within 5 min nothing is read again');
+    fail = true;
+    assert.equal((await getJiraLaneCounts(counter, 6 * 60_000)).stg?.count, 21, 'a failed read keeps the last good count');
+    const late = await getJiraLaneCounts(counter, 31 * 60_000);
+    assert.equal(late.stg, undefined, 'older than 30 min: no count');
+    assert.equal(late.tst?.count, 2);
+  });
+
+  it('a counter that always fails leaves every lane out', async () => {
+    assert.deepEqual(await getJiraLaneCounts(async () => Promise.reject(new Error('no creds')), 0), {});
+  });
+
+  it('attaches the count to every repo\'s lane without modifying the input', () => {
+    const evidence = {
+      'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const } },
+      'cpt-azure-functions-api': { stg: { artifactShaShort: 'ad75c7f', state: 'deployed' as const } },
+    };
+    const out = attachTeamLaneCounts(evidence, { stg: { status: 'QA', count: 21 } });
+    assert.deepEqual(out['cpt-internal-tools']?.stg?.teamLane, { status: 'QA', count: 21 });
+    assert.deepEqual(out['cpt-azure-functions-api']?.stg?.teamLane, { status: 'QA', count: 21 });
+    assert.ok(!('teamLane' in evidence['cpt-internal-tools'].stg));
+  });
+});
+
+describe('second lane chip (NOVA-6801 AC4 fields 8 and 9)', () => {
+  it('labels the flag count as declared and the Jira count as team-wide', () => {
+    const e = { artifactShaShort: '4729871', state: 'deployed' as const, declaredFlagCount: 64, teamLane: { status: 'QA', count: 21 } };
+    assert.equal(releaseReadinessText(e), '64 flags declared in build · 21 in QA team-wide');
+    const words = releaseReadinessDescription(e) ?? '';
+    assert.match(words, /declared in build, not a count of flags enabled/);
+    assert.match(words, /team-wide, 21 NOVA tickets are in QA/);
+    assert.equal(releaseReadinessText({ artifactShaShort: 'ad75c7f', state: 'deployed', teamLane: { status: 'UAT', count: 0 } }), '0 in UAT team-wide');
+    assert.equal(releaseReadinessText({ artifactShaShort: 'ad75c7f', state: 'deployed' }), null);
+    assert.equal(releaseReadinessDescription({ artifactShaShort: 'ad75c7f', state: 'deployed' }), null);
+  });
+
+  it('the public feed keeps both fields', () => {
+    const row = {
+      repo: 'cpt-internal-tools',
+      releaseEvidence: {
+        prod: { artifactShaShort: '4729871', state: 'deployed', runningSha: SHA, declaredFlagCount: 64, teamLane: { status: 'UAT', count: 55 } },
+      },
+    } as unknown as GitHubDeployWorkflowStatus;
+    assert.deepEqual(toPublicDeployRow(row).releaseEvidence?.prod, {
+      artifactShaShort: '4729871',
+      state: 'deployed',
+      declaredFlagCount: 64,
+      teamLane: { status: 'UAT', count: 55 },
+    });
   });
 });

@@ -24,7 +24,12 @@ import {
 } from '@/utils/deriveDeployEnvironmentSnapshots';
 import styles from './GithubDeployRepoCards.module.scss';
 import { deployTickerText } from '@/utils/publicDeployStatus';
-import { releaseEvidenceDescription, releaseEvidenceText } from '@/utils/releaseEvidenceText';
+import {
+  releaseEvidenceDescription,
+  releaseEvidenceText,
+  releaseReadinessDescription,
+  releaseReadinessText,
+} from '@/utils/releaseEvidenceText';
 import type { LaneReleaseEvidence } from '@/types/github/GitHubDeployStatus';
 
 export type { EnvironmentRunState, EnvironmentSnapshot } from '@/utils/deriveDeployEnvironmentSnapshots';
@@ -292,13 +297,33 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
                     <span className={styles.environmentVersion}>{env.deployVersionLabel}</span>
                   ) : null}
                   {releaseEvidence?.[env.key] ? (
-                    <span
-                      className={styles.environmentVersion}
-                      title={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
-                      aria-label={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
-                    >
-                      {releaseEvidenceText(releaseEvidence[env.key] as LaneReleaseEvidence)}
-                    </span>
+                    <>
+                      {/* aria-label on a role-less span is not announced ([K2] L4): screen readers get the words below. */}
+                      <span
+                        className={styles.environmentVersion}
+                        title={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                        aria-hidden="true"
+                      >
+                        {releaseEvidenceText(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                      </span>
+                      <span className="sr-only">
+                        {releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                      </span>
+                      {releaseReadinessText(releaseEvidence[env.key] as LaneReleaseEvidence) ? (
+                        <>
+                          <span
+                            className={styles.environmentVersion}
+                            title={releaseReadinessDescription(releaseEvidence[env.key] as LaneReleaseEvidence) ?? undefined}
+                            aria-hidden="true"
+                          >
+                            {releaseReadinessText(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                          </span>
+                          <span className="sr-only">
+                            {releaseReadinessDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                          </span>
+                        </>
+                      ) : null}
+                    </>
                   ) : null}
                 </span>
                 <span className={styles.environmentStatusWrap}>
