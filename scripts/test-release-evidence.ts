@@ -398,7 +398,7 @@ describe('lane smoke (NOVA-6801 AC4)', () => {
     const out = await attachLaneSmoke('token', evidence, 0);
     assert.equal(out['cpt-internal-tools']?.prod?.smoke, 'passed');
     assert.equal(out['cpt-internal-tools']?.tst?.smoke, undefined, 'no running artifact: nothing looked up');
-    assert.equal(evidence['cpt-internal-tools'].prod.smoke, undefined, 'input not modified');
+    assert.ok(!('smoke' in evidence['cpt-internal-tools'].prod), 'input not modified');
     assert.ok(!calls.some((url) => url.includes(OTHER)));
   });
 
