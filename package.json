@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "check:data": "node scripts/check-data-guard.mjs",
     "test:tv-auth": "tsx scripts/test-tv-authenticator.ts",
-    "test:app-token-scope": "tsx --test scripts/test-github-app-token-scope.ts"
+    "test:app-token-scope": "tsx --test scripts/test-github-app-token-scope.ts",
+    "test:release-evidence": "tsx --test scripts/test-release-evidence.ts"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",

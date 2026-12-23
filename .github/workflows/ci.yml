@@ -72,3 +72,4 @@ jobs:
       - run: npm ci
       - run: npm run test:tv-auth
       - run: npm run test:app-token-scope
+      - run: npm run test:release-evidence

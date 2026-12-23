@@ -9,6 +9,7 @@ import {
 } from '@/services/github/fetchDeployWorkflowStatus';
 import type { GitHubDeployWorkflowStatus } from '@/types/github/GitHubDeployStatus';
 import { toPublicDeployRow } from '@/utils/publicDeployStatus';
+import { getReleaseEvidence, RELEASE_EVIDENCE_TOKEN_SCOPE } from '@/services/github/fetchReleaseEvidence';
 import { requireTvSession } from '@/lib/tvAccessServer';
 
 export const runtime = 'nodejs';
@@ -104,7 +105,15 @@ function toSuccessResponse(
 async function fetchDeployStatusWithGitHubApp(): Promise<DeployStatusCacheEntry> {
   const token = await getGitHubAppInstallationToken(DEPLOY_STATUS_TOKEN_SCOPE);
   const liveRepos = await fetchAllDeployWorkflowStatuses(token, LIVE_DEPLOY_WORKFLOW_MONITORS);
-  const repos = mergeDeployStatusesInMonitorOrder(liveRepos);
+  const merged = mergeDeployStatusesInMonitorOrder(liveRepos);
+
+  // NOVA-6801 AC4: the artifact each lane runs, from the cpt-artifacts manifest. Cached on its own 5 min clock with
+  // its own token; a failure leaves it out and never fails the board.
+  const evidence = await getReleaseEvidence(
+    (): Promise<string> => getGitHubAppInstallationToken(RELEASE_EVIDENCE_TOKEN_SCOPE),
+    LIVE_DEPLOY_WORKFLOW_MONITORS.map((monitor) => monitor.repo)
+  );
+  const repos = merged.map((row) => (evidence[row.repo] ? { ...row, releaseEvidence: evidence[row.repo] } : row));
 
   // Throw so GET can serve the stale cache, instead of publishing "API rate limit exceeded" on every card.
   if (hasTokenFailure(repos)) {

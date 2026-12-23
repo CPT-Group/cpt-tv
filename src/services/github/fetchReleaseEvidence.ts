@@ -1,0 +1,166 @@
+/**
+ * NOVA-6801 AC4: release evidence for the deploy lane card, read from the cpt-artifacts manifests.
+ *
+ * The manifest is the canonical record of what an environment runs (cpt-standards deploy-and-release-flow.md,
+ * "Which source answers what is deployed in env X"). A Deploy Version run's head SHA is the `development` tip at
+ * dispatch time, not the artifact, so nothing here reads a run.
+ *
+ * Failure never reaches the board: any error leaves the evidence out, and the last good read is kept.
+ */
+import type { GitHubAppTokenScope } from '@/lib/githubAppAuth';
+import type { LaneReleaseEvidence } from '@/types/github/GitHubDeployStatus';
+import type { DeployLaneKey } from '@/utils/githubDeployEnvironment';
+
+const ARTIFACTS_OWNER = 'CPT-Group';
+const ARTIFACTS_REPO = 'cpt-artifacts';
+
+/** Its own token: contents read on cpt-artifacts only, so the deploy-status token keeps its narrow scope. */
+export const RELEASE_EVIDENCE_TOKEN_SCOPE: GitHubAppTokenScope = {
+  repositories: [ARTIFACTS_REPO],
+  permissions: { contents: 'read', metadata: 'read' },
+};
+
+/** Monitored repo -> manifest component directory. P2P and the NuGet libraries publish no cpt-artifacts manifest. */
+export const MANIFEST_COMPONENT_BY_REPO: Readonly<Record<string, string>> = {
+  'cpt-internal-tools': 'ui',
+  'cpt-azure-functions-api': 'azf',
+  'cpt-ef-postgres-migrations': 'ef',
+};
+
+/** Lanes that have manifests (dev deploys by Dev Fast Deploy and writes none), and their directory names. */
+export const MANIFEST_DIR_BY_LANE: Readonly<Partial<Record<DeployLaneKey, string>>> = {
+  tst: 'tst',
+  stg: 'stg',
+  prod: 'prd',
+};
+
+/** Five minutes: manifests change once per deploy, and 9 lanes x 2 reads must stay well inside the hourly budget. */
+const RELEASE_EVIDENCE_TTL_MS = 5 * 60_000;
+
+const FULL_SHA = /^[0-9a-f]{40}$/;
+
+export type ReleaseEvidenceByRepo = Record<string, Partial<Record<DeployLaneKey, LaneReleaseEvidence>>>;
+
+/**
+ * The artifact SHA a manifest-publish commit names, e.g. `ui(stg): publish manifest for cpt-internal-tools-<sha>`.
+ * Only the first line is read, and only a full 40-character SHA for this repo counts: anything else is null.
+ */
+export function manifestShaFromCommitMessage(message: string | null | undefined, repo: string): string | null {
+  const firstLine = (message ?? '').split('\n')[0] ?? '';
+  const escaped = repo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = firstLine.match(new RegExp(`(?:^|\\s)${escaped}-([0-9a-f]{40})(?:\\.json)?\\s*$`));
+  return match?.[1] ?? null;
+}
+
+/**
+ * Evidence from one parsed manifest. Null unless its `git_sha` is the SHA the publish commit named, so a manifest
+ * for some other artifact can never be shown against this lane.
+ */
+export function evidenceFromManifest(manifest: unknown, expectedSha: string): LaneReleaseEvidence | null {
+  if (!manifest || typeof manifest !== 'object') return null;
+  const record = manifest as { git_sha?: unknown; metadata?: { promotedByWorkflow?: unknown } | null };
+  const gitSha = typeof record.git_sha === 'string' ? record.git_sha.trim().toLowerCase() : '';
+  if (!FULL_SHA.test(gitSha) || gitSha !== expectedSha.toLowerCase()) return null;
+  const promotedBy = record.metadata?.promotedByWorkflow;
+  // Only metadata.promotedByWorkflow tells a deploy record from a build-only one; promoted_envs and source_workflow
+  // read the same on both (deploy-and-release-flow.md, PROOF 2).
+  const deployed = typeof promotedBy === 'string' && promotedBy.trim().length > 0;
+  return { artifactShaShort: gitSha.slice(0, 7), state: deployed ? 'deployed' : 'built' };
+}
+
+function headers(token: string): HeadersInit {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'cpt-tv',
+  };
+}
+
+async function fetchLaneEvidence(
+  token: string,
+  repo: string,
+  component: string,
+  envDir: string
+): Promise<LaneReleaseEvidence | null> {
+  const dir = `manifests/${component}/${envDir}`;
+  const commitsUrl =
+    `https://api.github.com/repos/${ARTIFACTS_OWNER}/${ARTIFACTS_REPO}/commits` +
+    `?path=${encodeURIComponent(dir)}&per_page=1`;
+  const commitsRes = await fetch(commitsUrl, { headers: headers(token), cache: 'no-store' });
+  if (!commitsRes.ok) return null;
+  const commits = (await commitsRes.json()) as Array<{ commit?: { message?: string } }>;
+  const sha = manifestShaFromCommitMessage(commits?.[0]?.commit?.message, repo);
+  if (!sha) return null;
+
+  const fileUrl =
+    `https://api.github.com/repos/${ARTIFACTS_OWNER}/${ARTIFACTS_REPO}/contents/` +
+    `${dir}/${repo}-${sha}.json`;
+  const fileRes = await fetch(fileUrl, {
+    headers: { ...headers(token), Accept: 'application/vnd.github.raw+json' },
+    cache: 'no-store',
+  });
+  if (!fileRes.ok) return null;
+  return evidenceFromManifest(await fileRes.json(), sha);
+}
+
+/** Read every lane with a manifest. A lane that cannot be read is left out; it never throws per lane. */
+export async function fetchReleaseEvidence(token: string, repos: readonly string[]): Promise<ReleaseEvidenceByRepo> {
+  const jobs: Array<Promise<[string, DeployLaneKey, LaneReleaseEvidence | null]>> = [];
+  for (const repo of repos) {
+    const component = MANIFEST_COMPONENT_BY_REPO[repo];
+    if (!component) continue;
+    for (const [lane, envDir] of Object.entries(MANIFEST_DIR_BY_LANE) as Array<[DeployLaneKey, string]>) {
+      jobs.push(
+        fetchLaneEvidence(token, repo, component, envDir)
+          .catch(() => null)
+          .then((evidence) => [repo, lane, evidence])
+      );
+    }
+  }
+  const out: ReleaseEvidenceByRepo = {};
+  for (const [repo, lane, evidence] of await Promise.all(jobs)) {
+    if (!evidence) continue;
+    (out[repo] ??= {})[lane] = evidence;
+  }
+  return out;
+}
+
+let cache: { evidence: ReleaseEvidenceByRepo; fetchedAtMs: number } | null = null;
+let inFlight: Promise<ReleaseEvidenceByRepo> | null = null;
+
+/** Test hook. */
+export function clearReleaseEvidenceCache(): void {
+  cache = null;
+  inFlight = null;
+}
+
+/**
+ * Cached read. `getToken` is only called when the cache is stale. On any failure (token refused because the
+ * installation cannot see cpt-artifacts, rate limit, network) it returns the last good read, or nothing.
+ */
+export async function getReleaseEvidence(
+  getToken: () => Promise<string>,
+  repos: readonly string[],
+  nowMs: number = Date.now()
+): Promise<ReleaseEvidenceByRepo> {
+  if (cache && nowMs - cache.fetchedAtMs <= RELEASE_EVIDENCE_TTL_MS) return cache.evidence;
+  if (inFlight) return inFlight;
+  inFlight = (async (): Promise<ReleaseEvidenceByRepo> => {
+    try {
+      const evidence = await fetchReleaseEvidence(await getToken(), repos);
+      cache = { evidence, fetchedAtMs: nowMs };
+      return evidence;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error('[deploy-status] release evidence unavailable:', detail.slice(0, 200));
+      // Keep the last good evidence (or none) and retry only after the TTL, so a refused token is not re-minted on
+      // every 20 s board refresh. Never block the board on this.
+      cache = { evidence: cache?.evidence ?? {}, fetchedAtMs: nowMs };
+      return cache.evidence;
+    } finally {
+      inFlight = null;
+    }
+  })();
+  return inFlight;
+}
