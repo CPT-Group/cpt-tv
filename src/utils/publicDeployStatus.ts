@@ -1,7 +1,8 @@
 /**
  * What the deploy status feed looks like once it leaves the server. Anyone who can open the dashboard can read
  * it, and the monitored repositories are private, so run titles, GitHub usernames and branch names are not
- * sent: only NOVA ticket keys and lane state.
+ * sent: only NOVA ticket keys, lane state, and each lane's release evidence (short artifact SHA, ATLAS version,
+ * smoke result). The full artifact SHA stays on the server.
  */
 import type {
   GitHubDeployLaneSnapshot,
@@ -73,7 +74,22 @@ export function toPublicDeployRow(row: GitHubDeployWorkflowStatus): GitHubDeploy
     ...(row.recentRuns ? { recentRuns: row.recentRuns.map(publicRun) } : {}),
     ...(row.activeRun ? { activeRun: publicRun(row.activeRun) } : {}),
     ...(row.lastCompletedRun ? { lastCompletedRun: publicRun(row.lastCompletedRun) } : {}),
+    ...(row.releaseEvidence ? { releaseEvidence: publicReleaseEvidence(row.releaseEvidence) } : {}),
   };
+}
+
+/** Each lane's release evidence without the full artifact SHA, which only the server uses. */
+function publicReleaseEvidence(
+  evidence: NonNullable<GitHubDeployWorkflowStatus['releaseEvidence']>
+): NonNullable<GitHubDeployWorkflowStatus['releaseEvidence']> {
+  return Object.fromEntries(
+    Object.entries(evidence).flatMap(([lane, laneEvidence]) => {
+      if (!laneEvidence) return [];
+      const { runningSha: _shaNotSent, ...rest } = laneEvidence;
+      void _shaNotSent;
+      return [[lane, rest]];
+    })
+  ) as NonNullable<GitHubDeployWorkflowStatus['releaseEvidence']>;
 }
 
 /** The line a deploy lane's ticker shows. A run with no ticket key is not reported as no run. */

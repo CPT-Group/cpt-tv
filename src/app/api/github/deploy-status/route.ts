@@ -10,6 +10,7 @@ import {
 import type { GitHubDeployWorkflowStatus } from '@/types/github/GitHubDeployStatus';
 import { toPublicDeployRow } from '@/utils/publicDeployStatus';
 import { getReleaseEvidence, RELEASE_EVIDENCE_TOKEN_SCOPE } from '@/services/github/fetchReleaseEvidence';
+import { attachLaneSmoke } from '@/services/github/fetchLaneSmoke';
 import { requireTvSession } from '@/lib/tvAccessServer';
 
 export const runtime = 'nodejs';
@@ -113,7 +114,10 @@ async function fetchDeployStatusWithGitHubApp(): Promise<DeployStatusCacheEntry>
     (): Promise<string> => getGitHubAppInstallationToken(RELEASE_EVIDENCE_TOKEN_SCOPE),
     LIVE_DEPLOY_WORKFLOW_MONITORS.map((monitor) => monitor.repo)
   );
-  const repos = merged.map((row) => (evidence[row.repo] ? { ...row, releaseEvidence: evidence[row.repo] } : row));
+  // The smoke result for each lane's running artifact, read with the deploy-status token (deployments + actions read).
+  // A finished result is kept per artifact, so this costs reads only after a deploy. A failure leaves smoke out.
+  const withSmoke = await attachLaneSmoke(token, evidence).catch(() => evidence);
+  const repos = merged.map((row) => (withSmoke[row.repo] ? { ...row, releaseEvidence: withSmoke[row.repo] } : row));
 
   // Throw so GET can serve the stale cache, instead of publishing "API rate limit exceeded" on every card.
   if (hasTokenFailure(repos)) {

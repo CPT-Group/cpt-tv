@@ -11,7 +11,13 @@ import {
   fetchReleaseEvidence,
   getReleaseEvidence,
   manifestShaFromCommitMessage,
+  newestReleaseFiles,
+  releaseVersionEntries,
 } from '@/services/github/fetchReleaseEvidence';
+import { attachLaneSmoke, clearLaneSmokeCache, runIdFromLogUrl, smokeFromJobs } from '@/services/github/fetchLaneSmoke';
+import { releaseEvidenceDescription, releaseEvidenceText } from '@/utils/releaseEvidenceText';
+import { toPublicDeployRow } from '@/utils/publicDeployStatus';
+import type { GitHubDeployWorkflowStatus } from '@/types/github/GitHubDeployStatus';
 
 const SHA = '47298711859eca5387709d9518e2ac4b07cb444c';
 const OTHER = 'ad75c7f02b3b769cccf7446c4d350f73c400b0d0';
@@ -33,7 +39,7 @@ describe('manifestShaFromCommitMessage', () => {
 describe('evidenceFromManifest', () => {
   it('a deploy record (metadata.promotedByWorkflow) is deployed', () => {
     const m = { git_sha: SHA, promoted_envs: ['tst', 'stg'], metadata: { promotedByWorkflow: 'Deploy Version' } };
-    assert.deepEqual(evidenceFromManifest(m, SHA), { artifactShaShort: '4729871', state: 'deployed' });
+    assert.deepEqual(evidenceFromManifest(m, SHA), { artifactShaShort: '4729871', state: 'deployed', runningSha: SHA });
   });
   it('a build-only record is built, even though promoted_envs and source_workflow look promoted', () => {
     const m = { git_sha: SHA, promoted_envs: ['tst'], source_workflow: 'TST Build Artifact', metadata: {} };
@@ -96,8 +102,8 @@ describe('fetchReleaseEvidence', () => {
     assert.deepEqual(evidence, {
       'cpt-internal-tools': {
         tst: { artifactShaShort: '4729871', state: 'built' },
-        stg: { artifactShaShort: '4729871', state: 'deployed' },
-        prod: { artifactShaShort: 'ad75c7f', state: 'deployed' },
+        stg: { artifactShaShort: '4729871', state: 'deployed', runningSha: SHA },
+        prod: { artifactShaShort: 'ad75c7f', state: 'deployed', runningSha: OTHER },
       },
     });
     assert.ok(calls.every((url) => url.includes('/repos/CPT-Group/cpt-artifacts/')), 'only cpt-artifacts is read');
@@ -121,6 +127,7 @@ describe('fetchReleaseEvidence', () => {
       artifactShaShort: '4729871',
       state: 'built',
       deployedShaShort: 'ad75c7f',
+      runningSha: OTHER,
     });
     assert.ok(!calls.some((url) => url.includes(THIRD)), 'stops at the first deployed record');
   });
@@ -138,7 +145,7 @@ describe('fetchReleaseEvidence', () => {
     manifest('ui', 'stg', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
     manifest('ui', 'stg', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: { promotedByWorkflow: 'Deploy Version' } });
     const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
-    assert.deepEqual(evidence['cpt-internal-tools']?.stg, { artifactShaShort: '4729871', state: 'deployed' });
+    assert.deepEqual(evidence['cpt-internal-tools']?.stg, { artifactShaShort: '4729871', state: 'deployed', runningSha: SHA });
     assert.ok(!calls.some((url) => url.includes(OTHER)), 'no older manifest read');
   });
 
@@ -262,5 +269,197 @@ describe('RELEASE_EVIDENCE_TOKEN_SCOPE', () => {
   it('asks for cpt-artifacts contents and metadata, read only', () => {
     assert.deepEqual([...RELEASE_EVIDENCE_TOKEN_SCOPE.repositories], ['cpt-artifacts']);
     assert.deepEqual({ ...RELEASE_EVIDENCE_TOKEN_SCOPE.permissions }, { contents: 'read', metadata: 'read' });
+  });
+});
+
+describe('ATLAS version (NOVA-6801 AC4)', () => {
+  beforeEach(() => {
+    routes = new Map();
+    calls = [];
+    stubFetch();
+    clearReleaseEvidenceCache();
+  });
+
+  function releases(files: Array<[string, unknown]>): void {
+    routes.set('/repos/CPT-Group/cpt-artifacts/contents/manifests/atlas-releases', {
+      status: 200,
+      body: [{ name: 'v1.0.57.finalize-ready' }, ...files.map(([name]) => ({ name }))],
+    });
+    for (const [name, body] of files) {
+      routes.set(`/repos/CPT-Group/cpt-artifacts/contents/manifests/atlas-releases/${name}`, { status: 200, body });
+    }
+  }
+
+  it('orders release files by version, not by name, and drops other entries', () => {
+    const listing = ['v1.0.9.json', 'v1.0.58.json', 'v1.0.10.json', 'v1.0.58.finalize-ready', 'README.md', 'v2.0.0.json'].map(
+      (name) => ({ name })
+    );
+    assert.deepEqual(newestReleaseFiles(listing, 3), ['v2.0.0.json', 'v1.0.58.json', 'v1.0.10.json']);
+    assert.deepEqual(newestReleaseFiles(null), []);
+  });
+
+  it('reads component:sha -> version, refusing a short SHA or a bad version', () => {
+    assert.deepEqual(releaseVersionEntries({ atlas_version: '1.0.58', components: { ui: { git_sha: SHA.toUpperCase() } } }), [
+      [`ui:${SHA}`, '1.0.58'],
+    ]);
+    assert.deepEqual(releaseVersionEntries({ atlas_version: '1.0.58', components: { ui: { git_sha: '4729871' } } }), []);
+    assert.deepEqual(releaseVersionEntries({ atlas_version: 'next', components: { ui: { git_sha: SHA } } }), []);
+    assert.deepEqual(releaseVersionEntries(null), []);
+  });
+
+  it('a lane running a released artifact shows that release; a lane running another artifact shows none', async () => {
+    commits('ui', 'prd', `ui(prd): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'prd', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    commits('ui', 'stg', `ui(stg): publish manifest for cpt-internal-tools-${OTHER}`);
+    manifest('ui', 'stg', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    releases([
+      ['v1.0.58.json', { atlas_version: '1.0.58', components: { ui: { git_sha: SHA }, azf: { git_sha: OTHER } } }],
+      ['v1.0.57.json', { atlas_version: '1.0.57', components: { ui: { git_sha: SHA } } }],
+    ]);
+    const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
+    assert.equal(evidence['cpt-internal-tools']?.prod?.atlasVersion, '1.0.58', 'the newest release naming it wins');
+    assert.equal(evidence['cpt-internal-tools']?.stg?.atlasVersion, undefined, 'azf at OTHER is not ui at OTHER');
+  });
+
+  it('a build-only lane takes the version of the artifact it runs, never of the one only built', async () => {
+    commits('ui', 'tst', `ui(tst): publish manifest for cpt-internal-tools-${SHA}`, `ui(tst): publish manifest for cpt-internal-tools-${OTHER}`);
+    manifest('ui', 'tst', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: {} });
+    manifest('ui', 'tst', 'cpt-internal-tools', OTHER, { git_sha: OTHER, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    releases([
+      ['v1.0.59.json', { atlas_version: '1.0.59', components: { ui: { git_sha: SHA } } }],
+      ['v1.0.58.json', { atlas_version: '1.0.58', components: { ui: { git_sha: OTHER } } }],
+    ]);
+    const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
+    assert.equal(evidence['cpt-internal-tools']?.tst?.atlasVersion, '1.0.58');
+  });
+
+  it('an unreadable release list leaves the version out and keeps the evidence', async () => {
+    commits('ui', 'prd', `ui(prd): publish manifest for cpt-internal-tools-${SHA}`);
+    manifest('ui', 'prd', 'cpt-internal-tools', SHA, { git_sha: SHA, metadata: { promotedByWorkflow: 'Deploy Version' } });
+    const evidence = await fetchReleaseEvidence('token', ['cpt-internal-tools']);
+    assert.deepEqual(evidence['cpt-internal-tools']?.prod, { artifactShaShort: '4729871', state: 'deployed', runningSha: SHA });
+  });
+});
+
+describe('lane smoke (NOVA-6801 AC4)', () => {
+  const RUN = 51205764124;
+  beforeEach(() => {
+    routes = new Map();
+    calls = [];
+    stubFetch();
+    clearLaneSmokeCache();
+  });
+
+  function deployment(repo: string, env: string, sha: string, id: number, logUrl: string): void {
+    routes.set(`/repos/CPT-Group/${repo}/deployments?sha=${sha}&environment=${env}&per_page=1`, { status: 200, body: [{ id }] });
+    routes.set(`/repos/CPT-Group/${repo}/deployments/${id}/statuses?per_page=10`, {
+      status: 200,
+      body: [{ state: 'success', log_url: logUrl }],
+    });
+  }
+
+  function jobs(repo: string, runId: number, list: unknown[]): void {
+    routes.set(`/repos/CPT-Group/${repo}/actions/runs/${runId}/jobs?filter=latest&per_page=100`, { status: 200, body: { jobs: list } });
+  }
+
+  const ok = (name: string): unknown => ({ name, status: 'completed', conclusion: 'success' });
+
+  it('smokeFromJobs: passed, failed, running and none', () => {
+    const resolve = ok('API HTTP Smoke (stg) / Resolve Environment');
+    assert.equal(smokeFromJobs([resolve, ok('API HTTP Smoke (stg) / API smoke (stg)'), ok('Deploy (stg)')]), 'passed');
+    assert.equal(
+      smokeFromJobs([resolve, { name: 'Post-Deploy Health Check (stg) / health-check', status: 'completed', conclusion: 'failure' }]),
+      'failed'
+    );
+    assert.equal(smokeFromJobs([resolve, { name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'in_progress', conclusion: '' }]), 'running');
+    assert.equal(smokeFromJobs([resolve, { name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'completed', conclusion: 'skipped' }]), 'none');
+    assert.equal(smokeFromJobs([ok('Verify migration state (stg)'), ok('Deploy (stg)')]), 'none', 'EF has no smoke job');
+    assert.equal(smokeFromJobs(undefined), 'none');
+  });
+
+  it('runIdFromLogUrl accepts only a run of the same repo', () => {
+    const url = `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`;
+    assert.equal(runIdFromLogUrl(url, 'cpt-internal-tools'), RUN);
+    assert.equal(runIdFromLogUrl(`${url}/job/1`, 'cpt-internal-tools'), RUN);
+    assert.equal(runIdFromLogUrl(url, 'cpt-azure-functions-api'), null);
+    assert.equal(runIdFromLogUrl(`https://github.com/CPT-Group/cpt-internal-tools-x/actions/runs/${RUN}`, 'cpt-internal-tools'), null);
+    assert.equal(runIdFromLogUrl(null, 'cpt-internal-tools'), null);
+  });
+
+  it('finds the run from the Deployment at the RUNNING artifact (prod -> prd), and never from a built-only one', async () => {
+    deployment('cpt-internal-tools', 'prd', SHA, 7, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (prd) / API smoke (prd)')]);
+    const evidence = {
+      'cpt-internal-tools': {
+        prod: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA },
+        tst: { artifactShaShort: 'ad75c7f', state: 'built' as const },
+      },
+    };
+    const out = await attachLaneSmoke('token', evidence, 0);
+    assert.equal(out['cpt-internal-tools']?.prod?.smoke, 'passed');
+    assert.equal(out['cpt-internal-tools']?.tst?.smoke, undefined, 'no running artifact: nothing looked up');
+    assert.equal(evidence['cpt-internal-tools'].prod.smoke, undefined, 'input not modified');
+    assert.ok(!calls.some((url) => url.includes(OTHER)));
+  });
+
+  it('a finished result is kept per artifact; a running one is read again after the recheck interval', async () => {
+    deployment('cpt-internal-tools', 'stg', SHA, 8, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    jobs('cpt-internal-tools', RUN, [{ name: 'API HTTP Smoke (stg) / API smoke (stg)', status: 'in_progress', conclusion: null }]);
+    const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, 'running');
+    jobs('cpt-internal-tools', RUN, [ok('API HTTP Smoke (stg) / API smoke (stg)')]);
+    calls = [];
+    assert.equal((await attachLaneSmoke('token', evidence, 60_000))['cpt-internal-tools']?.stg?.smoke, 'running', 'within recheck');
+    assert.equal(calls.length, 0);
+    assert.equal((await attachLaneSmoke('token', evidence, 3 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    calls = [];
+    assert.equal((await attachLaneSmoke('token', evidence, 60 * 60_000))['cpt-internal-tools']?.stg?.smoke, 'passed');
+    assert.equal(calls.length, 0, 'a finished result is never read again');
+  });
+
+  it('a missing Deployment, a status with no run link, or a 403 leaves smoke out', async () => {
+    const evidence = { 'cpt-internal-tools': { stg: { artifactShaShort: '4729871', state: 'deployed' as const, runningSha: SHA } } };
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
+    clearLaneSmokeCache();
+    deployment('cpt-internal-tools', 'stg', SHA, 9, 'not a url');
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
+    clearLaneSmokeCache();
+    deployment('cpt-internal-tools', 'stg', SHA, 9, `https://github.com/CPT-Group/cpt-internal-tools/actions/runs/${RUN}`);
+    routes.set(`/repos/CPT-Group/cpt-internal-tools/actions/runs/${RUN}/jobs?filter=latest&per_page=100`, { status: 403, body: {} });
+    assert.equal((await attachLaneSmoke('token', evidence, 0))['cpt-internal-tools']?.stg?.smoke, undefined);
+  });
+});
+
+describe('lane chip text (NOVA-6801 AC4)', () => {
+  it('names the artifact, then the version and the smoke when known', () => {
+    assert.equal(releaseEvidenceText({ artifactShaShort: '4729871', state: 'deployed' }), '4729871');
+    assert.equal(
+      releaseEvidenceText({ artifactShaShort: '4729871', state: 'deployed', atlasVersion: '1.0.58', smoke: 'passed' }),
+      '4729871 · v1.0.58 · smoke ✓'
+    );
+    assert.equal(
+      releaseEvidenceText({ artifactShaShort: '4729871', state: 'built', deployedShaShort: 'ad75c7f', smoke: 'failed' }),
+      'ad75c7f deployed · 4729871 built · smoke ✗'
+    );
+    assert.equal(releaseEvidenceText({ artifactShaShort: '4729871', state: 'deployed', smoke: 'none' }), '4729871');
+  });
+
+  it('describes both halves of a built lane in words ([K2] LOW 3)', () => {
+    const text = releaseEvidenceDescription({ artifactShaShort: '4729871', state: 'built', deployedShaShort: 'ad75c7f', smoke: 'running' });
+    assert.match(text, /4729871 is built/);
+    assert.match(text, /runs ad75c7f/);
+    assert.match(text, /still running/);
+  });
+});
+
+describe('public feed', () => {
+  it('sends release evidence without the full artifact SHA', () => {
+    const row = {
+      repo: 'cpt-internal-tools',
+      releaseEvidence: { stg: { artifactShaShort: '4729871', state: 'deployed', runningSha: SHA, atlasVersion: '1.0.58', smoke: 'passed' } },
+    } as unknown as GitHubDeployWorkflowStatus;
+    const out = toPublicDeployRow(row);
+    assert.deepEqual(out.releaseEvidence, { stg: { artifactShaShort: '4729871', state: 'deployed', atlasVersion: '1.0.58', smoke: 'passed' } });
+    assert.ok(!JSON.stringify(out).includes(SHA));
   });
 });
