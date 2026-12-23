@@ -158,7 +158,7 @@ export async function attachLaneSmoke(
       const sha = laneEvidence?.runningSha;
       if (!envDir || !sha) continue;
       jobs.push(
-        (async () => {
+        (async (): Promise<void> => {
           const runId = await laneRunId(token, repo, envDir, sha, nowMs, nextRuns);
           const result = runId === null ? null : await runSmoke(token, repo, runId, nowMs, nextSmoke);
           if (result) (out[repo] as Record<string, unknown>)[lane] = { ...laneEvidence, smoke: result };
