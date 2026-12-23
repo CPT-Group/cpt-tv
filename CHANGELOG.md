@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- NOVA-6801 AC4: each tst/stg/prod lane chip also names the ATLAS release it runs (`v1.0.58`, when a recent `manifests/atlas-releases` file names that component at the running artifact; releases are minted at prd, so lower lanes usually show none) and the smoke result of the Deploy Version run that deployed it (`smoke ✓` / `✗` / `…`, from the run's smoke and health-check jobs, found through the GitHub Deployment at the artifact SHA; EF runs have none). The chip's tooltip and aria-label say the same in words, including both halves of a built lane. The full artifact SHA used for these lookups stays on the server.
 - NOVA-6801 AC4: each tst/stg/prod lane on a deploy card names the artifact commit that environment runs, read from the cpt-artifacts manifest (never a run's head SHA); "built" marks a build-only record. When the newest tst record is build-only, the lane also names the newest deployed artifact (`<old> deployed · <new> built`), since the build record lands before Deploy Version runs. A failed read keeps a lane's last good evidence, per lane, for up to 30 minutes, then the lane shows nothing. Its own 5 min cache and read-only cpt-artifacts token; if it cannot be read, the lane shows nothing extra.
 - NOVA-7415 hardening: preview and branch deploys keep their own pairing store.
 - Docs: AI agents may run Netlify CLI steps themselves, including token rotation on request (Kyle, 12/9/2026); env changes need a new build; Jira reads JIRA_SERVICE_* before KYLE_*.

@@ -24,6 +24,8 @@ import {
 } from '@/utils/deriveDeployEnvironmentSnapshots';
 import styles from './GithubDeployRepoCards.module.scss';
 import { deployTickerText } from '@/utils/publicDeployStatus';
+import { releaseEvidenceDescription, releaseEvidenceText } from '@/utils/releaseEvidenceText';
+import type { LaneReleaseEvidence } from '@/types/github/GitHubDeployStatus';
 
 export type { EnvironmentRunState, EnvironmentSnapshot } from '@/utils/deriveDeployEnvironmentSnapshots';
 export { deriveEnvironmentSnapshots } from '@/utils/deriveDeployEnvironmentSnapshots';
@@ -292,17 +294,10 @@ function DeployPipelineCard({ row, showBranchContext }: DeployPipelineCardProps)
                   {releaseEvidence?.[env.key] ? (
                     <span
                       className={styles.environmentVersion}
-                      title={
-                        releaseEvidence[env.key]?.state === 'built'
-                          ? 'Artifact built for this environment, not yet recorded as deployed (cpt-artifacts manifest)'
-                          : 'Artifact this environment runs (cpt-artifacts manifest)'
-                      }
+                      title={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
+                      aria-label={releaseEvidenceDescription(releaseEvidence[env.key] as LaneReleaseEvidence)}
                     >
-                      {releaseEvidence[env.key]?.deployedShaShort
-                        ? `${releaseEvidence[env.key]?.deployedShaShort} deployed · `
-                        : ''}
-                      {releaseEvidence[env.key]?.artifactShaShort}
-                      {releaseEvidence[env.key]?.state === 'built' ? ' built' : ''}
+                      {releaseEvidenceText(releaseEvidence[env.key] as LaneReleaseEvidence)}
                     </span>
                   ) : null}
                 </span>

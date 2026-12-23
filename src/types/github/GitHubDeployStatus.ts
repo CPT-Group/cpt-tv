@@ -81,7 +81,26 @@ export interface LaneReleaseEvidence {
    * deployed record is in the look-back window.
    */
   deployedShaShort?: string;
+  /**
+   * Server only, never sent to the browser: the full 40-character SHA of the artifact the environment runs (the
+   * deployed record's; absent when the lane names no deployed artifact). Used to look up the version and the smoke.
+   */
+  runningSha?: string;
+  /**
+   * The ATLAS release (`1.0.58`) whose `manifests/atlas-releases/v<version>.json` names this component at the artifact
+   * the environment runs. Absent when no recent release names it: releases are minted at prd, so a lower lane shows a
+   * version only when it runs a released artifact.
+   */
+  atlasVersion?: string;
+  /** The smoke and health-check jobs of the Deploy Version run that deployed the running artifact. */
+  smoke?: LaneSmokeResult;
 }
+
+/**
+ * `passed`: every smoke/health job that ran succeeded. `failed`: one failed, timed out or was cancelled. `running`: one
+ * has not finished. `none`: the run has no smoke or health job (EF), or one was skipped.
+ */
+export type LaneSmokeResult = 'passed' | 'failed' | 'running' | 'none';
 
 /**
  * Snapshot of a single deploy lane's last-known state, computed server-side from the

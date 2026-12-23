@@ -74,7 +74,52 @@ export function evidenceFromManifest(manifest: unknown, expectedSha: string): La
   // Only metadata.promotedByWorkflow tells a deploy record from a build-only one; promoted_envs and source_workflow
   // read the same on both (deploy-and-release-flow.md, PROOF 2).
   const deployed = typeof promotedBy === 'string' && promotedBy.trim().length > 0;
-  return { artifactShaShort: gitSha.slice(0, 7), state: deployed ? 'deployed' : 'built' };
+  return deployed
+    ? { artifactShaShort: gitSha.slice(0, 7), state: 'deployed', runningSha: gitSha }
+    : { artifactShaShort: gitSha.slice(0, 7), state: 'built' };
+}
+
+/** Where `atlas-release` writes one stack manifest per release, `v<major>.<minor>.<patch>.json`. */
+const RELEASES_DIR = 'manifests/atlas-releases';
+
+/** How many of the newest releases to read for the versions the lanes run. */
+const RELEASES_WINDOW = 5;
+
+const RELEASE_FILE = /^v(\d+)\.(\d+)\.(\d+)\.json$/;
+
+/** `[major, minor, patch]` of a release manifest's file name, or null for anything else (e.g. `.finalize-ready`). */
+export function releaseFileVersion(name: unknown): [number, number, number] | null {
+  const match = typeof name === 'string' ? name.match(RELEASE_FILE) : null;
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+/** Newest first: the release file names in a directory listing, highest version first. Other entries are dropped. */
+export function newestReleaseFiles(listing: unknown, limit: number = RELEASES_WINDOW): string[] {
+  if (!Array.isArray(listing)) return [];
+  const files = listing
+    .map((entry) => (entry && typeof entry === 'object' ? (entry as { name?: unknown }).name : undefined))
+    .map((name) => ({ name, version: releaseFileVersion(name) }))
+    .filter((f): f is { name: string; version: [number, number, number] } => f.version !== null);
+  files.sort((a, b) => b.version[0] - a.version[0] || b.version[1] - a.version[1] || b.version[2] - a.version[2]);
+  return files.slice(0, limit).map((f) => f.name);
+}
+
+/**
+ * `component:sha -> version` for one release manifest (`{ atlas_version, components: { ui: { git_sha } } }`). Only a
+ * full SHA and an `x.y.z` version count; anything malformed adds nothing.
+ */
+export function releaseVersionEntries(manifest: unknown): Array<[string, string]> {
+  if (!manifest || typeof manifest !== 'object') return [];
+  const record = manifest as { atlas_version?: unknown; components?: unknown };
+  const version = typeof record.atlas_version === 'string' ? record.atlas_version.trim() : '';
+  if (!/^\d+\.\d+\.\d+$/.test(version) || !record.components || typeof record.components !== 'object') return [];
+  const out: Array<[string, string]> = [];
+  for (const [component, value] of Object.entries(record.components as Record<string, unknown>)) {
+    const sha = value && typeof value === 'object' ? (value as { git_sha?: unknown }).git_sha : undefined;
+    const full = typeof sha === 'string' ? sha.trim().toLowerCase() : '';
+    if (FULL_SHA.test(full)) out.push([`${component}:${full}`, version]);
+  }
+  return out;
 }
 
 function headers(token: string): HeadersInit {
@@ -126,7 +171,9 @@ async function fetchLaneEvidence(
     if (!sha || seen.has(sha)) continue;
     seen.add(sha);
     const older = await readManifest(token, dir, repo, sha);
-    if (older?.state === 'deployed') return { ...newest, deployedShaShort: older.artifactShaShort };
+    if (older?.state === 'deployed') {
+      return { ...newest, deployedShaShort: older.artifactShaShort, runningSha: older.runningSha };
+    }
   }
   return newest;
 }
@@ -150,7 +197,37 @@ export async function fetchReleaseEvidence(token: string, repos: readonly string
     if (!evidence) continue;
     (out[repo] ??= {})[lane] = evidence;
   }
+  if (Object.keys(out).length === 0) return out;
+
+  // The ATLAS version each lane runs. A failed read leaves versions out; it never drops the evidence.
+  const versions = await fetchReleaseVersions(token).catch(() => new Map<string, string>());
+  for (const [repo, lanes] of Object.entries(out)) {
+    const component = MANIFEST_COMPONENT_BY_REPO[repo];
+    for (const evidence of Object.values(lanes)) {
+      const version = evidence?.runningSha ? versions.get(`${component}:${evidence.runningSha}`) : undefined;
+      if (evidence && version) evidence.atlasVersion = version;
+    }
+  }
   return out;
+}
+
+/** `component:sha -> version` from the newest release manifests. The newest release that names an artifact wins. */
+async function fetchReleaseVersions(token: string): Promise<Map<string, string>> {
+  const listUrl = `https://api.github.com/repos/${ARTIFACTS_OWNER}/${ARTIFACTS_REPO}/contents/${RELEASES_DIR}`;
+  const listRes = await fetch(listUrl, { headers: headers(token), cache: 'no-store' });
+  if (!listRes.ok) return new Map();
+  const versions = new Map<string, string>();
+  for (const name of newestReleaseFiles(await listRes.json())) {
+    const fileRes = await fetch(`${listUrl}/${name}`, {
+      headers: { ...headers(token), Accept: 'application/vnd.github.raw+json' },
+      cache: 'no-store',
+    });
+    if (!fileRes.ok) continue;
+    for (const [key, version] of releaseVersionEntries(await fileRes.json())) {
+      if (!versions.has(key)) versions.set(key, version);
+    }
+  }
+  return versions;
 }
 
 type LaneReadTimes = Record<string, Partial<Record<DeployLaneKey, number>>>;
