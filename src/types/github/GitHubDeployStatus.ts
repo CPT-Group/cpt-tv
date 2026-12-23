@@ -75,6 +75,12 @@ export interface LaneReleaseEvidence {
   artifactShaShort: string;
   /** `deployed` when the manifest records a deploy (`metadata.promotedByWorkflow`); `built` for a build-only record. */
   state: 'deployed' | 'built';
+  /**
+   * Only on a `built` record: the newest DEPLOYED artifact in the same environment, first 7 characters. A build-only
+   * record lands before Deploy Version runs, so this is what the environment is still running. Absent when no
+   * deployed record is in the look-back window.
+   */
+  deployedShaShort?: string;
 }
 
 /**
